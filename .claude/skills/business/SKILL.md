@@ -188,7 +188,7 @@ Após a validação manual da demonstração, retomar as entregas pendentes da t
 
 | Etapa | Entrega | Validação manual | Estado |
 | --- | --- | --- | --- |
-| 01 | Cena local 3D em Flutter e three_js desde a primeira entrega | Abrir sem rede e comparar cores vivas, volumes, toon shading e enquadramento com a seção 4 | PENDING |
+| 01 | Cena local 3D em Flutter e three_js desde a primeira entrega | Abrir sem rede e comparar cores vivas, volumes, toon shading e enquadramento com a seção 4 | APPROVED |
 | 02 | Guia visual e interface básica | Aprovar paleta, iluminação, contraste, tipografia, escala e botões diante da cena 3D | PENDING |
 | 03 | Modelos-base masculino e feminino no Blender | Girar os modelos e aprovar proporções, expressões, cabelo e silhuetas | PENDING |
 | 04 | Clareira jogável com avatar 3D e câmera livre em terceira pessoa | Explorar, girar, inclinar, aproximar e conferir o destino dos toques | PENDING |
