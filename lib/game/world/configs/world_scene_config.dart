@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../../core/render/models/render_orbit_model.dart';
+
 abstract final class WorldSceneConfig {
   static const double cameraFieldOfView = 45;
   static const double cameraNear = 0.1;
@@ -14,17 +16,7 @@ abstract final class WorldSceneConfig {
   static const double cameraRotateSpeed = 0.6;
   static const double cameraZoomSpeed = 0.8;
   static const double cameraDampingFactor = 0.08;
-  static const double hemisphereIntensity = 0.55;
-  static const double sunIntensity = 0.6;
-  static const double sunX = 8;
-  static const double sunY = 14;
-  static const double sunZ = 6;
-  static const double shadowMapSize = 2048;
   static const double shadowExtent = 22;
-  static const double shadowNear = 1;
-  static const double shadowFar = 60;
-  static const double shadowBias = -0.0008;
-  static const double shadowNormalBias = 0.04;
   static const double outlineThickness = 0.035;
   static const double outlineMaxRatio = 0.35;
   static const double fogNear = 30;
@@ -49,9 +41,23 @@ abstract final class WorldSceneConfig {
     return avatarRadius * math.sin(avatarAngle);
   }
 
-  static const List<int> toonGradientSteps = [
-    110,
-    185,
-    255,
-  ];
+  static RenderOrbitModel get orbit {
+    return RenderOrbitModel(
+      targetX: avatarX,
+      targetY: cameraTargetHeight,
+      targetZ: avatarZ,
+      offsetY: cameraOffsetY,
+      offsetZ: cameraOffsetZ,
+      fieldOfView: cameraFieldOfView,
+      near: cameraNear,
+      far: cameraFar,
+      minDistance: cameraMinDistance,
+      maxDistance: cameraMaxDistance,
+      minPolarAngle: cameraMinPolarAngle,
+      maxPolarAngle: cameraMaxPolarAngle,
+      rotateSpeed: cameraRotateSpeed,
+      zoomSpeed: cameraZoomSpeed,
+      dampingFactor: cameraDampingFactor,
+    );
+  }
 }

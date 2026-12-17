@@ -4,8 +4,6 @@ abstract final class WorldPaletteConfig {
   static const int sky = ThemePaletteConfig.sky;
   static const int outline = ThemePaletteConfig.ink;
   static const int fog = 0xDDF2FF;
-  static const int sunlight = 0xFFF4E0;
-  static const int hemisphereGround = 0x86B86A;
   static const int grass = ThemePaletteConfig.grass;
   static const int path = 0xF2DDA8;
   static const int water = 0x5CC6EE;

@@ -6,6 +6,7 @@ import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../features/style_guide/widgets/style_guide_panel_widget.dart';
+import '../../character/screens/character_preview_screen.dart';
 import '../services/world_scene_service.dart';
 import '../widgets/world_hud_widget.dart';
 import '../widgets/world_scene_loading_widget.dart';
@@ -81,6 +82,27 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     _logService.send('style_guide_closed');
   }
 
+  Future<void> _openCharacterPreview() async {
+    _logService.send('character_preview_opened');
+    setState(() {
+      _threeJs.visible = false;
+    });
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: _buildCharacterPreview),
+    );
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _threeJs.visible = true;
+    });
+    _logService.send('character_preview_closed');
+  }
+
+  Widget _buildCharacterPreview(BuildContext context) {
+    return const CharacterPreviewScreen();
+  }
+
   void _pressStyleGuideSample() {
     _logService.send('style_guide_sample_pressed');
   }
@@ -93,9 +115,10 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
           Positioned.fill(child: _threeJs.build()),
           WorldHudWidget(
             isRunning: _isRunning,
-            showStyleGuideButton: EnvConfig.appEnv == EnvMode.stag,
+            showDevelopmentButtons: EnvConfig.appEnv == EnvMode.stag,
             onToggleRun: _toggleRun,
             onOpenStyleGuide: _openStyleGuide,
+            onOpenCharacterPreview: _openCharacterPreview,
           ),
           AnimatedSwitcher(
             duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : ThemeSizesConfig.motionShort,

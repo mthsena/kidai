@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kidai/game/world/configs/world_scene_config.dart';
-import 'package:kidai/game/world/services/world_toon_gradient_service.dart';
+import 'package:kidai/core/render/configs/render_config.dart';
+import 'package:kidai/core/render/services/render_toon_gradient_service.dart';
 
 void main() {
-  final WorldToonGradientService service = WorldToonGradientService();
+  final RenderToonGradientService service = RenderToonGradientService();
 
   test('gera um texel RGBA opaco em tons de cinza para cada faixa de luz', () {
     final Uint8List texels = service.buildTexels(steps: const [40, 120, 255]);
@@ -13,11 +13,11 @@ void main() {
   });
 
   test('usa faixas crescentes, da sombra para a luz, na configuração da cena', () {
-    const List<int> steps = WorldSceneConfig.toonGradientSteps;
+    const List<int> steps = RenderConfig.toonGradientSteps;
     expect(steps.length, greaterThanOrEqualTo(2));
     for (int index = 1; index < steps.length; index++) {
       expect(steps[index], greaterThan(steps[index - 1]));
     }
-    expect(steps.last, WorldToonGradientService.opaqueAlpha);
+    expect(steps.last, RenderToonGradientService.opaqueAlpha);
   });
 }

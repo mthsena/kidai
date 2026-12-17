@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-class WorldToonGradientService {
+class RenderToonGradientService {
   static const int channelsPerTexel = 4;
   static const int opaqueAlpha = 255;
 

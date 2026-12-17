@@ -2,15 +2,15 @@ import 'dart:math' as math;
 
 import 'package:three_js/three_js.dart' as three;
 
+import '../../../core/render/services/render_material_service.dart';
 import '../configs/world_palette_config.dart';
 import '../configs/world_scene_config.dart';
 import '../configs/world_shape_config.dart';
 import '../models/world_prop_model.dart';
 import '../models/world_shape_part_model.dart';
-import 'world_material_service.dart';
 
 class WorldPropBuilderService {
-  final WorldMaterialService materialService;
+  final RenderMaterialService materialService;
   late final three.BufferGeometry _sphere = three.SphereGeometry(
     1,
     WorldShapeConfig.sphereWidthSegments,
@@ -170,7 +170,7 @@ class WorldPropBuilderService {
       WorldSceneConfig.outlineThickness,
       math.min(part.scaleX, math.min(part.scaleY, part.scaleZ)) * WorldSceneConfig.outlineMaxRatio,
     );
-    final three.Mesh outline = three.Mesh(geometry, materialService.outline());
+    final three.Mesh outline = three.Mesh(geometry, materialService.invertedHullOutline());
     outline.position.setValues(part.x, part.y, part.z);
     outline.scale.setValues(part.scaleX + thickness, part.scaleY + thickness, part.scaleZ + thickness);
     outline.rotation.z = part.rotationZ;
