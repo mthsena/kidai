@@ -1,0 +1,24 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'theme_palette_config.dart';
+
+abstract final class ThemeColorsConfig {
+  static const int opaqueAlpha = 0xFF000000;
+  static const int translucentAlpha = 0xE6000000;
+  static const Color ink = Color(opaqueAlpha | ThemePaletteConfig.ink);
+  static const Color inkSoft = Color(opaqueAlpha | ThemePaletteConfig.inkSoft);
+  static const Color surface = Color(opaqueAlpha | ThemePaletteConfig.cream);
+  static const Color surfaceTranslucent = Color(translucentAlpha | ThemePaletteConfig.cream);
+  static const Color primary = Color(opaqueAlpha | ThemePaletteConfig.sunshine);
+  static const Color onPrimary = ink;
+  static const Color secondary = Color(opaqueAlpha | ThemePaletteConfig.lagoon);
+  static const Color onSecondary = Color(opaqueAlpha | ThemePaletteConfig.white);
+  static const Color coral = Color(opaqueAlpha | ThemePaletteConfig.coral);
+  static const Color sky = Color(opaqueAlpha | ThemePaletteConfig.skyDeep);
+  static const Color grass = Color(opaqueAlpha | ThemePaletteConfig.grass);
+  static const Color lilac = Color(opaqueAlpha | ThemePaletteConfig.lilac);
+  static const Color disabled = Color(opaqueAlpha | ThemePaletteConfig.disabled);
+  static const Color onDisabled = Color(opaqueAlpha | ThemePaletteConfig.onDisabled);
+  static const Color outline = ink;
+  static const Color sceneLoading = Color(opaqueAlpha | ThemePaletteConfig.sky);
+}

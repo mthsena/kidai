@@ -142,6 +142,8 @@ A pasta desta skill guarda o conhecimento do projeto fora do código:
     artifacts/                # arquivos temporários que mudam sempre: relatórios de validação,
                               # histórico de entregas e catálogo de assets
 
+A interface usa o pacote `material_ui`, substituto do `package:flutter/material.dart` descontinuado no Flutter 3.50, personalizado pelo tema do KidLand em `lib/core/theme/`. A tipografia é a Nunito, fonte variável embutida em `assets/fonts/` com licença OFL, sem download em tempo de execução. Os pesos são definidos no tema pelo eixo `wght`. A paleta é única para a interface e para a cena 3D: os tons-base ficam em `lib/core/theme/configs/theme_palette_config.dart`, e as cores da interface e do mundo derivam deles. A cena só define à parte os tons próprios do cenário, como troncos, folhagens, pedras e pele.
+
 O three_js e outras APIs externas que exigem tipos nullable são a única exceção à regra de evitar null da skill development. Isolar esse uso nos services que adaptam essas APIs e expor somente tipos não nulos ao restante do código.
 
 Modelo de dados proposto: profiles (nickname e aparência pública mínima), private_accounts (dados restritos), guardian_consents, cosmetics, character_appearances, institutes, challenge_definitions, challenge_sessions, challenge_participants, xp_ledger, progression, duels, chat_messages, mural_posts, reports, moderation_actions. Separar dados públicos e privados. Versionar migrations e catálogo. Usar transações e chaves de idempotência para XP; nunca aceitar resultado ou recompensa arbitrária do cliente. RLS com testes de acesso indevido, credenciais privilegiadas somente no backend. Dados pessoais e consentimento conforme revisão legal.
@@ -189,7 +191,7 @@ Após a validação manual da demonstração, retomar as entregas pendentes da t
 | Etapa | Entrega | Validação manual | Estado |
 | --- | --- | --- | --- |
 | 01 | Cena local 3D em Flutter e three_js desde a primeira entrega | Abrir sem rede e comparar cores vivas, volumes, toon shading e enquadramento com a seção 4 | APPROVED |
-| 02 | Guia visual e interface básica | Aprovar paleta, iluminação, contraste, tipografia, escala e botões diante da cena 3D | PENDING |
+| 02 | Guia visual e interface básica | Aprovar paleta, iluminação, contraste, tipografia, escala e botões diante da cena 3D | APPROVED |
 | 03 | Modelos-base masculino e feminino no Blender | Girar os modelos e aprovar proporções, expressões, cabelo e silhuetas | PENDING |
 | 04 | Clareira jogável com avatar 3D e câmera livre em terceira pessoa | Explorar, girar, inclinar, aproximar e conferir o destino dos toques | PENDING |
 | 05 | Animações esqueléticas de repouso, caminhada, corrida e gestos | Conferir apoio dos pés, balanço dos braços e transições naturais | PENDING |

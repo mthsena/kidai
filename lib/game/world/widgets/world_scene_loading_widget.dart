@@ -1,7 +1,7 @@
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-import '../../../core/theme/configs/theme_config.dart';
+import '../../../core/theme/configs/theme_colors_config.dart';
 
 class WorldSceneLoadingWidget extends StatelessWidget {
   const WorldSceneLoadingWidget({
@@ -11,7 +11,7 @@ class WorldSceneLoadingWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const ColoredBox(
-      color: ThemeConfig.sceneLoadingColor,
+      color: ThemeColorsConfig.sceneLoading,
       child: Skeletonizer.zone(
         child: SizedBox.expand(
           child: Bone(

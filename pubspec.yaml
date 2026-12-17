@@ -12,6 +12,7 @@ dependencies:
   flutter:
     sdk: flutter
   intl: 0.20.3
+  material_ui: 1.14.0
   injector: 4.0.0
   cached_network_image: ^4.1.2
   skeletonizer: 3.0.0
@@ -33,3 +34,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-Variable.ttf

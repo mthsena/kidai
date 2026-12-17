@@ -16,5 +16,7 @@ enum EnvMode {
 
 abstract final class EnvConfig {
   static final appEnv = EnvMode.fromName(const String.fromEnvironment('APP_ENV'));
-  static const appTitle = String.fromEnvironment('APP_TITLE');
+  static String get appTitle {
+    return const String.fromEnvironment('APP_TITLE');
+  }
 }
