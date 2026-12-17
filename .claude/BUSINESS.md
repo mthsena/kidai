@@ -1,15 +1,10 @@
----
-name: business
-description: Fonte única da verdade do KidAI. Define produto, regras de negócio, arte, arquitetura, roadmap e todas as especificações do projeto. Tem prioridade sobre qualquer outra skill. Consultar antes de qualquer tarefa.
----
-
 # KidAI — Documento Master
 
 **Versão 1.0.0 \| Mundo: KidLand \| Brasil · pt-BR \| Android e iOS**
 
 ## 1. Visão e princípios
 
-KidAI é um jogo educativo e social multiplayer 3D. KidLand é uma cidade acolhedora onde crianças exploram, personalizam personagens, convivem e aprendem jogando. Não é uma plataforma de cursos. Público infantil amplo, com conteúdo e proteção adequados à idade; faixas operacionais ainda serão definidas.
+KidAI é um jogo educativo e social multiplayer 3D. KidLand é uma cidade acolhedora onde crianças exploram, personalizam personagens, convivem e aprendem jogando. Não é uma plataforma de cursos. Público-alvo principal de 9 a 15 anos, podendo alcançar idades próximas, com conteúdo e proteção adequados à idade. A arte, os textos e a interface falam com essa faixa: maduros o bastante para pré-adolescentes, sem visual de primeira infância.
 
 **Quality First. Content Later.** Priorizar arte, customização, fluidez, acessibilidade, diversão e estabilidade antes de volume de conteúdo. Segurança e privacidade são requisitos desde o início. O MVP deve ser pequeno, consistente e expansível. Não prometer ausência absoluta de latência ou travamentos: medir e corrigir.
 
@@ -70,22 +65,25 @@ Desde a etapa 01, avaliar a fidelidade do KidLand às três referências em conj
 | Pokémon Violet | Exploração livre em terceira pessoa, natureza estilizada e sensação de espaço | Percorrer trilhas, girar a câmera e reconhecer caminhos entre árvores e áreas abertas |
 | Pokémon Legends Z-A | Cidade cartoon detalhada, fachadas distintas, praças e movimento integrado ao ambiente | Reconhecer destinos pelas silhuetas dos prédios e acompanhar o avatar ao virar esquinas |
 
-A pasta `references/`, no mesmo diretório desta skill, reúne referências permanentes, geralmente imagens ou dicas. As imagens abaixo mostram como deve ser a arte do jogo. Consultá-las junto com a tabela acima ao criar ou avaliar personagens, cenários e interface.
+A pasta `.claude/artifacts/` reúne as referências do projeto, geralmente imagens ou dicas. As imagens abaixo mostram como deve ser a arte do jogo. Consultá-las junto com a tabela acima ao criar ou avaliar personagens, cenários e interface.
 
 | Arquivo | O que orienta |
 | --- | --- |
-| `references/character.png` | Estilo, proporções e expressões dos avatares e variedade de opções de customização |
-| `references/character_2.png` | Interface de customização simples, legível e com prévia do avatar |
-| `references/world.png` | Organização da praça central, do lago, dos caminhos e dos seis institutos ao redor |
-| `references/world_2.png` | Clima acolhedor da cidade, vegetação, mobiliário urbano e pontos de encontro |
+| `.claude/artifacts/character.png` | Estilo, cores, expressões e variedade de opções de customização dos avatares. As proporções infantis dela não valem: seguir as da seção 4 |
+| `.claude/artifacts/character_2.png` | Interface de customização simples, legível e com prévia do avatar |
+| `.claude/artifacts/world.png` | Organização da praça central, do lago, dos caminhos e dos seis institutos ao redor |
+| `.claude/artifacts/world_2.png` | Clima acolhedor da cidade, vegetação, mobiliário urbano e pontos de encontro |
+| `.claude/artifacts/renderizacao-3d-de-menino-de-desenho-animado_23-2150797600.avif` | Corpo-base do menino: cerca de 5 cabeças, rosto expressivo com olhos grandes, pálpebra marcada, sobrancelhas grossas, nariz arredondado, cabelo com topete e tênis robustos. Imagem de terceiros, só referência |
+| `.claude/artifacts/desenho-detalhado-de-personagens-d-menina-cabelo-curto-e-capuz-preto-uma-garota-vestindo-sapatos-laranja-se-coloca-sobre-um-fundo-300885577.webp` | Corpo-base da menina: cerca de 5 cabeças, cabelo chanel com pontas viradas e franja de lado, cílios, roupa casual com shorts e meias. Imagem de terceiros, só referência |
+| `.claude/artifacts/Girl.blend` (+ `tEXTURE/`) | Arquivo próprio da equipe. Referência só de técnica: malha leve, rosto em textura e esqueleto completo. O estilo visual segue os PNGs e a seção 4 |
 
 Criar personagens, mapas, edifícios, símbolos e interface originais do KidLand. Usar as referências para orientar proporções, cores, iluminação e movimento. Preservar a identidade própria do jogo e os direitos de terceiros.
 
 ### 4.2 Acabamento e validação
 
-Adotar cartoon 3D em tempo real, cores vivas e harmoniosas, silhuetas claras e volumes arredondados. Usar toon shading com faixas de luz e sombra legíveis, iluminação suave e sombras de contato. Destacar o avatar e as interações pelo contraste com o ambiente. Manter a interface simples, legível e sem excesso de estímulos.
+Adotar cartoon 3D em tempo real, cores vivas e harmoniosas, silhuetas claras e volumes arredondados. Usar toon shading com faixas de luz e sombra legíveis, iluminação suave e sombras de contato. Destacar o avatar e as interações pelo contraste com o ambiente. Manter a interface simples, legível e sem excesso de estímulos. Os personagens são pré-adolescentes estilizados, com cerca de 5 cabeças de altura: rosto oval com queixo definido, olhos amendoados expressivos, pescoço visível, membros longos e roupas atuais da faixa de 9 a 15 anos. Evitar proporções chibi e elementos de primeira infância. Existem dois corpos-base, menino e menina, cada um com uma roupa base simples; roupas, penteados e acessórios são peças de customização aplicadas sobre esses corpos.
 
-Criar no Blender personagens expressivos com cabelo volumoso, roupas personalizáveis, animações esqueléticas e cenários estilizados. Manter as fontes editáveis, a escala comum e o pivô dos pés no chão. Exportar malhas, materiais, esqueleto e animações para renderização em tempo real. Guardar os arquivos 3D em `assets/`. Executar o Blender pela linha de comando com scripts Python; não há servidor MCP do Blender no projeto. Não usar Meshy nem outros serviços pagos de geração 3D. A validação visual é sempre manual, feita pelo usuário. Reservar ilustrações 2D para a interface e materiais de apoio.
+Criar no Blender personagens expressivos com cabelo volumoso, roupas personalizáveis, animações esqueléticas e cenários estilizados. Manter as fontes editáveis, a escala comum e o pivô dos pés no chão. Exportar malhas, materiais, esqueleto e animações para renderização em tempo real. Guardar os arquivos 3D em `assets/`: os personagens exportados em `assets/characters/*.glb` e as fontes editáveis em `assets/characters/blender/*.blend`, fora do pacote do app. Gerar os modelos por scripts Python versionados em `scripts/art/`, executados com `blender --background`. Cada corpo-base completo, com contorno, fica em até 40 mil triângulos; versões mais leves para muitos jogadores na tela serão definidas na etapa de multiplayer. Mãos com cinco dedos, olhos 3D (globo, íris, pupila, brilho, pálpebra e linha de cílios), nariz, orelhas e cabelo em mechas são modelados. Sobrancelhas, boca, bochechas e sardas ficam numa textura de rosto gerada pelo script (`assets/characters/textures/<modelo>_face.png`, com transparência, embutida no GLB, material `face`) sobre a pele, para que o tom de pele continue customizável; o restante usa cores sólidas. O esqueleto tem raiz, quadril, coluna em três partes, pescoço, cabeça, clavículas, braços, antebraços, mãos, dedos com duas falanges, coxas, canelas, pés e dedos dos pés; cabelos longos de customização ganham correntes de ossos próprias. Exportar o contorno dos modelos como casco invertido (normais viradas para dentro) com o material `outline`, e as demais cores como materiais nomeados, convertidos para toon shading no app. O Blender pode ser usado pelo MCP `blender-mcp`, registrado em `.mcp.json` na raiz, para modelar e revisar com o Blender aberto e o add-on conectado (porta 9876). Os modelos finais continuam saindo dos scripts versionados em `scripts/art/`, para serem gerados de novo pela linha de comando. A Poly Haven (CC0, gratuita) fica ativa no add-on para texturas, HDRIs e modelos de apoio; registrar no catálogo de assets todo recurso dela que entrar no app. Não usar Meshy, Hyper3D, Tripo, Hunyuan3D, Sketchfab nem outros serviços pagos de geração ou de assets; manter essas integrações desligadas. A validação visual é sempre manual, feita pelo usuário. Reservar ilustrações 2D para a interface e materiais de apoio.
 
 Desde a primeira cena, comparar a área jogável com as referências em repouso e em movimento. Registrar os aspectos avaliados, as diferenças percebidas e os ajustes solicitados. Antes de ampliar o mundo ou produzir o catálogo em escala, obter aprovação manual de uma pequena área jogável com acabamento próximo ao final. Conferir as transições entre repouso, caminhada e corrida, a câmera e a leitura das rotas. A meta é 60 FPS em dispositivos compatíveis, medidos conforme a seção 8.
 
@@ -120,7 +118,7 @@ Manter a biblioteca de músicas pré-geradas por IA com direitos verificados, se
 
 Flutter mantém a interface, navegação, acessibilidade, entrada e ciclo de vida. O pacote three_js renderiza o mundo, a câmera e o personagem 3D. A lógica de movimento fica em Dart. Flame pode apoiar componentes auxiliares do jogo. Supabase: Auth, PostgreSQL, Realtime, Storage, RLS, RPC e Edge Functions quando necessário. Sem servidor WebSocket próprio, Redis, RabbitMQ, FastAPI ou microsserviços. Ferramentas locais de arte não integram infraestrutura de produção.
 
-Estrutura obrigatória do projeto. Dentro de cada módulo de `lib/core/`, `lib/game/` e `lib/features/`, organizar os arquivos pelas pastas e convenções de nomes da skill development, acrescidas de `configs` (configurações estáticas) e `failures` (exceções). `lib/core/` cumpre o papel de `commons` da development, inclusive o design system em `lib/core/theme/`. O que esta estrutura não cobrir segue a skill development.
+Estrutura obrigatória do projeto. Dentro de cada módulo de `lib/core/`, `lib/game/` e `lib/features/`, organizar os arquivos pelas pastas e convenções de nomes da development (`.claude/DEVELOPMENT.md`), acrescidas de `configs` (configurações estáticas) e `failures` (exceções). `lib/core/` cumpre o papel de `commons` da development, inclusive o design system em `lib/core/theme/`. O que esta estrutura não cobrir segue a development.
 
     lib/app/                  # inicialização e navegação
     lib/core/                 # contratos e serviços compartilhados (env, injection, log, notifier, theme)
@@ -136,15 +134,18 @@ Estrutura obrigatória do projeto. Dentro de cada módulo de `lib/core/`, `lib/g
     test/                     # testes unitários e widgets
     integration_test/         # jornadas
 
-A pasta desta skill guarda o conhecimento do projeto fora do código:
+A pasta `.claude/` guarda o conhecimento do projeto fora do código:
 
-    references/               # referências permanentes: imagens e dicas de como o projeto deve ser
-    artifacts/                # arquivos temporários que mudam sempre: relatórios de validação,
-                              # histórico de entregas e catálogo de assets
+    .claude/CLAUDE.md         # regras gerais e hierarquia
+    .claude/BUSINESS.md       # este documento, dono da verdade
+    .claude/DEVELOPMENT.md    # boas práticas genéricas, editado somente pelo responsável
+    .claude/artifacts/        # referências, relatórios de validação, histórico de entregas
+                              # e catálogo de assets
+    .claude/skills/           # skills de ferramentas (Blender, three.js etc.), abaixo da business
 
 A interface usa o pacote `material_ui`, substituto do `package:flutter/material.dart` descontinuado no Flutter 3.50, personalizado pelo tema do KidLand em `lib/core/theme/`. A tipografia é a Nunito, fonte variável embutida em `assets/fonts/` com licença OFL, sem download em tempo de execução. Os pesos são definidos no tema pelo eixo `wght`. A paleta é única para a interface e para a cena 3D: os tons-base ficam em `lib/core/theme/configs/theme_palette_config.dart`, e as cores da interface e do mundo derivam deles. A cena só define à parte os tons próprios do cenário, como troncos, folhagens, pedras e pele.
 
-O three_js e outras APIs externas que exigem tipos nullable são a única exceção à regra de evitar null da skill development. Isolar esse uso nos services que adaptam essas APIs e expor somente tipos não nulos ao restante do código.
+O three_js e outras APIs externas que exigem tipos nullable são a única exceção à regra de evitar null da development. Isolar esse uso nos services que adaptam essas APIs e expor somente tipos não nulos ao restante do código.
 
 Modelo de dados proposto: profiles (nickname e aparência pública mínima), private_accounts (dados restritos), guardian_consents, cosmetics, character_appearances, institutes, challenge_definitions, challenge_sessions, challenge_participants, xp_ledger, progression, duels, chat_messages, mural_posts, reports, moderation_actions. Separar dados públicos e privados. Versionar migrations e catálogo. Usar transações e chaves de idempotência para XP; nunca aceitar resultado ou recompensa arbitrária do cliente. RLS com testes de acesso indevido, credenciais privilegiadas somente no backend. Dados pessoais e consentimento conforme revisão legal.
 
@@ -170,7 +171,7 @@ Esta seção é a única fonte oficial do roadmap. Consultar e atualizar a tabel
 
 Desde a etapa 01, seguir a seção 3.1 para câmera e movimentação, a seção 4 para direção artística e referências visuais obrigatórias e a seção 8 para qualidade, segurança, acessibilidade e desempenho.
 
-Guardar os artefatos, como relatórios de validação, histórico de entregas e catálogo de assets, na pasta `artifacts/` desta skill. Identificar a etapa correspondente em cada registro de validação. Manter as regras e o andamento do projeto nas skills.
+Guardar os artefatos, como relatórios de validação, histórico de entregas e catálogo de assets, na pasta `.claude/artifacts/`. Identificar a etapa correspondente em cada registro de validação. Manter as regras e o andamento do projeto neste documento.
 
 Plataforma de testes: durante o desenvolvimento, executar e validar somente no macOS (`fvm flutter run -d macos --dart-define-from-file=envs/stag.json`). As medições de desempenho e os testes multiplayer das etapas anteriores à 35 usam o macOS como referência, inclusive com duas instâncias do app. Os builds Android e iOS ficam para a preparação de produção, na etapa 35, quando as medições em aparelhos reais da seção 8 passam a valer.
 
@@ -192,7 +193,7 @@ Após a validação manual da demonstração, retomar as entregas pendentes da t
 | --- | --- | --- | --- |
 | 01 | Cena local 3D em Flutter e three_js desde a primeira entrega | Abrir sem rede e comparar cores vivas, volumes, toon shading e enquadramento com a seção 4 | APPROVED |
 | 02 | Guia visual e interface básica | Aprovar paleta, iluminação, contraste, tipografia, escala e botões diante da cena 3D | APPROVED |
-| 03 | Modelos-base masculino e feminino no Blender | Girar os modelos e aprovar proporções, expressões, cabelo e silhuetas | PENDING |
+| 03 | Modelos-base masculino e feminino no Blender | Girar os modelos e aprovar proporções, expressões, cabelo e silhuetas | AWAITING_VALIDATION |
 | 04 | Clareira jogável com avatar 3D e câmera livre em terceira pessoa | Explorar, girar, inclinar, aproximar e conferir o destino dos toques | PENDING |
 | 05 | Animações esqueléticas de repouso, caminhada, corrida e gestos | Conferir apoio dos pés, balanço dos braços e transições naturais | PENDING |
 | 06 | Movimentação em 360° e validação da área piloto | Testar curvas, ângulos intermediários e mudanças de ritmo. Comparar com as três referências e medir a meta de 60 FPS em aparelhos compatíveis | PENDING |
@@ -226,7 +227,7 @@ Após a validação manual da demonstração, retomar as entregas pendentes da t
 | 34 | Segurança, responsáveis e administração | Testar RLS, consentimento, exclusão, denúncias e resposta a abuso | PENDING |
 | 35 | Builds Android e iOS, validação integrada e beta fechado | Gerar e instalar os builds Android e iOS, executar a jornada completa em aparelhos reais, medir desempenho, aprovar ou corrigir | PENDING |
 
-Ao registrar uma validação em `artifacts/`, incluir o identificador da etapa, versão ou commit, comando de execução, dispositivo, testes e resultados, roteiro manual, métricas, limitações, feedback e correções. Registrar a data de aprovação quando o usuário a conceder e atualizar o estado na tabela desta seção. Testes automatizados por si só não aprovam uma etapa.
+Ao registrar uma validação em `.claude/artifacts/`, incluir o identificador da etapa, versão ou commit, comando de execução, dispositivo, testes e resultados, roteiro manual, métricas, limitações, feedback e correções. Registrar a data de aprovação quando o usuário a conceder e atualizar o estado na tabela desta seção. Testes automatizados por si só não aprovam uma etapa.
 
 ## 11. Critério de MVP completo
 

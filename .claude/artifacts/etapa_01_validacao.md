@@ -35,7 +35,7 @@ Os testes automatizados não aprovam a etapa.
 
 1. Abrir o app com a rede desligada e confirmar que a cena aparece.
 2. Na abertura, avaliar o enquadramento: avatar de costas para a câmera, lago e praça à frente.
-3. Comparar com a seção 4 da business e com `references/`: cores vivas e harmoniosas, volumes arredondados, faixas de luz e sombra legíveis, sombras de contato sob árvores, bancos e avatar.
+3. Comparar com a seção 4 da business e com as referências em `.claude/artifacts/`: cores vivas e harmoniosas, volumes arredondados, faixas de luz e sombra legíveis, sombras de contato sob árvores, bancos e avatar.
 4. Arrastar para girar ao redor do avatar e inclinar a câmera. Confirmar que a câmera não atravessa o chão.
 5. Usar a rolagem para aproximar e afastar. Conferir a leitura da cena no zoom mínimo e no máximo.
 6. Redimensionar a janela e confirmar que a cena se ajusta.
