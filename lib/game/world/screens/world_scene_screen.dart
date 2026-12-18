@@ -8,9 +8,12 @@ import '../../../core/render/services/render_viewer_service.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../character/models/character_animation_model.dart';
 import '../../character/models/character_skin_model.dart';
+import '../../mood/services/mood_selection_service.dart';
 import '../../mood/widgets/mood_picker_widget.dart';
+import '../models/world_buff_model.dart';
 import '../models/world_nameplate_model.dart';
 import '../models/world_performance_model.dart';
+import '../services/world_buff_order_service.dart';
 import '../services/world_exit_service.dart';
 import '../services/world_input_service.dart';
 import '../services/world_scene_service.dart';
@@ -23,15 +26,17 @@ import '../widgets/world_performance_panel_widget.dart';
 class WorldSceneScreen extends StatefulWidget {
   final CharacterSkin skin;
   final String nickname;
-  final String mood;
+  final List<String> moods;
+  final int moodLimit;
   final int moodTone;
-  final void Function(String mood, int moodTone) onMoodChanged;
+  final void Function(List<String> moods, int moodTone) onMoodChanged;
   final VoidCallback onReady;
 
   const WorldSceneScreen({
     required this.skin,
     required this.nickname,
-    required this.mood,
+    required this.moods,
+    required this.moodLimit,
     required this.moodTone,
     required this.onMoodChanged,
     required this.onReady,
@@ -53,9 +58,12 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   bool _isTransparent = false;
   bool _isEmoteMenuOpen = false;
   bool _isMoodOpen = false;
-  late String _mood = widget.mood;
+  final MoodSelectionService _moodSelection = MoodSelectionService();
+  late List<String> _moods = _moodSelection.limited(moods: widget.moods, limit: widget.moodLimit);
   late int _moodTone = widget.moodTone;
   bool _isSystemMenuOpen = false;
+  final WorldBuffOrderService _buffOrder = WorldBuffOrderService();
+  List<WorldBuff> _buffs = [];
   final Set<int> _pointers = {};
 
   @override
@@ -69,7 +77,23 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     );
     _input.attachKeyboard();
     _input.moodPressed.addListener(_onMoodKey);
+    _input.running.addListener(_onRunningChanged);
     _sceneService.progress.addListener(_onProgress);
+    _syncBuffs();
+  }
+
+  void _syncBuffs() {
+    _buffs = _buffOrder.sync(
+      current: _buffs,
+      active: {
+        if (_input.running.value) WorldBuff.running,
+        if (_moods.isNotEmpty) WorldBuff.mood,
+      },
+    );
+  }
+
+  void _onRunningChanged() {
+    setState(_syncBuffs);
   }
 
   void _onProgress() {
@@ -87,6 +111,7 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   @override
   void dispose() {
     _input.moodPressed.removeListener(_onMoodKey);
+    _input.running.removeListener(_onRunningChanged);
     _sceneService.progress.removeListener(_onProgress);
     _exitService.dispose();
     _sceneService.dispose();
@@ -174,18 +199,29 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     });
   }
 
-  void _changeMood(String mood, int tone) {
+  void _selectMood(String mood, int tone) {
+    _changeMoods(
+      moods: _moodSelection.add(moods: _moods, mood: mood, limit: widget.moodLimit),
+      tone: tone,
+    );
+  }
+
+  void _changeMoods({
+    required List<String> moods,
+    required int tone,
+  }) {
     setState(() {
-      _mood = mood;
+      _moods = moods;
       _moodTone = tone;
       _isMoodOpen = false;
+      _syncBuffs();
     });
-    _logService.send('world_mood_changed has_mood=${mood.isNotEmpty} tone=$tone');
-    widget.onMoodChanged(mood, tone);
+    _logService.send('world_mood_changed moods=${moods.length} tone=$tone');
+    widget.onMoodChanged(moods, tone);
   }
 
   void _clearMood() {
-    _changeMood('', _moodTone);
+    _changeMoods(moods: const [], tone: _moodTone);
   }
 
   void _toggleEmotes() {
@@ -198,11 +234,12 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     return WorldHudWidget(
       skin: widget.skin,
       nickname: widget.nickname,
-      mood: _mood,
+      moods: _moods,
       isMoodPressed: _input.moodPressed.value,
       minimap: _sceneService.minimap,
       minimapProps: _sceneService.minimapProps,
       isRunning: _input.running.value,
+      buffs: _buffs,
       isActionPressed: _input.actionHeld.value || _input.runPressed.value,
       pressedActions: _input.pressedActions.value,
       stick: _input.stick,
@@ -220,6 +257,8 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
       onOpenMood: _openMood,
       isPerformanceVisible: _sceneService.performanceVisible,
       onTogglePerformance: _togglePerformance,
+      isCrowdActive: _sceneService.crowdCount.value > 0,
+      onToggleCrowd: _toggleCrowd,
       onStickChanged: _changeStick,
       onActionPressStart: _actionPressStart,
       onActionPressEnd: _actionPressEnd,
@@ -228,7 +267,7 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   }
 
   Widget _buildNameplate(BuildContext context, WorldNameplateModel nameplate, Widget? child) {
-    return WorldNameplateWidget(nickname: widget.nickname, mood: _mood, nameplate: nameplate);
+    return WorldNameplateWidget(nickname: widget.nickname, moods: _moods, nameplate: nameplate);
   }
 
   void _togglePerformance() {
@@ -253,6 +292,11 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
         ),
       ),
     );
+  }
+
+  void _toggleCrowd() {
+    setState(_closeSystemMenu);
+    _sceneService.cycleCrowd();
   }
 
   void _toggleTransparent() {
@@ -341,15 +385,16 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
               _input.actionHeld,
               _input.moodPressed,
               _input.pressedActions,
+              _sceneService.crowdCount,
             ]),
             builder: _buildHud,
           ),
           if (_isMoodOpen) ...[
             Positioned.fill(
               child: MoodPickerWidget(
-                mood: _mood,
+                moods: _moods,
                 tone: _moodTone,
-                onSelect: _changeMood,
+                onSelect: _selectMood,
                 onClear: _clearMood,
                 onClose: _closeMood,
               ),

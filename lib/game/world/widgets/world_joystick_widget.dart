@@ -71,7 +71,7 @@ class WorldJoystickWidget extends StatelessWidget {
                 child: SizedBox.square(
                   dimension: WorldHudConfig.buttonSize,
                   child: ThemeGlossyWidget(
-                    color: ThemeColorsConfig.secondary,
+                    color: ThemeColorsConfig.surface,
                     radius: WorldHudConfig.buttonSize,
                     depth: ThemeSizesConfig.buttonDepth,
                     pressed: active,
@@ -80,7 +80,7 @@ class WorldJoystickWidget extends StatelessWidget {
                       child: Icon(
                         ThemeIconsConfig.gamepadDirectional,
                         size: WorldHudConfig.buttonIconSize,
-                        color: ThemeColorsConfig.onSecondary,
+                        color: ThemeColorsConfig.ink,
                       ),
                     ),
                   ),

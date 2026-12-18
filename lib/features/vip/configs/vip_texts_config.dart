@@ -4,6 +4,7 @@ abstract final class VipTextsConfig {
   static const String offerSubtitle = 'Mais estilo e mais liberdade em SkooLand.';
   static const List<String> benefits = [
     'Troque seu apelido a cada 3 meses.',
+    'Mostre dois emojis de humor ao mesmo tempo.',
     'Use as skins VIP quando elas chegarem.',
     'Apoie novos personagens e lugares em SkooLand.',
   ];

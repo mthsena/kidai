@@ -8,19 +8,19 @@ import '../../../core/theme/models/theme_button_variant_model.dart';
 import '../../../core/theme/widgets/theme_icon_button_widget.dart';
 import '../../../core/theme/widgets/theme_panel_widget.dart';
 import '../configs/mood_config.dart';
+import '../configs/mood_emoji_config.dart';
 import '../configs/mood_texts_config.dart';
-import '../models/mood_category_model.dart';
 import '../models/mood_emoji_model.dart';
 
 class MoodPickerWidget extends StatefulWidget {
-  final String mood;
+  final List<String> moods;
   final int tone;
   final void Function(String mood, int tone) onSelect;
   final VoidCallback onClear;
   final VoidCallback onClose;
 
   const MoodPickerWidget({
-    required this.mood,
+    required this.moods,
     required this.tone,
     required this.onSelect,
     required this.onClear,
@@ -35,15 +35,7 @@ class MoodPickerWidget extends StatefulWidget {
 }
 
 class _MoodPickerWidgetState extends State<MoodPickerWidget> {
-  MoodCategory _category = MoodCategory.smileys;
   MoodEmojiModel _toned = const MoodEmojiModel(base: '', tones: []);
-
-  void _showCategory(MoodCategory category) {
-    setState(() {
-      _category = category;
-      _toned = const MoodEmojiModel(base: '', tones: []);
-    });
-  }
 
   void _showTones(MoodEmojiModel emoji) {
     if (!emoji.hasTones) {
@@ -56,7 +48,7 @@ class _MoodPickerWidgetState extends State<MoodPickerWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final List<MoodEmojiModel> emojis = _category.emojis;
+    const List<MoodEmojiModel> emojis = MoodEmojiConfig.all;
     return Stack(
       children: [
         Positioned.fill(
@@ -85,8 +77,8 @@ class _MoodPickerWidgetState extends State<MoodPickerWidget> {
                         spacing: ThemeSizesConfig.spaceMd,
                         children: [
                           const Expanded(child: Text(MoodTextsConfig.title, style: ThemeTypographyConfig.title)),
-                          if (widget.mood.isNotEmpty) ...[
-                            Text(widget.mood, style: const TextStyle(fontSize: MoodConfig.emojiSize)),
+                          if (widget.moods.isNotEmpty) ...[
+                            Text(widget.moods.join(' '), style: const TextStyle(fontSize: MoodConfig.emojiSize)),
                           ],
                           ThemeIconButtonWidget(
                             icon: ThemeIconsConfig.x,
@@ -95,15 +87,6 @@ class _MoodPickerWidgetState extends State<MoodPickerWidget> {
                             onPressed: widget.onClear,
                           ),
                         ],
-                      ),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          spacing: ThemeSizesConfig.spaceXs,
-                          children: [
-                            for (final MoodCategory category in MoodCategory.values) _tab(category: category),
-                          ],
-                        ),
                       ),
                       if (_toned.hasTones) ...[
                         Semantics(
@@ -120,7 +103,6 @@ class _MoodPickerWidgetState extends State<MoodPickerWidget> {
                       ],
                       Expanded(
                         child: GridView.builder(
-                          key: PageStorageKey<MoodCategory>(_category),
                           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: MoodConfig.columns,
                           ),
@@ -138,41 +120,6 @@ class _MoodPickerWidgetState extends State<MoodPickerWidget> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _tab({
-    required MoodCategory category,
-  }) {
-    final bool selected = category == _category;
-    return Semantics(
-      label: category.label,
-      selected: selected,
-      button: true,
-      excludeSemantics: true,
-      child: Tooltip(
-        message: category.label,
-        child: InkWell(
-          onTap: () {
-            _showCategory(category);
-          },
-          borderRadius: BorderRadius.circular(ThemeSizesConfig.radiusMd),
-          child: AnimatedContainer(
-            duration: ThemeSizesConfig.motionShort,
-            width: MoodConfig.cellSize,
-            height: MoodConfig.cellSize,
-            decoration: BoxDecoration(
-              color: selected ? ThemeColorsConfig.secondary : ThemeColorsConfig.highlightClear,
-              borderRadius: BorderRadius.circular(ThemeSizesConfig.radiusMd),
-            ),
-            child: Icon(
-              category.icon,
-              size: ThemeSizesConfig.iconSize,
-              color: selected ? ThemeColorsConfig.onSecondary : ThemeColorsConfig.ink,
-            ),
-          ),
-        ),
-      ),
     );
   }
 

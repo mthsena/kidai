@@ -7,6 +7,8 @@ final class WorldPerformanceModel {
   final int triangles;
   final int geometries;
   final int textures;
+  final int characters;
+  final double memoryMb;
 
   const WorldPerformanceModel({
     required this.fps,
@@ -17,6 +19,8 @@ final class WorldPerformanceModel {
     required this.triangles,
     required this.geometries,
     required this.textures,
+    required this.characters,
+    required this.memoryMb,
   });
 
   static const WorldPerformanceModel empty = WorldPerformanceModel(
@@ -28,5 +32,7 @@ final class WorldPerformanceModel {
     triangles: 0,
     geometries: 0,
     textures: 0,
+    characters: 0,
+    memoryMb: 0,
   );
 }

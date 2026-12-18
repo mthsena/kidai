@@ -5,6 +5,7 @@ import 'package:skooland/game/character/models/character_skin_model.dart';
 import 'package:skooland/game/mood/configs/mood_texts_config.dart';
 import 'package:skooland/game/world/configs/world_hud_config.dart';
 import 'package:skooland/game/world/configs/world_texts_config.dart';
+import 'package:skooland/game/world/models/world_buff_model.dart';
 import 'package:skooland/game/world/models/world_minimap_model.dart';
 import 'package:skooland/game/world/models/world_stick_model.dart';
 import 'package:skooland/game/world/widgets/world_action_button_widget.dart';
@@ -22,7 +23,8 @@ void main() {
     Set<CharacterAnimation> pressedActions = const {},
     bool isActionPressed = false,
     bool isRunning = false,
-    String mood = '',
+    List<String> moods = const [],
+    List<WorldBuff> buffs = const [],
   }) async {
     final List<String> events = [];
     await tester.pumpWidget(
@@ -31,11 +33,12 @@ void main() {
           body: WorldHudWidget(
             skin: CharacterSkin.boy01,
             nickname: 'Menino',
-            mood: mood,
+            moods: moods,
             isMoodPressed: false,
             minimap: ValueNotifier<WorldMinimapModel>(WorldMinimapModel.origin),
             minimapProps: const [],
             isRunning: isRunning,
+            buffs: buffs,
             isActionPressed: isActionPressed,
             pressedActions: pressedActions,
             stick: ValueNotifier<WorldStickModel>(const WorldStickModel(x: 0, y: 1, touching: false)),
@@ -69,6 +72,8 @@ void main() {
             },
             isPerformanceVisible: false,
             onTogglePerformance: () {},
+            isCrowdActive: false,
+            onToggleCrowd: () {},
             onStickChanged: (double x, double y) {},
             onActionPressStart: (CharacterAnimation action) {
               events.add(action.clipName);
@@ -168,18 +173,38 @@ void main() {
     expect(joystick.stick.y, 1);
   });
   testWidgets('o buff de corrida aparece embaixo do card só com a corrida ligada', (WidgetTester tester) async {
-    await pumpHud(tester: tester, isEmoteMenuOpen: false, isRunning: true);
+    await pumpHud(tester: tester, isEmoteMenuOpen: false, isRunning: true, buffs: [WorldBuff.running]);
     await tester.pumpAndSettle();
     final Finder buff = find.byType(WorldBuffWidget);
-    expect(tester.widget<WorldBuffWidget>(buff).visible, isTrue);
+    expect(buff, findsOneWidget);
     expect(tester.getCenter(buff).dy, greaterThan(tester.getCenter(find.byType(WorldPlayerCardWidget)).dy));
     await pumpHud(tester: tester, isEmoteMenuOpen: false);
     await tester.pumpAndSettle();
-    expect(tester.widget<WorldBuffWidget>(buff).visible, isFalse);
+    expect(buff, findsNothing);
+  });
+
+  testWidgets('os buffs seguem a ordem de ativação, o mais antigo à esquerda', (WidgetTester tester) async {
+    await pumpHud(
+      tester: tester,
+      isEmoteMenuOpen: false,
+      moods: ['😎', '🐶'],
+      buffs: [WorldBuff.mood, WorldBuff.running],
+    );
+    await tester.pumpAndSettle();
+    final Finder mood = find.bySemanticsLabel('${MoodTextsConfig.current}: 😎');
+    final Finder running = find.bySemanticsLabel(WorldTextsConfig.runningBuff);
+    final Finder dog = find.bySemanticsLabel('${MoodTextsConfig.current}: 🐶');
+    expect(tester.getCenter(mood).dx, lessThan(tester.getCenter(dog).dx));
+    expect(tester.getCenter(dog).dx, lessThan(tester.getCenter(running).dx));
   });
 
   testWidgets('o humor é a primeira opção dos emotes e aparece como buff', (WidgetTester tester) async {
-    final List<String> events = await pumpHud(tester: tester, isEmoteMenuOpen: true, mood: '😎');
+    final List<String> events = await pumpHud(
+      tester: tester,
+      isEmoteMenuOpen: true,
+      moods: ['😎'],
+      buffs: [WorldBuff.mood],
+    );
     await tester.pumpAndSettle();
     final Finder mood = find.bySemanticsLabel('${MoodTextsConfig.open} (1)');
     final Finder wave = find.bySemanticsLabel('${CharacterAnimation.wave.label} (2)');

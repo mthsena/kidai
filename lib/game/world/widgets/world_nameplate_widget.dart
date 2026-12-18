@@ -1,16 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/configs/theme_typography_config.dart';
+import '../../mood/configs/mood_config.dart';
+import '../configs/world_hud_config.dart';
 import '../models/world_nameplate_model.dart';
 
 class WorldNameplateWidget extends StatelessWidget {
   final String nickname;
-  final String mood;
+  final List<String> moods;
   final WorldNameplateModel nameplate;
 
   const WorldNameplateWidget({
     required this.nickname,
-    required this.mood,
+    required this.moods,
     required this.nameplate,
     super.key,
   });
@@ -31,10 +33,22 @@ class WorldNameplateWidget extends StatelessWidget {
             top: nameplate.y * constraints.maxHeight,
             child: FractionalTranslation(
               translation: const Offset(-0.5, -1),
-              child: Text(
-                mood.isEmpty ? nickname : '$nickname $mood',
-                maxLines: 1,
-                style: ThemeTypographyConfig.nameplate,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: WorldHudConfig.nameplateGap),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: WorldHudConfig.nameplateGap,
+                  children: [
+                    if (moods.isNotEmpty) ...[
+                      Text(
+                        moods.join(' '),
+                        maxLines: 1,
+                        style: ThemeTypographyConfig.nameplate.copyWith(fontSize: MoodConfig.nameplateEmojiSize),
+                      ),
+                    ],
+                    Text(nickname, maxLines: 1, style: ThemeTypographyConfig.nameplate),
+                  ],
+                ),
               ),
             ),
           ),

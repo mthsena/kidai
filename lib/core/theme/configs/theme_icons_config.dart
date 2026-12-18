@@ -13,7 +13,6 @@ abstract final class ThemeIconsConfig {
   static const IconData crown = IconData(0xe1d6, fontFamily: fontFamily);
   static const IconData eye = IconData(0xe0ba, fontFamily: fontFamily);
   static const IconData eyeOff = IconData(0xe0bb, fontFamily: fontFamily);
-  static const IconData gamepad = IconData(0xe0df, fontFamily: fontFamily);
   static const IconData gamepadDirectional = IconData(0xe69b, fontFamily: fontFamily);
   static const IconData gauge = IconData(0xe1bf, fontFamily: fontFamily);
   static const IconData hand = IconData(0xe1d7, fontFamily: fontFamily);
@@ -25,7 +24,6 @@ abstract final class ThemeIconsConfig {
   static const IconData menu = IconData(0xe115, fontFamily: fontFamily);
   static const IconData music = IconData(0xe122, fontFamily: fontFamily);
   static const IconData pause = IconData(0xe12e, fontFamily: fontFamily);
-  static const IconData pawPrint = IconData(0xe4f5, fontFamily: fontFamily);
   static const IconData pencil = IconData(0xe1f9, fontFamily: fontFamily);
   static const IconData personRunning = IconData(0xe8bf, fontFamily: fontFamily);
   static const IconData play = IconData(0xe13c, fontFamily: fontFamily);
@@ -34,6 +32,7 @@ abstract final class ThemeIconsConfig {
   static const IconData smilePlus = IconData(0xe301, fontFamily: fontFamily);
   static const IconData thumbsDown = IconData(0xe189, fontFamily: fontFamily);
   static const IconData thumbsUp = IconData(0xe18a, fontFamily: fontFamily);
+  static const IconData userPlus = IconData(0xe1a2, fontFamily: fontFamily);
   static const IconData users = IconData(0xe1a4, fontFamily: fontFamily);
   static const IconData x = IconData(0xe1b2, fontFamily: fontFamily);
 }

@@ -9,7 +9,7 @@ class AuthAccountModel {
   final DateTime vipUntil;
   final bool vipRenews;
   final DateTime nicknameChangedAt;
-  final String mood;
+  final List<String> moods;
   final int moodTone;
 
   const AuthAccountModel({
@@ -20,7 +20,7 @@ class AuthAccountModel {
     required this.vipUntil,
     required this.vipRenews,
     required this.nicknameChangedAt,
-    required this.mood,
+    required this.moods,
     required this.moodTone,
   });
 
@@ -38,7 +38,7 @@ class AuthAccountModel {
       vipUntil: never(),
       vipRenews: false,
       nicknameChangedAt: never(),
-      mood: '',
+      moods: const [],
       moodTone: 0,
     );
   }
@@ -56,9 +56,25 @@ class AuthAccountModel {
       vipUntil: DateTime.fromMillisecondsSinceEpoch(map['vipUntil'] as int? ?? 0),
       vipRenews: map['vipRenews'] as bool? ?? false,
       nicknameChangedAt: DateTime.fromMillisecondsSinceEpoch(map['nicknameChangedAt'] as int? ?? 0),
-      mood: map['mood'] as String? ?? '',
+      moods: moodsFromMap(map: map),
       moodTone: map['moodTone'] as int? ?? 0,
     );
+  }
+
+  static List<String> moodsFromMap({
+    required Map<String, dynamic> map,
+  }) {
+    final List<dynamic> stored = map['moods'] as List<dynamic>? ?? [];
+    if (stored.isNotEmpty) {
+      return [
+        for (final dynamic mood in stored)
+          if (mood is String && mood.isNotEmpty) mood,
+      ];
+    }
+    final String legacy = map['mood'] as String? ?? '';
+    return [
+      if (legacy.isNotEmpty) legacy,
+    ];
   }
 
   static DateTime never() {
@@ -74,7 +90,7 @@ class AuthAccountModel {
       'vipUntil': vipUntil.millisecondsSinceEpoch,
       'vipRenews': vipRenews,
       'nicknameChangedAt': nicknameChangedAt.millisecondsSinceEpoch,
-      'mood': mood,
+      'moods': moods,
       'moodTone': moodTone,
     };
   }
@@ -90,7 +106,7 @@ class AuthAccountModel {
       vipUntil: vipUntil,
       vipRenews: vipRenews,
       nicknameChangedAt: nicknameChangedAt,
-      mood: mood,
+      moods: moods,
       moodTone: moodTone,
     );
   }
@@ -107,7 +123,7 @@ class AuthAccountModel {
       vipUntil: vipUntil,
       vipRenews: vipRenews,
       nicknameChangedAt: nicknameChangedAt,
-      mood: mood,
+      moods: moods,
       moodTone: moodTone,
     );
   }
@@ -124,13 +140,13 @@ class AuthAccountModel {
       vipUntil: vipUntil,
       vipRenews: vipRenews,
       nicknameChangedAt: changedAt,
-      mood: mood,
+      moods: moods,
       moodTone: moodTone,
     );
   }
 
-  AuthAccountModel withMood({
-    required String mood,
+  AuthAccountModel withMoods({
+    required List<String> moods,
     required int moodTone,
   }) {
     return AuthAccountModel(
@@ -141,7 +157,7 @@ class AuthAccountModel {
       vipUntil: vipUntil,
       vipRenews: vipRenews,
       nicknameChangedAt: nicknameChangedAt,
-      mood: mood,
+      moods: moods,
       moodTone: moodTone,
     );
   }

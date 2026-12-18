@@ -31,7 +31,6 @@ abstract final class ThemeColorsConfig {
   static const Color highlight = Color(0x66FFFFFF);
   static const Color highlightClear = Color(0x00FFFFFF);
   static const Color white = Color(opaqueAlpha | ThemePaletteConfig.white);
-  static const Color splash = Color(opaqueAlpha | ThemePaletteConfig.black);
   static const Color nameplateShadow = Color(0xE6000000);
   static const Color sceneLoading = Color(opaqueAlpha | ThemePaletteConfig.sky);
 }

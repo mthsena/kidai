@@ -40,6 +40,8 @@ class WorldPerformancePanelWidget extends StatelessWidget {
             _line(label: WorldTextsConfig.drawCalls, value: '${performance.drawCalls}'),
             _line(label: WorldTextsConfig.triangles, value: '${performance.triangles}'),
             _line(label: WorldTextsConfig.memory, value: '${performance.geometries} / ${performance.textures}'),
+            _line(label: WorldTextsConfig.appMemory, value: '${performance.memoryMb.toStringAsFixed(0)} MB'),
+            _line(label: WorldTextsConfig.crowd, value: '${performance.characters}'),
           ],
         ),
       ),

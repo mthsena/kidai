@@ -20,6 +20,7 @@ import '../../../core/theme/widgets/theme_stage_background_widget.dart';
 import '../../../game/character/models/character_animation_model.dart';
 import '../../../game/character/models/character_skin_model.dart';
 import '../../../game/character/services/character_preview_service.dart';
+import '../../../game/mood/configs/mood_config.dart';
 import '../../../game/world/screens/world_scene_screen.dart';
 import '../../../game/world/widgets/world_exit_confirmation_widget.dart';
 import '../../auth/configs/auth_texts_config.dart';
@@ -214,7 +215,10 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
         return WorldSceneScreen(
           skin: account.skin,
           nickname: account.nickname,
-          mood: account.mood,
+          moods: account.moods,
+          moodLimit: _vipService.isActive(account: account, now: _clockService.now())
+              ? MoodConfig.vipMoods
+              : MoodConfig.freeMoods,
           moodTone: account.moodTone,
           onMoodChanged: _saveMood,
           onReady: onReady,
@@ -237,9 +241,9 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
     _refreshPreview();
   }
 
-  Future<void> _saveMood(String mood, int moodTone) async {
+  Future<void> _saveMood(List<String> moods, int moodTone) async {
     try {
-      _account = await _repository.saveMood(email: _account.email, mood: mood, moodTone: moodTone);
+      _account = await _repository.saveMood(email: _account.email, moods: moods, moodTone: moodTone);
     } on NotifierFailure catch (failure) {
       _logService.send('skin_select_mood_save_failed error=${failure.message}');
     }

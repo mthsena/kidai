@@ -31,6 +31,8 @@ class WorldPerformanceService {
     required int triangles,
     required int geometries,
     required int textures,
+    required int characters,
+    required double memoryMb,
   }) {
     if (_count == 0) {
       return WorldPerformanceModel.empty;
@@ -52,6 +54,8 @@ class WorldPerformanceService {
       triangles: triangles,
       geometries: geometries,
       textures: textures,
+      characters: characters,
+      memoryMb: memoryMb,
     );
   }
 

@@ -187,13 +187,13 @@ class AuthAccountRepository {
 
   Future<AuthAccountModel> saveMood({
     required String email,
-    required String mood,
+    required List<String> moods,
     required int moodTone,
   }) async {
     final AuthAccountModel account = await _current(email: email);
-    final AuthAccountModel updated = account.withMood(mood: mood, moodTone: moodTone);
+    final AuthAccountModel updated = account.withMoods(moods: moods, moodTone: moodTone);
     await _update(account: updated);
-    logService.send('auth_mood_saved has_mood=${mood.isNotEmpty} tone=$moodTone');
+    logService.send('auth_mood_saved moods=${moods.length} tone=$moodTone');
     return updated;
   }
 

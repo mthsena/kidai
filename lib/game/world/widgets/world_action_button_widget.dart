@@ -71,7 +71,7 @@ class WorldActionButtonWidget extends StatelessWidget {
                   child: SizedBox.square(
                     dimension: WorldHudConfig.buttonSize,
                     child: ThemeGlossyWidget(
-                      color: ThemeColorsConfig.secondary,
+                      color: ThemeColorsConfig.surface,
                       radius: WorldHudConfig.buttonSize,
                       depth: ThemeSizesConfig.buttonDepth,
                       pressed: pressed,
@@ -80,7 +80,7 @@ class WorldActionButtonWidget extends StatelessWidget {
                         child: Icon(
                           ThemeIconsConfig.arrowUp,
                           size: WorldHudConfig.buttonIconSize,
-                          color: ThemeColorsConfig.onSecondary,
+                          color: ThemeColorsConfig.ink,
                         ),
                       ),
                     ),

@@ -226,15 +226,15 @@ void main() {
     );
     await repository.confirm(email: 'raposa@exemplo.com', code: pending.code);
     await repository.saveSkin(email: 'raposa@exemplo.com', skin: CharacterSkin.boy03);
-    await repository.saveMood(email: 'raposa@exemplo.com', mood: '👋🏽', moodTone: 3);
+    await repository.saveMood(email: 'raposa@exemplo.com', moods: ['👋🏽', '😎'], moodTone: 3);
     final AuthAccountRepository reopened = buildRepository(storage: storage, clock: clock);
     final AuthAccountModel account = await reopened.signIn(email: 'raposa@exemplo.com', password: 'segredo');
     expect(account.nickname, 'Raposa_Azul');
     expect(account.skin, CharacterSkin.boy03);
-    expect(account.mood, '👋🏽');
+    expect(account.moods, ['👋🏽', '😎']);
     expect(account.moodTone, 3);
-    final AuthAccountModel cleared = await reopened.saveMood(email: 'raposa@exemplo.com', mood: '', moodTone: 3);
-    expect(cleared.mood, isEmpty);
+    final AuthAccountModel cleared = await reopened.saveMood(email: 'raposa@exemplo.com', moods: [], moodTone: 3);
+    expect(cleared.moods, isEmpty);
     await expectLater(
       reopened.signUp(
         accepted: AuthDocument.values.toSet(),

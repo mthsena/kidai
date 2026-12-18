@@ -38,6 +38,9 @@ abstract final class WorldTextsConfig {
   static const String drawCalls = 'Chamadas de desenho';
   static const String triangles = 'Triângulos';
   static const String memory = 'Geometrias / texturas';
+  static const String appMemory = 'Memória do app';
+  static const String crowd = 'Personagens extras';
+  static const String crowdButton = 'Personagens de teste';
 
   static String exiting({required int seconds}) {
     return 'Saindo em ${seconds.toString().padLeft(2, '0')}...';

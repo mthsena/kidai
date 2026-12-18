@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:skooland/app/injections/app_injection.dart';
 import 'package:skooland/app/screens/app_boot_screen.dart';
-import 'package:skooland/app/widgets/app_splash_widget.dart';
 import 'package:skooland/core/injection/configs/injection_config.dart';
 import 'package:skooland/core/preload/screens/preload_screen.dart';
 import 'package:skooland/features/auth/screens/auth_login_screen.dart';
@@ -23,10 +22,12 @@ void main() {
     loadAppInjections();
   });
 
-  testWidgets('abre o splash, carrega o jogo com a barra e só depois mostra o login', (WidgetTester tester) async {
+  testWidgets('segura o splash nativo, carrega o jogo com a barra e só depois mostra o login', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: AppBootScreen()));
     expect(tester.takeException(), isNull);
-    expect(find.byType(AppSplashWidget), findsOneWidget);
+    expect(find.byType(PreloadScreen), findsNothing);
     await tester.runAsync(() {
       return Future<void>.delayed(const Duration(milliseconds: 200));
     });

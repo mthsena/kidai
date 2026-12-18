@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -28,6 +29,7 @@ import '../models/world_performance_model.dart';
 import '../models/world_prop_model.dart';
 import 'world_avatar_action_service.dart';
 import 'world_avatar_motion_service.dart';
+import 'world_crowd_service.dart';
 import 'world_input_service.dart';
 import 'world_layout_service.dart';
 import 'world_performance_service.dart';
@@ -46,6 +48,7 @@ class WorldSceneService {
   final WorldAvatarActionService actionService;
   final PreloadAssetService preloadService;
   final WorldPerformanceService performanceService;
+  final WorldCrowdService crowdService;
   final WorldInputService inputService;
   final ValueNotifier<WorldPerformanceModel> performance = ValueNotifier<WorldPerformanceModel>(
     WorldPerformanceModel.empty,
@@ -54,6 +57,8 @@ class WorldSceneService {
   bool _performanceVisible = false;
   double _publishTimer = 0;
   double _logTimer = 0;
+  final ValueNotifier<int> crowdCount = ValueNotifier<int>(0);
+  late three.Scene _scene;
   final ValueNotifier<PreloadProgressModel> progress = ValueNotifier<PreloadProgressModel>(
     const PreloadProgressModel(value: 0, step: WorldTextsConfig.loadingWorld),
   );
@@ -89,6 +94,7 @@ class WorldSceneService {
     required this.actionService,
     required this.preloadService,
     required this.performanceService,
+    required this.crowdService,
     required this.inputService,
   });
 
@@ -113,6 +119,7 @@ class WorldSceneService {
       aspect: threeJs.width / threeJs.height,
     );
     threeJs.scene = scene;
+    _scene = scene;
     threeJs.camera = camera;
     _threeJs = threeJs;
     _camera = camera;
@@ -194,6 +201,23 @@ class WorldSceneService {
     logService.send('world_performance_panel visible=$_performanceVisible');
   }
 
+  Future<void> cycleCrowd() async {
+    if (!_ready || crowdService.resizing) {
+      return;
+    }
+    final int target = crowdService.nextCount();
+    final Stopwatch stopwatch = Stopwatch()..start();
+    await crowdService.resize(
+      scene: _scene,
+      centerX: WorldSceneConfig.avatarX,
+      centerZ: WorldSceneConfig.avatarZ,
+      target: target,
+    );
+    performanceService.reset();
+    crowdCount.value = crowdService.count;
+    logService.send('world_benchmark characters=${crowdService.count} spawn_ms=${stopwatch.elapsedMilliseconds}');
+  }
+
   bool get performanceVisible {
     return _performanceVisible;
   }
@@ -249,6 +273,7 @@ class WorldSceneService {
     _restoreCamera(delta: delta);
     cameraService.update(delta: delta);
     _animator.mixer.update(delta);
+    crowdService.update(delta);
     _publishNameplate();
     _publishMinimap();
   }
@@ -282,7 +307,6 @@ class WorldSceneService {
   void _publishNameplate() {
     _camera.updateMatrixWorld();
     _nameplateAnchor.getWorldPosition(_nameplatePoint);
-    _nameplatePoint.y += WorldSceneConfig.nameplateGap;
     _nameplatePoint.project(_camera);
     final bool visible = _nameplatePoint.z < 1 && _nameplatePoint.x.abs() <= 1 && _nameplatePoint.y.abs() <= 1;
     final double x = (_nameplatePoint.x + 1) / 2;
@@ -331,6 +355,8 @@ class WorldSceneService {
       triangles: (info?.render['triangles'] ?? 0).round(),
       geometries: info?.memory['geometries'] ?? 0,
       textures: info?.memory['textures'] ?? 0,
+      characters: crowdService.count,
+      memoryMb: ProcessInfo.currentRss / (1024 * 1024),
     );
   }
 
@@ -340,7 +366,8 @@ class WorldSceneService {
     return 'fps=${snapshot.fps.toStringAsFixed(1)} avg_ms=${snapshot.averageMs.toStringAsFixed(2)} '
         'p95_ms=${snapshot.p95Ms.toStringAsFixed(2)} worst_ms=${snapshot.worstMs.toStringAsFixed(2)} '
         'calls=${snapshot.drawCalls} triangles=${snapshot.triangles} '
-        'geometries=${snapshot.geometries} textures=${snapshot.textures}';
+        'geometries=${snapshot.geometries} textures=${snapshot.textures} '
+        'characters=${snapshot.characters} rss_mb=${snapshot.memoryMb.toStringAsFixed(0)}';
   }
 
   void _restoreCamera({
@@ -453,6 +480,7 @@ class WorldSceneService {
   }
 
   void dispose() {
+    crowdService.dispose();
     if (_ready) {
       animationService.stop(animator: _animator);
     }

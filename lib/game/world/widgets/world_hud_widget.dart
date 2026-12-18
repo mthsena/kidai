@@ -9,12 +9,14 @@ import '../../mood/configs/mood_config.dart';
 import '../../mood/configs/mood_texts_config.dart';
 import '../configs/world_hud_config.dart';
 import '../configs/world_texts_config.dart';
+import '../models/world_buff_model.dart';
 import '../models/world_level_model.dart';
 import '../models/world_minimap_model.dart';
 import '../models/world_prop_model.dart';
 import '../models/world_stick_model.dart';
 import 'world_action_button_widget.dart';
 import 'world_buff_widget.dart';
+import 'world_clock_widget.dart';
 import 'world_control_button_widget.dart';
 import 'world_joystick_widget.dart';
 import 'world_minimap_widget.dart';
@@ -23,11 +25,12 @@ import 'world_player_card_widget.dart';
 class WorldHudWidget extends StatelessWidget {
   final CharacterSkin skin;
   final String nickname;
-  final String mood;
+  final List<String> moods;
   final bool isMoodPressed;
   final ValueListenable<WorldMinimapModel> minimap;
   final List<WorldPropModel> minimapProps;
   final bool isRunning;
+  final List<WorldBuff> buffs;
   final bool isActionPressed;
   final Set<CharacterAnimation> pressedActions;
   final ValueListenable<WorldStickModel> stick;
@@ -45,6 +48,8 @@ class WorldHudWidget extends StatelessWidget {
   final VoidCallback onOpenMood;
   final bool isPerformanceVisible;
   final VoidCallback onTogglePerformance;
+  final bool isCrowdActive;
+  final VoidCallback onToggleCrowd;
   final void Function(double x, double y) onStickChanged;
   final void Function(CharacterAnimation action) onActionPressStart;
   final void Function(CharacterAnimation action) onActionPressEnd;
@@ -53,11 +58,12 @@ class WorldHudWidget extends StatelessWidget {
   const WorldHudWidget({
     required this.skin,
     required this.nickname,
-    required this.mood,
+    required this.moods,
     required this.isMoodPressed,
     required this.minimap,
     required this.minimapProps,
     required this.isRunning,
+    required this.buffs,
     required this.isActionPressed,
     required this.pressedActions,
     required this.stick,
@@ -75,6 +81,8 @@ class WorldHudWidget extends StatelessWidget {
     required this.onOpenMood,
     required this.isPerformanceVisible,
     required this.onTogglePerformance,
+    required this.isCrowdActive,
+    required this.onToggleCrowd,
     required this.onStickChanged,
     required this.onActionPressStart,
     required this.onActionPressEnd,
@@ -108,18 +116,7 @@ class WorldHudWidget extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: ThemeSizesConfig.spaceSm,
                     children: [
-                      WorldBuffWidget(
-                        semanticLabel: WorldTextsConfig.runningBuff,
-                        visible: isRunning,
-                        child: const Icon(ThemeIconsConfig.personRunning),
-                      ),
-                      if (mood.isNotEmpty) ...[
-                        WorldBuffWidget(
-                          semanticLabel: '${MoodTextsConfig.current}: $mood',
-                          visible: true,
-                          child: Text(mood, style: const TextStyle(fontSize: MoodConfig.buffEmojiSize)),
-                        ),
-                      ],
+                      for (final WorldBuff buff in buffs) ..._buff(buff: buff),
                     ],
                   ),
                 ],
@@ -132,15 +129,22 @@ class WorldHudWidget extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 spacing: ThemeSizesConfig.spaceMd,
                 children: [
-                  ValueListenableBuilder<WorldMinimapModel>(
-                    valueListenable: minimap,
-                    builder: (BuildContext context, WorldMinimapModel value, Widget? child) {
-                      return WorldMinimapWidget(
-                        props: minimapProps,
-                        player: value,
-                        size: WorldHudConfig.minimapSize,
-                      );
-                    },
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: ThemeSizesConfig.spaceXs,
+                    children: [
+                      ValueListenableBuilder<WorldMinimapModel>(
+                        valueListenable: minimap,
+                        builder: (BuildContext context, WorldMinimapModel value, Widget? child) {
+                          return WorldMinimapWidget(
+                            props: minimapProps,
+                            player: value,
+                            size: WorldHudConfig.minimapSize,
+                          );
+                        },
+                      ),
+                      const WorldClockWidget(),
+                    ],
                   ),
                   Opacity(
                     opacity: opacity,
@@ -175,6 +179,12 @@ class WorldHudWidget extends StatelessWidget {
                                   active: isPerformanceVisible,
                                   onPressed: onTogglePerformance,
                                 ),
+                                _menuButton(
+                                  icon: ThemeIconsConfig.userPlus,
+                                  semanticLabel: WorldTextsConfig.crowdButton,
+                                  active: isCrowdActive,
+                                  onPressed: onToggleCrowd,
+                                ),
                               ],
                             ],
                           ],
@@ -195,7 +205,7 @@ class WorldHudWidget extends StatelessWidget {
                               WorldControlButtonWidget(
                                 icon: ThemeIconsConfig.smilePlus,
                                 semanticLabel: '${MoodTextsConfig.open} (1)',
-                                active: mood.isNotEmpty,
+                                active: moods.isNotEmpty,
                                 pressed: isMoodPressed,
                                 size: WorldHudConfig.buttonSize,
                                 iconSize: WorldHudConfig.buttonIconSize,
@@ -331,6 +341,30 @@ class WorldHudWidget extends StatelessWidget {
       case CharacterAnimation.walk:
       case CharacterAnimation.run:
         return ThemeIconsConfig.circle;
+    }
+  }
+
+  List<Widget> _buff({
+    required WorldBuff buff,
+  }) {
+    switch (buff) {
+      case WorldBuff.running:
+        return const [
+          WorldBuffWidget(
+            key: ValueKey<WorldBuff>(WorldBuff.running),
+            semanticLabel: WorldTextsConfig.runningBuff,
+            child: Icon(ThemeIconsConfig.personRunning),
+          ),
+        ];
+      case WorldBuff.mood:
+        return [
+          for (final String mood in moods)
+            WorldBuffWidget(
+              key: ValueKey<String>(mood),
+              semanticLabel: '${MoodTextsConfig.current}: $mood',
+              child: Text(mood, style: const TextStyle(fontSize: MoodConfig.buffEmojiSize)),
+            ),
+        ];
     }
   }
 }

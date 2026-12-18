@@ -12,4 +12,7 @@ abstract final class WorldHudConfig {
   static const double cardFaceSize = 44;
   static const double xpBarHeight = 20;
   static const double levelDotSize = 8;
+  static const double nameplateGap = 6;
+  static const double dialogMaxWidth = 320;
+  static const Duration clockTick = Duration(seconds: 1);
 }

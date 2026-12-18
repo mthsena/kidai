@@ -10,6 +10,7 @@ import '../../character/services/character_model_cache_service.dart';
 import '../../character/services/character_model_service.dart';
 import '../services/world_avatar_action_service.dart';
 import '../services/world_avatar_motion_service.dart';
+import '../services/world_crowd_service.dart';
 import '../services/world_input_service.dart';
 import '../services/world_layout_service.dart';
 import '../services/world_performance_service.dart';
@@ -21,6 +22,11 @@ void loadWorldInjections() {
     final RenderMaterialService materialService = RenderMaterialService(
       gradientService: RenderToonGradientService(),
     );
+    final CharacterModelService modelService = CharacterModelService(
+      materialService: materialService,
+      cacheService: injection.get<CharacterModelCacheService>(),
+    );
+    final CharacterAnimationService animationService = CharacterAnimationService();
     return WorldSceneService(
       logService: injection.get<LogService>(),
       layoutService: WorldLayoutService(),
@@ -30,15 +36,13 @@ void loadWorldInjections() {
         materialService: materialService,
       ),
       cameraService: RenderOrbitCameraService(),
-      modelService: CharacterModelService(
-        materialService: materialService,
-        cacheService: injection.get<CharacterModelCacheService>(),
-      ),
-      animationService: CharacterAnimationService(),
+      modelService: modelService,
+      animationService: animationService,
       motionService: WorldAvatarMotionService(),
       actionService: WorldAvatarActionService(),
       preloadService: injection.get<PreloadAssetService>(),
       performanceService: WorldPerformanceService(),
+      crowdService: WorldCrowdService(modelService: modelService, animationService: animationService),
       inputService: WorldInputService(),
     );
   });

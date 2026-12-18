@@ -60,6 +60,18 @@ abstract final class ThemeTypographyConfig {
     color: ThemeColorsConfig.ink,
     height: 1.1,
   );
+  static const TextStyle clock = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 18,
+    fontWeight: FontWeight.w900,
+    fontVariations: [FontVariation.weight(900)],
+    color: ThemeColorsConfig.white,
+    height: 1.1,
+    shadows: [
+      Shadow(color: ThemeColorsConfig.nameplateShadow, offset: Offset(0, 1.5), blurRadius: 3),
+      Shadow(color: ThemeColorsConfig.nameplateShadow, blurRadius: 1),
+    ],
+  );
   static const TextStyle nameplate = TextStyle(
     fontFamily: fontFamily,
     fontSize: 15,

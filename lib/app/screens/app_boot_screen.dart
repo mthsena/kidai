@@ -1,3 +1,4 @@
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/env/configs/env_config.dart';
@@ -10,7 +11,6 @@ import '../../features/animation_review/screens/animation_review_screen.dart';
 import '../../features/auth/screens/auth_login_screen.dart';
 import '../../game/character/models/character_skin_model.dart';
 import '../../game/character/services/character_load_service.dart';
-import '../widgets/app_splash_widget.dart';
 
 class AppBootScreen extends StatefulWidget {
   const AppBootScreen({
@@ -45,6 +45,7 @@ class _AppBootScreenState extends State<AppBootScreen> {
     setState(() {
       _opened = true;
     });
+    WidgetsBinding.instance.addPostFrameCallback(_removeSplash);
     await _loadService.boot();
     if (!mounted) {
       return;
@@ -53,6 +54,10 @@ class _AppBootScreenState extends State<AppBootScreen> {
       for (final CharacterSkin skin in CharacterSkin.values) precacheImage(AssetImage(skin.facePath), context),
     ]);
     _loadService.complete();
+  }
+
+  void _removeSplash(Duration timeStamp) {
+    FlutterNativeSplash.remove();
   }
 
   Widget _buildLoaded(BuildContext context, PreloadProgressModel progress, Widget? child) {
@@ -70,7 +75,7 @@ class _AppBootScreenState extends State<AppBootScreen> {
   @override
   Widget build(BuildContext context) {
     if (!_opened) {
-      return const AppSplashWidget();
+      return const SizedBox.expand();
     }
     return Scaffold(
       body: ValueListenableBuilder<PreloadProgressModel>(
