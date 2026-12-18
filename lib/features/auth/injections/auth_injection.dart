@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import '../../../core/env/configs/env_config.dart';
 import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
@@ -15,6 +17,8 @@ import '../models/auth_test_account_model.dart';
 import '../repositories/auth_account_repository.dart';
 import '../services/auth_field_service.dart';
 import '../services/auth_nickname_service.dart';
+import '../services/auth_password_service.dart';
+import '../services/auth_storage_service.dart';
 
 void loadAuthInjections() {
   injection.registerSingleton<AuthNicknameService>(() {
@@ -23,10 +27,21 @@ void loadAuthInjections() {
   injection.registerSingleton<AuthFieldService>(() {
     return AuthFieldService(nicknameService: injection.get<AuthNicknameService>());
   });
+  injection.registerSingleton<AuthPasswordService>(() {
+    return AuthPasswordService(random: math.Random.secure());
+  });
+  injection.registerSingleton<AuthStorageService>(() {
+    return AuthStorageService(
+      storage: const FlutterSecureStorage(mOptions: MacOsOptions(usesDataProtectionKeychain: false)),
+      logService: injection.get<LogService>(),
+    );
+  });
   injection.registerSingleton<AuthAccountRepository>(() {
     return AuthAccountRepository(
       logService: injection.get<LogService>(),
       fieldService: injection.get<AuthFieldService>(),
+      passwordService: injection.get<AuthPasswordService>(),
+      storageService: injection.get<AuthStorageService>(),
       random: math.Random.secure(),
       testAccounts: EnvConfig.appEnv == EnvMode.stag
           ? const [

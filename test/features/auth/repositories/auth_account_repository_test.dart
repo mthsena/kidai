@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skooland/core/log/services/log_service.dart';
 import 'package:skooland/core/notifier/failures/notifier_failure.dart';
@@ -11,6 +12,8 @@ import 'package:skooland/features/auth/models/auth_test_account_model.dart';
 import 'package:skooland/features/auth/repositories/auth_account_repository.dart';
 import 'package:skooland/features/auth/services/auth_field_service.dart';
 import 'package:skooland/features/auth/services/auth_nickname_service.dart';
+import 'package:skooland/features/auth/services/auth_password_service.dart';
+import 'package:skooland/features/auth/services/auth_storage_service.dart';
 import 'package:skooland/game/character/models/character_sex_model.dart';
 import 'package:skooland/game/character/models/character_skin_model.dart';
 
@@ -26,26 +29,37 @@ Matcher failsWith(String message) {
   );
 }
 
+AuthAccountRepository buildRepository({
+  required FlutterSecureStorage storage,
+}) {
+  return AuthAccountRepository(
+    logService: LogService(),
+    fieldService: AuthFieldService(nicknameService: AuthNicknameService()),
+    passwordService: AuthPasswordService(random: math.Random(3)),
+    storageService: AuthStorageService(storage: storage, logService: LogService()),
+    random: math.Random(7),
+    testAccounts: const [
+      AuthTestAccountModel(
+        account: AuthAccountModel(
+          email: AuthConfig.testGirlEmail,
+          sex: CharacterSex.girl,
+          nickname: AuthConfig.testGirlNickname,
+          skin: CharacterSkin.girl01,
+        ),
+        password: AuthConfig.testGirlPassword,
+      ),
+    ],
+  );
+}
+
 void main() {
+  late FlutterSecureStorage storage;
   late AuthAccountRepository repository;
 
   setUp(() {
-    repository = AuthAccountRepository(
-      logService: LogService(),
-      fieldService: AuthFieldService(nicknameService: AuthNicknameService()),
-      random: math.Random(7),
-      testAccounts: const [
-        AuthTestAccountModel(
-          account: AuthAccountModel(
-            email: AuthConfig.testGirlEmail,
-            sex: CharacterSex.girl,
-            nickname: AuthConfig.testGirlNickname,
-            skin: CharacterSkin.girl01,
-          ),
-          password: AuthConfig.testGirlPassword,
-        ),
-      ],
-    );
+    FlutterSecureStorage.setMockInitialValues({});
+    storage = const FlutterSecureStorage();
+    repository = buildRepository(storage: storage);
   });
 
   test('entra com a conta de teste usando e-mail e senha, sem diferenciar maiúsculas no e-mail', () async {
@@ -146,5 +160,54 @@ void main() {
       repository.saveSkin(email: AuthConfig.testGirlEmail, skin: CharacterSkin.boy01),
       failsWith(AuthTextsConfig.skinNotAllowed),
     );
+  });
+
+  test('guarda a conta confirmada e a última skin, e restaura ao reabrir o app', () async {
+    final AuthPendingModel pending = await repository.signUp(
+      nickname: 'Raposa_Azul',
+      email: 'raposa@exemplo.com',
+      password: 'segredo',
+      sex: CharacterSex.boy,
+    );
+    await repository.confirm(email: 'raposa@exemplo.com', code: pending.code);
+    await repository.saveSkin(email: 'raposa@exemplo.com', skin: CharacterSkin.boy03);
+    final AuthAccountRepository reopened = buildRepository(storage: storage);
+    final AuthAccountModel account = await reopened.signIn(email: 'raposa@exemplo.com', password: 'segredo');
+    expect(account.nickname, 'Raposa_Azul');
+    expect(account.skin, CharacterSkin.boy03);
+    await expectLater(
+      reopened.signUp(nickname: 'raposa_azul', email: 'outro@exemplo.com', password: 'segredo', sex: CharacterSex.boy),
+      failsWith(AuthTextsConfig.nicknameTaken),
+    );
+  });
+
+  test('nunca guarda a senha em texto nem cadastros sem confirmação', () async {
+    await repository.signUp(
+      nickname: 'Pendente',
+      email: 'pendente@exemplo.com',
+      password: 'segredo',
+      sex: CharacterSex.girl,
+    );
+    final AuthPendingModel pending = await repository.signUp(
+      nickname: 'Confirmada',
+      email: 'confirmada@exemplo.com',
+      password: 'senha_unica_123',
+      sex: CharacterSex.girl,
+    );
+    await repository.confirm(email: 'confirmada@exemplo.com', code: pending.code);
+    final String raw = await storage.read(key: AuthConfig.storageAccountsKey) ?? '';
+    expect(raw, contains('confirmada@exemplo.com'));
+    expect(raw, isNot(contains('senha_unica_123')));
+    expect(raw, isNot(contains('pendente@exemplo.com')));
+  });
+
+  test('ignora dados guardados corrompidos sem travar o login', () async {
+    FlutterSecureStorage.setMockInitialValues({AuthConfig.storageAccountsKey: 'isso nao e json'});
+    final AuthAccountRepository broken = buildRepository(storage: const FlutterSecureStorage());
+    final AuthAccountModel account = await broken.signIn(
+      email: AuthConfig.testGirlEmail,
+      password: AuthConfig.testGirlPassword,
+    );
+    expect(account.nickname, AuthConfig.testGirlNickname);
   });
 }

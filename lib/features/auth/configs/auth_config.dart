@@ -5,6 +5,8 @@ abstract final class AuthConfig {
   static const int nicknameMaxLength = 16;
   static const int emailMaxLength = 254;
   static const int codeLength = 6;
+  static const int saltBytes = 16;
+  static const String storageAccountsKey = 'skooland_accounts';
   static const String emailPattern = r'^[^@\s]+@[^@\s]+\.[^@\s]+$';
   static const String codePattern = r'^[0-9]{6}$';
   static const String nicknamePattern = r'^[A-Za-z_]+$';

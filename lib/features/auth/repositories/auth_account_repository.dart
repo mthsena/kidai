@@ -9,41 +9,66 @@ import '../configs/auth_texts_config.dart';
 import '../models/auth_account_model.dart';
 import '../models/auth_pending_model.dart';
 import '../models/auth_signup_model.dart';
+import '../models/auth_stored_account_model.dart';
 import '../models/auth_test_account_model.dart';
 import '../services/auth_field_service.dart';
+import '../services/auth_password_service.dart';
+import '../services/auth_storage_service.dart';
 
 class AuthAccountRepository {
   final LogService logService;
   final AuthFieldService fieldService;
+  final AuthPasswordService passwordService;
+  final AuthStorageService storageService;
   final math.Random random;
-  final Map<String, AuthAccountModel> _accounts = {};
-  final Map<String, String> _passwords = {};
+  final List<AuthTestAccountModel> testAccounts;
+  final Map<String, AuthStoredAccountModel> _accounts = {};
   final Map<String, AuthSignUpModel> _pending = {};
   final Set<String> _nicknames = {};
+  late final Future<void> _restored = _restore();
 
   AuthAccountRepository({
     required this.logService,
     required this.fieldService,
+    required this.passwordService,
+    required this.storageService,
     required this.random,
-    required List<AuthTestAccountModel> testAccounts,
-  }) {
-    for (final AuthTestAccountModel test in testAccounts) {
-      _store(account: test.account, password: test.password);
+    required this.testAccounts,
+  });
+
+  Future<void> _restore() async {
+    final List<AuthStoredAccountModel> stored = await storageService.readAccounts();
+    for (final AuthStoredAccountModel entry in stored) {
+      _remember(stored: entry);
     }
+    for (final AuthTestAccountModel test in testAccounts) {
+      if (_accounts.containsKey(fieldService.keyOf(email: test.account.email))) {
+        continue;
+      }
+      final String salt = passwordService.newSalt();
+      _remember(
+        stored: AuthStoredAccountModel(
+          account: test.account,
+          salt: salt,
+          hash: passwordService.hash(password: test.password, salt: salt),
+        ),
+      );
+    }
+    logService.send('auth_accounts_restored stored=${stored.length} total=${_accounts.length}');
   }
 
   Future<AuthAccountModel> signIn({
     required String email,
     required String password,
   }) async {
-    final String key = fieldService.keyOf(email: email);
-    final AuthAccountModel account = _accounts[key] ?? AuthAccountModel.empty();
-    if (account.isEmpty || _passwords[key] != password) {
+    await _restored;
+    final AuthStoredAccountModel stored = _storedOf(email: email);
+    if (stored.isEmpty || !passwordService.matches(password: password, salt: stored.salt, hash: stored.hash)) {
       logService.send('auth_sign_in_failed reason=invalid_credentials');
       throw const NotifierFailure(AuthTextsConfig.invalidCredentials);
     }
-    logService.send('auth_sign_in_succeeded sex=${account.sex.name}');
-    return account;
+    logService.send('auth_sign_in_succeeded sex=${stored.account.sex.name}');
+    return stored.account;
   }
 
   Future<AuthPendingModel> signUp({
@@ -52,6 +77,7 @@ class AuthAccountRepository {
     required String password,
     required CharacterSex sex,
   }) async {
+    await _restored;
     final String trimmedNickname = nickname.trim();
     final String trimmedEmail = email.trim();
     final String error = validate(nickname: trimmedNickname, email: trimmedEmail, password: password);
@@ -74,6 +100,7 @@ class AuthAccountRepository {
   Future<AuthPendingModel> resendCode({
     required String email,
   }) async {
+    await _restored;
     final String key = fieldService.keyOf(email: email);
     final AuthSignUpModel pending = _pending[key] ?? AuthSignUpModel.empty();
     if (pending.isEmpty) {
@@ -90,6 +117,7 @@ class AuthAccountRepository {
     required String email,
     required String code,
   }) async {
+    await _restored;
     final String key = fieldService.keyOf(email: email);
     final AuthSignUpModel pending = _pending[key] ?? AuthSignUpModel.empty();
     if (pending.isEmpty) {
@@ -112,8 +140,16 @@ class AuthAccountRepository {
       nickname: pending.nickname,
       skin: CharacterSkin.ofSex(sex: pending.sex).first,
     );
-    _store(account: account, password: pending.password);
+    final String salt = passwordService.newSalt();
+    _remember(
+      stored: AuthStoredAccountModel(
+        account: account,
+        salt: salt,
+        hash: passwordService.hash(password: pending.password, salt: salt),
+      ),
+    );
     _pending.remove(key);
+    await _save();
     logService.send('auth_sign_up_succeeded sex=${account.sex.name}');
     return account;
   }
@@ -122,9 +158,10 @@ class AuthAccountRepository {
     required String email,
     required CharacterSkin skin,
   }) async {
-    final String key = fieldService.keyOf(email: email);
-    final AuthAccountModel account = _accounts[key] ?? AuthAccountModel.empty();
-    if (account.isEmpty) {
+    await _restored;
+    final AuthStoredAccountModel stored = _storedOf(email: email);
+    final AuthAccountModel account = stored.account;
+    if (stored.isEmpty) {
       logService.send('auth_skin_save_failed reason=account_missing');
       throw const NotifierFailure(AuthTextsConfig.accountMissing);
     }
@@ -133,7 +170,8 @@ class AuthAccountRepository {
       throw const NotifierFailure(AuthTextsConfig.skinNotAllowed);
     }
     final AuthAccountModel updated = account.copyWith(skin: skin);
-    _accounts[key] = updated;
+    _accounts[fieldService.keyOf(email: email)] = stored.copyWith(account: updated);
+    await _save();
     logService.send('auth_skin_saved skin=${skin.skinId}');
     return updated;
   }
@@ -178,13 +216,20 @@ class AuthAccountRepository {
     }).join();
   }
 
-  void _store({
-    required AuthAccountModel account,
-    required String password,
+  AuthStoredAccountModel _storedOf({
+    required String email,
   }) {
-    final String key = fieldService.keyOf(email: account.email);
-    _accounts[key] = account;
-    _passwords[key] = password;
-    _nicknames.add(fieldService.nicknameService.keyOf(nickname: account.nickname));
+    return _accounts[fieldService.keyOf(email: email)] ?? AuthStoredAccountModel.empty();
+  }
+
+  void _remember({
+    required AuthStoredAccountModel stored,
+  }) {
+    _accounts[fieldService.keyOf(email: stored.account.email)] = stored;
+    _nicknames.add(fieldService.nicknameService.keyOf(nickname: stored.account.nickname));
+  }
+
+  Future<void> _save() async {
+    await storageService.writeAccounts(accounts: _accounts.values.toList());
   }
 }
