@@ -5,6 +5,11 @@ import '../models/render_orbit_model.dart';
 
 class RenderOrbitCameraService {
   late final three.OrbitControls _controls;
+  late final three.Camera _camera;
+  final three.Raycaster _raycaster = three.Raycaster();
+  final three.Plane _ground = three.Plane(three.Vector3(0, 1, 0), 0);
+  final three.Vector2 _pointer = three.Vector2();
+  final three.Vector3 _hit = three.Vector3();
   bool _attached = false;
 
   three.PerspectiveCamera buildCamera({
@@ -29,6 +34,7 @@ class RenderOrbitCameraService {
     required GlobalKey<three.PeripheralsState> listenableKey,
     required bool reducedMotion,
   }) {
+    _camera = camera;
     _controls = three.OrbitControls(camera, listenableKey);
     _controls.target.setFrom(_target(orbit: orbit));
     _controls.enablePan = false;
@@ -49,6 +55,47 @@ class RenderOrbitCameraService {
       return;
     }
     _controls.update();
+  }
+
+  void follow({
+    required double x,
+    required double y,
+    required double z,
+  }) {
+    if (!_attached) {
+      return;
+    }
+    final double deltaX = x - _controls.target.x;
+    final double deltaY = y - _controls.target.y;
+    final double deltaZ = z - _controls.target.z;
+    _controls.target.setValues(x, y, z);
+    _camera.position.setValues(
+      _camera.position.x + deltaX,
+      _camera.position.y + deltaY,
+      _camera.position.z + deltaZ,
+    );
+  }
+
+  double get forwardX {
+    return _controls.target.x - _camera.position.x;
+  }
+
+  double get forwardZ {
+    return _controls.target.z - _camera.position.z;
+  }
+
+  three.Vector3? groundPoint({
+    required double screenX,
+    required double screenY,
+    required double width,
+    required double height,
+  }) {
+    if (!_attached || width <= 0 || height <= 0) {
+      return null;
+    }
+    _pointer.setValues(screenX / width * 2 - 1, -(screenY / height) * 2 + 1);
+    _raycaster.setFromCamera(_pointer, _camera);
+    return _raycaster.ray.intersectPlane(_ground, _hit);
   }
 
   void dispose() {

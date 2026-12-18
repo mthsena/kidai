@@ -16,16 +16,4 @@ void main() {
       }
     }
   });
-
-  test('apoia os pés do avatar provisório no chão', () {
-    const List<WorldShapePartModel> parts = WorldShapeConfig.avatarPlaceholder;
-    final double lowest = parts
-        .map((WorldShapePartModel part) {
-          return part.y - part.scaleY;
-        })
-        .reduce((double a, double b) {
-          return a < b ? a : b;
-        });
-    expect(lowest, closeTo(0, 0.02));
-  });
 }

@@ -9,12 +9,12 @@ abstract final class WorldSceneConfig {
   static const double cameraOffsetY = 2.8;
   static const double cameraOffsetZ = 6.5;
   static const double cameraTargetHeight = 0.9;
-  static const double cameraMinDistance = 3;
-  static const double cameraMaxDistance = 16;
+  static const double cameraMinDistance = 3.5;
+  static const double cameraMaxDistance = 9;
   static const double cameraMinPolarAngle = 0.35;
   static const double cameraMaxPolarAngle = 1.35;
   static const double cameraRotateSpeed = 0.6;
-  static const double cameraZoomSpeed = 0.8;
+  static const double cameraZoomSpeed = 0.5;
   static const double cameraDampingFactor = 0.08;
   static const double shadowExtent = 22;
   static const double outlineThickness = 0.035;
@@ -31,7 +31,6 @@ abstract final class WorldSceneConfig {
   static const double pathHeight = 0.02;
   static const double avatarRadius = 5;
   static const double avatarAngle = math.pi / 2;
-  static const double avatarScale = 0.85;
   static const double avatarRotationY = math.pi;
   static double get avatarX {
     return avatarRadius * math.cos(avatarAngle);

@@ -4,6 +4,7 @@ import '../../../core/render/services/render_lighting_service.dart';
 import '../../../core/render/services/render_material_service.dart';
 import '../../../core/render/services/render_orbit_camera_service.dart';
 import '../../../core/render/services/render_toon_gradient_service.dart';
+import '../services/character_animation_service.dart';
 import '../services/character_model_service.dart';
 import '../services/character_preview_service.dart';
 
@@ -18,6 +19,7 @@ void loadCharacterInjections() {
       materialService: materialService,
       cameraService: RenderOrbitCameraService(),
       modelService: CharacterModelService(materialService: materialService),
+      animationService: CharacterAnimationService(),
     );
   });
 }

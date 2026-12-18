@@ -49,6 +49,17 @@ No mesmo gênero, duas skins nunca repetem a mesma combinação de tom de pele e
 
 A câmera livre em terceira pessoa acompanha o avatar em perspectiva. Permitir girar ao redor dele, ajustar a inclinação e aproximar ou afastar a câmera. Preservar a visão do personagem junto a árvores, paredes e esquinas. Após girar ou alterar o zoom, o toque deve continuar levando ao ponto escolhido no chão.
 
+O zoom tem limites moderados: aproxima o suficiente para ver o personagem de perto, sem atravessá-lo, e afasta só o bastante para ver o entorno próximo, sem virar visão aérea.
+
+**Controles na tela:**
+
+- **Direcional:** analógico no canto inferior esquerdo; move o avatar em qualquer direção, orientado pela câmera.
+- **Câmera:** segurar e arrastar em qualquer área livre da tela gira a câmera livremente; dois dedos abrindo aproximam e dois dedos fechando afastam.
+- **Ações:** botões no canto inferior direito (andar/correr e, a partir da etapa 05, pular e gestos).
+- **Toque no chão:** um toque rápido em área livre leva o avatar ao ponto escolhido, com um marcador no destino.
+- **Teclado:** setas ou WASD movem o avatar, e Shift corre temporariamente.
+- **Transparência:** um botão deixa os controles na tela transparentes, para ver melhor o mundo, sem desativá-los.
+
 A movimentação é contínua em 360°, orientada pela câmera. Testar trajetórias curvas, diagonais e ângulos intermediários. Manter a velocidade independente da direção. O passeio automático em oito direções serve para comparar movimentos. No controle manual, o avatar pode assumir qualquer orientação.
 
 Todas as skins usam o mesmo esqueleto humanoide, para que qualquer animação sirva em qualquer skin. Cabelo e roupa fazem parte da malha da skin e acompanham o movimento pelos pesos do esqueleto. Validar ombros, mangas, cotovelos, punhos, joelhos e pés de todos os ângulos, inclusive no zoom máximo. Evitar frestas e interseções entre corpo e roupa.
@@ -251,7 +262,7 @@ Após a validação manual da demonstração, retomar as entregas pendentes da t
 | 01 | Cena local 3D em Flutter e three_js desde a primeira entrega | Abrir sem rede e comparar cores vivas, volumes, toon shading e enquadramento com a seção 4 | APPROVED |
 | 02 | Guia visual e interface básica | Aprovar paleta, iluminação, contraste, tipografia, escala e botões diante da cena 3D | APPROVED |
 | 03 | Pipeline de skins Tripo → Mixamo → GLB com a primeira skin de menino e de menina | Girar as skins no app, tocar as animações e aprovar fidelidade à imagem de referência, rosto, cabelo, mãos, silhueta e orçamento | APPROVED |
-| 04 | Clareira jogável com avatar 3D e câmera livre em terceira pessoa | Explorar, girar, inclinar, aproximar e conferir o destino dos toques | PENDING |
+| 04 | Clareira jogável com avatar 3D, controles na tela e câmera livre em terceira pessoa | Explorar com direcional, toque e teclado; girar, inclinar, aproximar com pinça e conferir o destino dos toques e a transparência dos controles | APPROVED |
 | 05 | Animações esqueléticas: repouso, andar, correr, pular, acenar, dançar, sim e não | Conferir apoio dos pés, balanço dos braços, pulo, gestos e transições naturais | PENDING |
 | 06 | Movimentação em 360° e validação da área piloto | Testar curvas, ângulos intermediários e mudanças de ritmo. Comparar com as três referências e medir a meta de 60 FPS em aparelhos compatíveis | PENDING |
 | 07 | Catálogo de skins gratuitas: 5 meninos | Ver as cinco skins animadas e aprovar diversidade, fidelidade e deformação | PENDING |
