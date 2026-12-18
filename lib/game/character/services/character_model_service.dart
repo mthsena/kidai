@@ -1,6 +1,7 @@
 import 'package:three_js/three_js.dart' as three;
 
 import '../../../core/notifier/failures/notifier_failure.dart';
+import '../../../core/preload/services/preload_asset_service.dart';
 import '../../../core/render/services/render_material_service.dart';
 import '../configs/character_skin_config.dart';
 import '../models/character_loaded_model.dart';
@@ -8,10 +9,12 @@ import '../models/character_skin_model.dart';
 
 class CharacterModelService {
   final RenderMaterialService materialService;
+  final PreloadAssetService preloadService;
   int _meshCount = 0;
 
   CharacterModelService({
     required this.materialService,
+    required this.preloadService,
   });
 
   int get meshCount {
@@ -21,7 +24,7 @@ class CharacterModelService {
   Future<CharacterLoadedModel> load({
     required CharacterSkin skin,
   }) async {
-    final three.GLTFData? data = await three.GLTFLoader().fromAsset(skin.assetPath);
+    final three.GLTFData? data = await three.GLTFLoader().fromBytes(await preloadService.load(path: skin.assetPath));
     if (data == null) {
       throw NotifierFailure('character_model_missing asset=${skin.assetPath}');
     }

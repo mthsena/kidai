@@ -6,16 +6,17 @@ abstract final class WorldSceneConfig {
   static const double cameraFieldOfView = 45;
   static const double cameraNear = 0.1;
   static const double cameraFar = 200;
-  static const double cameraOffsetY = 2.8;
-  static const double cameraOffsetZ = 6.5;
+  static const double cameraOffsetY = 2.29;
+  static const double cameraOffsetZ = 5.33;
   static const double cameraTargetHeight = 0.9;
-  static const double cameraMinDistance = 3.5;
-  static const double cameraMaxDistance = 9;
+  static const double cameraMinDistance = 2.2;
+  static const double cameraMaxDistance = 8.2;
   static const double cameraMinPolarAngle = 0.35;
   static const double cameraMaxPolarAngle = 1.35;
   static const double cameraRotateSpeed = 0.6;
-  static const double cameraZoomSpeed = 0.5;
+  static const double cameraZoomSpeed = 1.4;
   static const double cameraDampingFactor = 0.08;
+  static const double cameraZoomSmoothing = 12;
   static const double shadowExtent = 22;
   static const double outlineThickness = 0.035;
   static const double outlineMaxRatio = 0.35;
@@ -57,6 +58,7 @@ abstract final class WorldSceneConfig {
       rotateSpeed: cameraRotateSpeed,
       zoomSpeed: cameraZoomSpeed,
       dampingFactor: cameraDampingFactor,
+      zoomSmoothing: cameraZoomSmoothing,
     );
   }
 }

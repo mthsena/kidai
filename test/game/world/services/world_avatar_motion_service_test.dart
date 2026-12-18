@@ -10,70 +10,114 @@ void main() {
 
   setUp(() {
     service = WorldAvatarMotionService();
-    service.reset(x: 0, z: 8, heading: math.pi);
+    service.reset(x: 0, z: 8, heading: 0);
   });
 
-  void walk({
+  void drive({
     required int frames,
-    required double directionX,
-    required double directionZ,
-    required bool running,
+    double throttle = 0,
+    double turn = 0,
+    bool running = false,
+    bool airborne = false,
   }) {
     for (int frame = 0; frame < frames; frame++) {
-      service.step(delta: 1 / 60, directionX: directionX, directionZ: directionZ, running: running);
+      service.beginFrame();
+      service.step(delta: 1 / 60, throttle: throttle, turn: turn, running: running, airborne: airborne);
     }
   }
 
-  test('chega ao destino tocado e para', () {
-    service.setTarget(x: 2, z: 9);
-    walk(frames: 240, directionX: 0, directionZ: 0, running: false);
-    expect(service.x, closeTo(2, WorldAvatarConfig.arriveDistance));
-    expect(service.z, closeTo(9, WorldAvatarConfig.arriveDistance));
-    expect(service.hasTarget, isFalse);
-    expect(service.isMoving, isFalse);
-  });
-
-  test('mantém a mesma velocidade em reta e na diagonal', () {
-    walk(frames: 60, directionX: 1, directionZ: 0, running: false);
-    final double straight = (service.x - 0).abs();
-    service.reset(x: 0, z: 8, heading: 0);
-    walk(frames: 60, directionX: 0.7, directionZ: 0.7, running: false);
-    final double diagonal = math.sqrt(service.x * service.x + (service.z - 8) * (service.z - 8));
-    expect(diagonal, closeTo(straight, 0.001));
-    expect(straight, closeTo(WorldAvatarConfig.walkSpeed, 0.001));
-  });
-
-  test('corre mais rápido que anda', () {
-    walk(frames: 60, directionX: 1, directionZ: 0, running: true);
-    expect(service.x, closeTo(WorldAvatarConfig.runSpeed, 0.001));
-  });
-
-  test('o direcional cancela o destino tocado', () {
-    service.setTarget(x: 5, z: 8);
-    walk(frames: 1, directionX: 0, directionZ: 1, running: false);
-    expect(service.hasTarget, isFalse);
-    expect(service.isMoving, isTrue);
-  });
-
-  test('ignora entrada dentro da zona morta', () {
-    walk(frames: 30, directionX: 0.05, directionZ: 0.05, running: false);
-    expect(service.isMoving, isFalse);
-    expect(service.z, 8);
-  });
-
-  test('vira o avatar para a direção do movimento', () {
-    walk(frames: 60, directionX: 1, directionZ: 0, running: false);
+  test('para frente anda para onde o personagem olha', () {
+    service.reset(x: 8, z: 8, heading: math.pi / 2);
+    drive(frames: 60, throttle: 1);
+    expect(service.x, greaterThan(8.5));
+    expect(service.z, closeTo(8, 0.001));
     expect(service.heading, closeTo(math.pi / 2, 0.001));
   });
 
+  test('para trás anda de costas, mais devagar, sem virar', () {
+    drive(frames: 120, throttle: -1);
+    expect(service.z, lessThan(8));
+    expect(service.isBackpedaling, isTrue);
+    expect(service.heading, 0);
+    expect(service.speed, closeTo(WorldAvatarConfig.walkSpeed * WorldAvatarConfig.backpedalRatio, 0.001));
+  });
+
+  test('os lados giram o personagem e informam o giro para a câmera', () {
+    service.beginFrame();
+    service.step(delta: 0.5, throttle: 0, turn: 1, running: false, airborne: false);
+    expect(service.heading, closeTo(-WorldAvatarConfig.keyboardTurnSpeed * 0.5, 0.001));
+    expect(service.turned, closeTo(-WorldAvatarConfig.keyboardTurnSpeed * 0.5, 0.001));
+    expect(service.isMoving, isFalse);
+  });
+
+  test('girar correndo muda a direção na hora, sem derrapar', () {
+    service.reset(x: 10, z: 0, heading: 0);
+    drive(frames: 120, throttle: 1, running: true);
+    drive(frames: 20, throttle: 1, turn: 1, running: true);
+    final double velocityHeading = service.heading;
+    expect(service.speed, closeTo(WorldAvatarConfig.runSpeed, 0.001));
+    expect(service.isBackpedaling, isFalse);
+    expect(velocityHeading, lessThan(0));
+  });
+
+  test('acelera até a velocidade de andar sem saltos', () {
+    drive(frames: 1, throttle: 1);
+    expect(service.speed, lessThan(WorldAvatarConfig.walkSpeed));
+    drive(frames: 60, throttle: 1);
+    expect(service.speed, closeTo(WorldAvatarConfig.walkSpeed, 0.001));
+  });
+
+  test('não para do nada ao soltar o comando', () {
+    drive(frames: 120, throttle: 1, running: true);
+    drive(frames: 1, running: true);
+    expect(service.isMoving, isTrue);
+    drive(frames: 120, running: true);
+    expect(service.isMoving, isFalse);
+  });
+
+  test('no ar mantém o embalo e o impulso do pulo', () {
+    drive(frames: 120, throttle: 1, running: true);
+    service.jumpBoost();
+    expect(service.speed, closeTo(WorldAvatarConfig.runSpeed + WorldAvatarConfig.jumpBoost, 0.001));
+    drive(frames: 30, running: true, airborne: true);
+    expect(service.speed, greaterThan(WorldAvatarConfig.runSpeed));
+  });
+
+  test('parado, o pulo não dá impulso', () {
+    service.jumpBoost();
+    expect(service.speed, 0);
+  });
+
+  test('chega ao destino tocado virando no caminho, desacelera e para', () {
+    service.setTarget(x: 3, z: 9);
+    drive(frames: 360);
+    expect(service.x, closeTo(3, WorldAvatarConfig.arriveDistance));
+    expect(service.z, closeTo(9, WorldAvatarConfig.arriveDistance));
+    expect(service.hasTarget, isFalse);
+    expect(service.heading, greaterThan(0));
+  });
+
+  test('qualquer comando cancela o destino tocado', () {
+    service.setTarget(x: 5, z: 8);
+    drive(frames: 1, turn: 1);
+    expect(service.hasTarget, isFalse);
+  });
+
+  test('ignora entrada dentro da zona morta', () {
+    drive(frames: 30, throttle: 0.05, turn: 0.05);
+    expect(service.isMoving, isFalse);
+    expect(service.heading, 0);
+  });
+
   test('não entra no lago nem sai da clareira', () {
-    walk(frames: 600, directionX: 0, directionZ: -1, running: true);
+    service.reset(x: 0, z: 8, heading: math.pi);
+    drive(frames: 600, throttle: 1, running: true);
     expect(
       math.sqrt(service.x * service.x + service.z * service.z),
       greaterThanOrEqualTo(WorldAvatarConfig.pondLimit - 0.001),
     );
-    expect(service.isMoving, isFalse);
-    walk(frames: 900, directionX: 0, directionZ: 1, running: true);
+    service.reset(x: 0, z: 8, heading: 0);
+    drive(frames: 900, throttle: 1, running: true);
     expect(
       math.sqrt(service.x * service.x + service.z * service.z),
       lessThanOrEqualTo(WorldAvatarConfig.boundaryRadius + 0.001),

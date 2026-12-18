@@ -4,8 +4,12 @@ import 'package:three_js/three_js.dart' as three;
 import '../../../core/env/configs/env_config.dart';
 import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
+import '../../../core/preload/configs/preload_config.dart';
+import '../../../core/preload/models/preload_progress_model.dart';
+import '../../../core/preload/widgets/preload_screen_widget.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../features/style_guide/widgets/style_guide_panel_widget.dart';
+import '../../character/models/character_animation_model.dart';
 import '../../character/screens/character_preview_screen.dart';
 import '../configs/world_avatar_config.dart';
 import '../services/world_scene_service.dart';
@@ -27,8 +31,8 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   final WorldSceneService _sceneService = injection.get<WorldSceneService>();
   final LogService _logService = injection.get<LogService>();
   late final three.ThreeJS _threeJs;
-  bool _isRunning = false;
   bool _isTransparent = false;
+  bool _isEmoteMenuOpen = false;
   final Set<int> _pointers = {};
   Offset _tapStart = Offset.zero;
   bool _tapValid = false;
@@ -68,11 +72,53 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   }
 
   void _toggleRun() {
+    _sceneService.toggleRunning();
+  }
+
+  void _requestAction(CharacterAnimation action) {
+    _sceneService.requestAction(action: action);
+    if (!action.isGesture || !_isEmoteMenuOpen) {
+      return;
+    }
     setState(() {
-      _isRunning = !_isRunning;
+      _isEmoteMenuOpen = false;
     });
-    _sceneService.setRunning(running: _isRunning);
-    _logService.send('world_hud_pace_changed running=$_isRunning');
+  }
+
+  void _toggleEmotes() {
+    setState(() {
+      _isEmoteMenuOpen = !_isEmoteMenuOpen;
+    });
+  }
+
+  Widget _buildPreload(BuildContext context, PreloadProgressModel progress, Widget? child) {
+    return IgnorePointer(
+      ignoring: progress.isComplete,
+      child: AnimatedOpacity(
+        opacity: progress.isComplete ? 0 : 1,
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : PreloadConfig.fadeOut,
+        child: PreloadScreenWidget(
+          title: EnvConfig.appTitle,
+          progress: progress,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHud(BuildContext context, bool isRunning, Widget? child) {
+    return WorldHudWidget(
+      isRunning: isRunning,
+      isTransparent: _isTransparent,
+      showDevelopmentButtons: EnvConfig.appEnv == EnvMode.stag,
+      onToggleRun: _toggleRun,
+      onToggleTransparent: _toggleTransparent,
+      isEmoteMenuOpen: _isEmoteMenuOpen,
+      onToggleEmotes: _toggleEmotes,
+      onStickChanged: _changeStick,
+      onAction: _requestAction,
+      onOpenStyleGuide: _openStyleGuide,
+      onOpenCharacterPreview: _openCharacterPreview,
+    );
   }
 
   void _toggleTransparent() {
@@ -88,6 +134,7 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
 
   void _pointerDown(PointerDownEvent event) {
     _pointers.add(event.pointer);
+    _sceneService.setCameraHeld(held: true);
     _tapValid = _pointers.length == 1;
     _tapStart = event.localPosition;
     _tapClock
@@ -101,8 +148,16 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     }
   }
 
+  void _releaseCamera() {
+    if (_pointers.isNotEmpty) {
+      return;
+    }
+    _sceneService.setCameraHeld(held: false);
+  }
+
   void _pointerUp(PointerUpEvent event) {
     _pointers.remove(event.pointer);
+    _releaseCamera();
     final bool quick = _tapClock.elapsedMilliseconds <= WorldAvatarConfig.tapMaxMilliseconds;
     if (!_tapValid || !quick || _pointers.isNotEmpty || !_sceneService.isReady) {
       _tapValid = false;
@@ -119,6 +174,7 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
 
   void _pointerCancel(PointerCancelEvent event) {
     _pointers.remove(event.pointer);
+    _releaseCamera();
     _tapValid = false;
   }
 
@@ -175,15 +231,9 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
               child: _threeJs.build(),
             ),
           ),
-          WorldHudWidget(
-            isRunning: _isRunning,
-            isTransparent: _isTransparent,
-            showDevelopmentButtons: EnvConfig.appEnv == EnvMode.stag,
-            onToggleRun: _toggleRun,
-            onToggleTransparent: _toggleTransparent,
-            onStickChanged: _changeStick,
-            onOpenStyleGuide: _openStyleGuide,
-            onOpenCharacterPreview: _openCharacterPreview,
+          ValueListenableBuilder<bool>(
+            valueListenable: _sceneService.running,
+            builder: _buildHud,
           ),
           AnimatedSwitcher(
             duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : ThemeSizesConfig.motionShort,
@@ -200,6 +250,10 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
                     ),
                   )
                 : const SizedBox.shrink(),
+          ),
+          ValueListenableBuilder<PreloadProgressModel>(
+            valueListenable: _sceneService.progress,
+            builder: _buildPreload,
           ),
         ],
       ),

@@ -78,7 +78,7 @@ class CharacterPreviewService {
       _visibleSkin = initialSkin;
       play(animation: CharacterAnimation.idle);
       threeJs.addAnimationEvent((double delta) {
-        cameraService.update();
+        cameraService.update(delta: delta);
         _animators[_visibleSkin]?.mixer.update(delta);
       });
       logService.send(
@@ -118,6 +118,8 @@ class CharacterPreviewService {
       animator: animator,
       animation: animation,
       fadeSeconds: CharacterPreviewConfig.animationFadeSeconds,
+      timeScale: 1,
+      startRatio: 0,
     );
     if (!played) {
       return;

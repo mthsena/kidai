@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:three_js/three_js.dart' as three;
 
@@ -11,6 +13,12 @@ class RenderOrbitCameraService {
   final three.Vector2 _pointer = three.Vector2();
   final three.Vector3 _hit = three.Vector3();
   bool _attached = false;
+  bool _smoothZoom = false;
+  double _zoomSmoothing = 0;
+  double _minDistance = 0;
+  double _maxDistance = 0;
+  double _desiredDistance = 0;
+  double _currentDistance = 0;
 
   three.PerspectiveCamera buildCamera({
     required RenderOrbitModel orbit,
@@ -38,6 +46,7 @@ class RenderOrbitCameraService {
     _controls = three.OrbitControls(camera, listenableKey);
     _controls.target.setFrom(_target(orbit: orbit));
     _controls.enablePan = false;
+    _controls.mouseButtons['right'] = three.Mouse.rotate;
     _controls.minDistance = orbit.minDistance;
     _controls.maxDistance = orbit.maxDistance;
     _controls.minPolarAngle = orbit.minPolarAngle;
@@ -47,14 +56,40 @@ class RenderOrbitCameraService {
     _controls.enableDamping = !reducedMotion;
     _controls.dampingFactor = orbit.dampingFactor;
     _controls.update();
+    _smoothZoom = !reducedMotion;
+    _zoomSmoothing = orbit.zoomSmoothing;
+    _minDistance = orbit.minDistance;
+    _maxDistance = orbit.maxDistance;
+    _currentDistance = _distance();
+    _desiredDistance = _currentDistance;
     _attached = true;
   }
 
-  void update() {
+  void update({
+    required double delta,
+  }) {
     if (!_attached) {
       return;
     }
     _controls.update();
+    if (!_smoothZoom || _currentDistance <= 0) {
+      return;
+    }
+    final double measured = _distance();
+    _desiredDistance = (_desiredDistance * measured / _currentDistance).clamp(_minDistance, _maxDistance);
+    final double blend = 1 - math.exp(-_zoomSmoothing * delta);
+    _currentDistance += (_desiredDistance - _currentDistance) * blend;
+    final double ratio = _currentDistance / measured;
+    final three.Vector3 target = _controls.target;
+    _camera.position.setValues(
+      target.x + (_camera.position.x - target.x) * ratio,
+      target.y + (_camera.position.y - target.y) * ratio,
+      target.z + (_camera.position.z - target.z) * ratio,
+    );
+  }
+
+  double _distance() {
+    return _camera.position.distanceTo(_controls.target);
   }
 
   void follow({
@@ -76,12 +111,23 @@ class RenderOrbitCameraService {
     );
   }
 
-  double get forwardX {
-    return _controls.target.x - _camera.position.x;
+  double get yaw {
+    return math.atan2(_camera.position.x - _controls.target.x, _camera.position.z - _controls.target.z);
   }
 
-  double get forwardZ {
-    return _controls.target.z - _camera.position.z;
+  void rotateYaw({
+    required double angle,
+  }) {
+    if (!_attached || angle == 0) {
+      return;
+    }
+    final three.Vector3 target = _controls.target;
+    final double offsetX = _camera.position.x - target.x;
+    final double offsetZ = _camera.position.z - target.z;
+    final double cosine = math.cos(angle);
+    final double sine = math.sin(angle);
+    _camera.position.x = target.x + offsetX * cosine + offsetZ * sine;
+    _camera.position.z = target.z - offsetX * sine + offsetZ * cosine;
   }
 
   three.Vector3? groundPoint({

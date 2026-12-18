@@ -7,10 +7,12 @@ class WorldAvatarMotionService {
   double _x = 0;
   double _z = 0;
   double _heading = 0;
+  double _velocityX = 0;
+  double _velocityZ = 0;
   double _targetX = 0;
   double _targetZ = 0;
+  double _turned = 0;
   bool _hasTarget = false;
-  bool _isMoving = false;
 
   double get x {
     return _x;
@@ -36,8 +38,20 @@ class WorldAvatarMotionService {
     return _hasTarget;
   }
 
+  double get turned {
+    return _turned;
+  }
+
+  double get speed {
+    return math.sqrt(_velocityX * _velocityX + _velocityZ * _velocityZ);
+  }
+
   bool get isMoving {
-    return _isMoving;
+    return speed > WorldAvatarConfig.movingSpeed;
+  }
+
+  bool get isBackpedaling {
+    return _velocityX * math.sin(_heading) + _velocityZ * math.cos(_heading) < -WorldAvatarConfig.movingSpeed;
   }
 
   void reset({
@@ -49,8 +63,10 @@ class WorldAvatarMotionService {
     _x = start.x;
     _z = start.z;
     _heading = heading;
+    _velocityX = 0;
+    _velocityZ = 0;
+    _turned = 0;
     _hasTarget = false;
-    _isMoving = false;
   }
 
   void setTarget({
@@ -63,42 +79,78 @@ class WorldAvatarMotionService {
     _hasTarget = true;
   }
 
+  void cancelTarget() {
+    _hasTarget = false;
+  }
+
+  void jumpBoost() {
+    final double current = speed;
+    if (current <= WorldAvatarConfig.movingSpeed) {
+      return;
+    }
+    final double boosted = (current + WorldAvatarConfig.jumpBoost) / current;
+    _velocityX *= boosted;
+    _velocityZ *= boosted;
+  }
+
+  void beginFrame() {
+    _turned = 0;
+  }
+
   void step({
     required double delta,
-    required double directionX,
-    required double directionZ,
+    required double throttle,
+    required double turn,
     required bool running,
+    required bool airborne,
   }) {
-    final double distance = (running ? WorldAvatarConfig.runSpeed : WorldAvatarConfig.walkSpeed) * delta;
-    final double inputLength = math.sqrt(directionX * directionX + directionZ * directionZ);
-    if (inputLength > WorldAvatarConfig.inputDeadZone) {
+    final double topSpeed = running ? WorldAvatarConfig.runSpeed : WorldAvatarConfig.walkSpeed;
+    if (turn.abs() > WorldAvatarConfig.inputDeadZone) {
       _hasTarget = false;
-      _advance(
-        moveX: directionX / inputLength,
-        moveZ: directionZ / inputLength,
-        distance: distance,
-        turnStep: WorldAvatarConfig.turnSpeed * delta,
+      final double change = -turn * WorldAvatarConfig.keyboardTurnSpeed * delta;
+      _heading = _wrap(_heading + change);
+      _turned += change;
+    }
+    if (throttle.abs() > WorldAvatarConfig.inputDeadZone) {
+      _hasTarget = false;
+      final double desired = throttle > 0 ? topSpeed : -topSpeed * WorldAvatarConfig.backpedalRatio;
+      if (airborne) {
+        _accelerate(
+          desiredX: math.sin(_heading) * desired,
+          desiredZ: math.cos(_heading) * desired,
+          delta: delta,
+          airborne: true,
+        );
+      } else {
+        _accelerateAlongHeading(desired: desired, delta: delta);
+      }
+      _travel(delta: delta);
+      return;
+    }
+    double desiredX = 0;
+    double desiredZ = 0;
+    if (_hasTarget) {
+      final double toX = _targetX - _x;
+      final double toZ = _targetZ - _z;
+      final double remaining = math.sqrt(toX * toX + toZ * toZ);
+      if (remaining <= WorldAvatarConfig.arriveDistance) {
+        _hasTarget = false;
+      } else {
+        final double arriving = math.sqrt(2 * WorldAvatarConfig.groundDeceleration * remaining);
+        final double targetSpeed = math.min(topSpeed, arriving);
+        desiredX = toX / remaining * targetSpeed;
+        desiredZ = toZ / remaining * targetSpeed;
+      }
+    }
+    _accelerate(desiredX: desiredX, desiredZ: desiredZ, delta: delta, airborne: airborne);
+    _travel(delta: delta);
+    if (_hasTarget && isMoving && !airborne) {
+      _heading = _turn(
+        from: _heading,
+        to: math.atan2(_velocityX, _velocityZ),
+        maxStep: WorldAvatarConfig.turnSpeed * delta,
       );
-      return;
     }
-    if (!_hasTarget) {
-      _isMoving = false;
-      return;
-    }
-    final double toX = _targetX - _x;
-    final double toZ = _targetZ - _z;
-    final double remaining = math.sqrt(toX * toX + toZ * toZ);
-    if (remaining <= WorldAvatarConfig.arriveDistance) {
-      _hasTarget = false;
-      _isMoving = false;
-      return;
-    }
-    _advance(
-      moveX: toX / remaining,
-      moveZ: toZ / remaining,
-      distance: math.min(distance, remaining),
-      turnStep: WorldAvatarConfig.turnSpeed * delta,
-    );
   }
 
   WorldPointModel walkable({
@@ -120,25 +172,73 @@ class WorldAvatarMotionService {
     return WorldPointModel(x: x * scale, z: z * scale);
   }
 
-  void _advance({
-    required double moveX,
-    required double moveZ,
-    required double distance,
-    required double turnStep,
+  void _accelerateAlongHeading({
+    required double desired,
+    required double delta,
   }) {
-    final WorldPointModel next = walkable(x: _x + moveX * distance, z: _z + moveZ * distance);
+    final double forwardX = math.sin(_heading);
+    final double forwardZ = math.cos(_heading);
+    final double current = _velocityX * forwardX + _velocityZ * forwardZ;
+    final bool slowing = desired.abs() < current.abs() || desired * current < 0;
+    final double rate = slowing ? WorldAvatarConfig.groundDeceleration : WorldAvatarConfig.groundAcceleration;
+    final double allowed = rate * delta;
+    final double change = desired - current;
+    final double next = change.abs() <= allowed ? desired : current + allowed * change.sign;
+    _velocityX = forwardX * next;
+    _velocityZ = forwardZ * next;
+  }
+
+  void _accelerate({
+    required double desiredX,
+    required double desiredZ,
+    required double delta,
+    required bool airborne,
+  }) {
+    final double changeX = desiredX - _velocityX;
+    final double changeZ = desiredZ - _velocityZ;
+    final double change = math.sqrt(changeX * changeX + changeZ * changeZ);
+    if (change == 0) {
+      return;
+    }
+    final bool slowing = desiredX * desiredX + desiredZ * desiredZ < _velocityX * _velocityX + _velocityZ * _velocityZ;
+    final double rate = airborne
+        ? WorldAvatarConfig.airAcceleration
+        : (slowing ? WorldAvatarConfig.groundDeceleration : WorldAvatarConfig.groundAcceleration);
+    final double allowed = rate * delta;
+    if (change <= allowed) {
+      _velocityX = desiredX;
+      _velocityZ = desiredZ;
+      return;
+    }
+    _velocityX += changeX / change * allowed;
+    _velocityZ += changeZ / change * allowed;
+  }
+
+  void _travel({
+    required double delta,
+  }) {
+    final double stepX = _velocityX * delta;
+    final double stepZ = _velocityZ * delta;
+    final double planned = math.sqrt(stepX * stepX + stepZ * stepZ);
+    if (planned == 0) {
+      return;
+    }
+    final WorldPointModel next = walkable(x: _x + stepX, z: _z + stepZ);
     final double movedX = next.x - _x;
     final double movedZ = next.z - _z;
     final double moved = math.sqrt(movedX * movedX + movedZ * movedZ);
-    _heading = _turn(from: _heading, to: math.atan2(moveX, moveZ), maxStep: turnStep);
-    if (moved < distance * WorldAvatarConfig.stuckRatio) {
-      _hasTarget = false;
-      _isMoving = false;
-      return;
-    }
     _x = next.x;
     _z = next.z;
-    _isMoving = true;
+    if (moved < planned * WorldAvatarConfig.stuckRatio) {
+      _velocityX = 0;
+      _velocityZ = 0;
+      _hasTarget = false;
+      return;
+    }
+    if (moved < planned) {
+      _velocityX = movedX / delta;
+      _velocityZ = movedZ / delta;
+    }
   }
 
   double _turn({
@@ -146,10 +246,14 @@ class WorldAvatarMotionService {
     required double to,
     required double maxStep,
   }) {
-    final double difference = math.atan2(math.sin(to - from), math.cos(to - from));
+    final double difference = _wrap(to - from);
     if (difference.abs() <= maxStep) {
       return to;
     }
     return from + maxStep * difference.sign;
+  }
+
+  double _wrap(double angle) {
+    return math.atan2(math.sin(angle), math.cos(angle));
   }
 }

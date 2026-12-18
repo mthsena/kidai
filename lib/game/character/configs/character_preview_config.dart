@@ -30,5 +30,6 @@ abstract final class CharacterPreviewConfig {
     rotateSpeed: 0.7,
     zoomSpeed: 0.8,
     dampingFactor: 0.08,
+    zoomSmoothing: 12,
   );
 }

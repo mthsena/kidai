@@ -23,6 +23,8 @@ class CharacterAnimationService {
     required CharacterAnimatorModel animator,
     required CharacterAnimation animation,
     required double fadeSeconds,
+    required double timeScale,
+    required double startRatio,
   }) {
     final three.AnimationAction? next = animator.actions[animation.clipName];
     if (next == null) {
@@ -30,6 +32,8 @@ class CharacterAnimationService {
     }
     final three.AnimationAction? current = animator.current;
     next.reset();
+    next.setEffectiveTimeScale(timeScale);
+    next.time = next.clip.duration.toDouble() * startRatio;
     next.setLoop(animation.loops ? three.LoopRepeat : three.LoopOnce, animation.loops ? double.maxFinite.toInt() : 1);
     next.clampWhenFinished = !animation.loops;
     next.play();
@@ -38,6 +42,20 @@ class CharacterAnimationService {
     }
     animator.current = next;
     return true;
+  }
+
+  void setTimeScale({
+    required CharacterAnimatorModel animator,
+    required double timeScale,
+  }) {
+    animator.current?.setEffectiveTimeScale(timeScale);
+  }
+
+  double durationOf({
+    required CharacterAnimatorModel animator,
+    required CharacterAnimation animation,
+  }) {
+    return animator.actions[animation.clipName]?.clip.duration.toDouble() ?? 0;
   }
 
   void stop({

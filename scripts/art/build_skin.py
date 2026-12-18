@@ -20,6 +20,7 @@ MAX_TRIANGLES = 40000
 TEXTURE_SIZE = 2048
 VOXEL_SIZE = 0.0035
 MAX_INFLUENCES = 4
+RUN_FLIGHT_FACTOR = 1.3
 ANIMATIONS = ("idle", "walk", "run", "jump", "wave", "dance", "yes", "no")
 
 SKINS = {
@@ -580,11 +581,41 @@ def export_mixamo_upload(skin_id):
     log("mixamo_upload", skin=skin_id, zip=archive, triangles=triangle_count(raw))
 
 
+def stride_range(armature, action):
+    scene = bpy.context.scene
+    armature.animation_data.action = action
+    if action.slots:
+        armature.animation_data.action_slot = action.slots[0]
+    start, end = (int(value) for value in action.frame_range)
+    offsets = {0: [], 1: []}
+    for frame in range(start, end + 1):
+        scene.frame_set(frame)
+        hips = armature.matrix_world @ armature.pose.bones["mixamorig:Hips"].head
+        for side in ("Left", "Right"):
+            foot = armature.matrix_world @ armature.pose.bones[f"mixamorig:{side}Foot"].head
+            for axis in offsets:
+                offsets[axis].append(foot[axis] - hips[axis])
+    return max(max(values) - min(values) for values in offsets.values())
+
+
+def measure_strides(skin_id):
+    reset()
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(BLEND_DIR, f"{skin_id}.blend"))
+    armature = next(obj for obj in bpy.data.objects if obj.type == "ARMATURE")
+    walk = 2 * stride_range(armature, bpy.data.actions["walk"])
+    run = 2 * stride_range(armature, bpy.data.actions["run"]) * RUN_FLIGHT_FACTOR
+    print(f"STRIDE {skin_id} walkCycleMeters={walk:.2f} runCycleMeters={run:.2f}")
+
+
 def main():
     arguments = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if arguments[:1] == ["--mixamo-upload"]:
         for skin_id in arguments[1:]:
             export_mixamo_upload(skin_id)
+        return
+    if arguments[:1] == ["--measure"]:
+        for skin_id in arguments[1:]:
+            measure_strides(skin_id)
         return
     if arguments[:1] == ["--animated"]:
         for skin_id in arguments[1:]:

@@ -49,29 +49,35 @@ No mesmo gênero, duas skins nunca repetem a mesma combinação de tom de pele e
 
 A câmera livre em terceira pessoa acompanha o avatar em perspectiva. Permitir girar ao redor dele, ajustar a inclinação e aproximar ou afastar a câmera. Preservar a visão do personagem junto a árvores, paredes e esquinas. Após girar ou alterar o zoom, o toque deve continuar levando ao ponto escolhido no chão.
 
-O zoom tem limites moderados: aproxima o suficiente para ver o personagem de perto, sem atravessá-lo, e afasta só o bastante para ver o entorno próximo, sem virar visão aérea.
+O zoom tem limites moderados: aproxima o suficiente para ver o personagem de perto, sem atravessá-lo, e afasta só o bastante para ver o entorno próximo, sem virar visão aérea. A partir da distância inicial, a faixa de aproximar e a de afastar seguem a proporção 60/40. O zoom é rápido e fluido: a distância desliza suavemente até o valor pedido.
 
-**Controles na tela:**
+**Controles:** o jogo tem controles completos para celular (toque) e para PC (teclado e mouse), ativos ao mesmo tempo.
 
-- **Direcional:** analógico no canto inferior esquerdo; move o avatar em qualquer direção, orientado pela câmera.
-- **Câmera:** segurar e arrastar em qualquer área livre da tela gira a câmera livremente; dois dedos abrindo aproximam e dois dedos fechando afastam.
-- **Ações:** botões no canto inferior direito (andar/correr e, a partir da etapa 05, pular e gestos).
-- **Toque no chão:** um toque rápido em área livre leva o avatar ao ponto escolhido, com um marcador no destino.
-- **Teclado:** setas ou WASD movem o avatar, e Shift corre temporariamente.
-- **Transparência:** um botão deixa os controles na tela transparentes, para ver melhor o mundo, sem desativá-los.
+- **Celular:**
+  - **Direcional:** analógico no canto inferior esquerdo; para cima anda para frente, para baixo anda de costas e para os lados gira o personagem.
+  - **Câmera:** segurar e arrastar em qualquer área livre da tela gira a câmera livremente; dois dedos abrindo aproximam e dois dedos fechando afastam.
+  - **Ações:** três botões com ícone no canto inferior direito: correr (um toque liga, outro toque desliga, sem precisar segurar), pular, ao lado do de correr, e emotes, que abre as opções (acenar, dançar, sim, não); tocar numa opção faz o emote e fecha a lista.
+  - **Toque no chão:** um toque rápido em área livre leva o avatar ao ponto escolhido, com um marcador no destino.
+  - **Transparência:** um botão deixa os controles na tela transparentes, para ver melhor o mundo, sem desativá-los.
+- **PC:**
+  - **Movimento:** W anda para frente, S anda de costas, A e D giram o personagem (as setas também funcionam); segurar Shift corre.
+  - **Ações:** Espaço pula; as teclas numéricas 1, 2, 3, 4… fazem os emotes na ordem da lista (acenar, dançar, sim, não), e novos emotes recebem as teclas seguintes.
+  - **Câmera:** arrastar com o mouse (botão esquerdo ou direito) gira só a câmera; a rodinha ou a pinça do trackpad aproximam e afastam.
+  - **Clique no chão:** leva o avatar ao ponto escolhido.
+  - **Dicas:** o balão de cada botão na tela mostra a tecla equivalente.
 
-A movimentação é contínua em 360°, orientada pela câmera. Testar trajetórias curvas, diagonais e ângulos intermediários. Manter a velocidade independente da direção. O passeio automático em oito direções serve para comparar movimentos. No controle manual, o avatar pode assumir qualquer orientação.
+A movimentação e a câmera seguem o estilo World of Warcraft, relativas ao personagem. Para frente anda para onde o personagem olha; para trás anda de costas, mais devagar, sem virar; os lados giram o personagem, e a câmera gira junto, ficando atrás dele. A câmera é só o ponto de vista, de cima e por trás: girá-la, incliná-la ou aproximá-la nunca muda a direção nem o movimento do personagem; quem move e vira o personagem é o direcional ou o teclado. Ao andar para frente sem mexer na câmera, ela volta suavemente para trás do personagem. O toque ou clique no chão leva o avatar ao ponto escolhido, virando-o no caminho. Andar de lado (strafe) fica para quando houver animações laterais. Testar trajetórias curvas, diagonais e ângulos intermediários. Manter a velocidade independente da direção. O passeio automático em oito direções serve para comparar movimentos. No controle manual, o avatar pode assumir qualquer orientação.
 
 Todas as skins usam o mesmo esqueleto humanoide, para que qualquer animação sirva em qualquer skin. Cabelo e roupa fazem parte da malha da skin e acompanham o movimento pelos pesos do esqueleto. Validar ombros, mangas, cotovelos, punhos, joelhos e pés de todos os ângulos, inclusive no zoom máximo. Evitar frestas e interseções entre corpo e roupa.
 
 Iniciar andando. Alternar caminhada e corrida por botão ou correr temporariamente com Shift. Aplicar ambos os ritmos ao teclado, toque e passeio automático. Interpolar poses, preservar a fase da passada nas curvas e mudanças de ritmo e sincronizar os pés com a distância percorrida. Alternar braços e pernas em oposição e flexionar mais os cotovelos na corrida. Ao parar, preservar a última orientação e apoiar ambos os pés. A redução de movimento desativa a respiração no repouso e atenua movimentos da câmera.
 
-O conjunto de animações é: repouso, andar, correr, pular, acenar, dançar, sim e não. O repouso é a animação do personagem parado. Pular funciona parado e em movimento, com impulso e aterrissagem. Os gestos locais são Acenar, Dançar, Sim e Não:
+O conjunto de animações é: repouso, andar, correr, pular, acenar, dançar, sim e não. O repouso é a animação do personagem parado. Pular funciona parado e em movimento, com impulso e aterrissagem. Parado, pula só para cima. Em movimento, o pulo preserva o embalo da caminhada ou da corrida e ganha um impulso para frente, com pouco controle no ar. Acelerar, desacelerar e parar são graduais, com inércia, sem parar do nada. Os gestos locais são Acenar, Dançar, Sim e Não:
 
 - **Acenar:** abrir a palma e articular o punho.
 - **Sim e Não:** mover a cabeça vertical e lateralmente, respectivamente.
 
-Durante o gesto, virar o avatar para a câmera. Interromper o gesto ao andar. Com a redução de movimento ativa, usar uma pose estática temporária.
+Durante o gesto, o avatar mantém a posição e a orientação atuais, sem virar para a câmera. Interromper o gesto ao andar. Com a redução de movimento ativa, usar uma pose estática temporária.
 
 **Origem das animações:**
 
@@ -80,6 +86,8 @@ Durante o gesto, virar o avatar para a câmera. Interromper o gesto ao andar. Co
 - Depois baixa as oito animações com a malha (FBX Binary, With Skin, 30 FPS, sem redução de keyframes; In Place em andar e correr) e as guarda em `resources/characters/mixamo/<skin_id>/<animacao>.fbx`, com os nomes `idle`, `walk`, `run`, `jump`, `wave`, `dance`, `yes` e `no`.
 - O script junta as animações num único GLB por skin, mantém andar, correr e pular no lugar e descarta transformações de objeto gravadas nas animações. Elas não são distribuídas como arquivos soltos.
 - O esqueleto segue a hierarquia e os nomes do padrão Mixamo (`mixamorig:*`), igual em todas as skins.
+- A velocidade de andar e correr é a mesma para todas as skins. Para os pés não deslizarem, o script mede a passada de cada skin (`--measure`), e o app ajusta o ritmo dos clipes de andar e correr à velocidade real a partir desse valor, registrado no enum da skin.
+- Os clipes seguem os nomes curtos desta seção (`idle`, `walk`...), e não o prefixo `AN_` sugerido pela skill de animação.
 - Uma animação que não ficar boa pode ser trocada por outra do Mixamo ou refeita por keyframes em script.
 
 Novas animações entram no conjunto só com autorização.
@@ -225,7 +233,7 @@ Proposta inicial: 5–10 atualizações/s por jogador ativo, envio por mudança,
 
 ## 8. Qualidade e segurança
 
-Meta 60 FPS em dispositivos compatíveis, frame budget aproximado 16,67 ms; medir em profile/release em aparelhos reais, inclusive de entrada. Cache, atlas, culling, carregamento antecipado, pooling apenas quando necessário, evitar alocações e I/O no update/render, limitar animações fora da câmera. Medir frame times, memória, consumo de rede e estabilidade em sessões prolongadas. Testar perda de conexão e retorno do background. Orientação horizontal é proposta a confirmar. Interface com áreas de toque amplas, texto legível, contraste, instruções simples, feedback imediato, redução de movimento, controles de áudio e alternativas a sinais apenas sonoros ou cromáticos. Usar semântica Flutter nas interfaces e alternativas acessíveis para interações do mundo.
+Ao abrir, uma tela de carregamento pré-carrega tudo o que a sessão precisa (arquivos das skins, cena, animações, compilação de shaders e primeiros quadros) antes de liberar o jogo, para que o uso depois não tenha travamentos. A tela é intuitiva: mostra uma barra que enche de forma contínua conforme o progresso real, com a porcentagem e o passo atual, e some suavemente ao terminar. Meta 60 FPS em dispositivos compatíveis, frame budget aproximado 16,67 ms; medir em profile/release em aparelhos reais, inclusive de entrada. Cache, atlas, culling, carregamento antecipado, pooling apenas quando necessário, evitar alocações e I/O no update/render, limitar animações fora da câmera. Medir frame times, memória, consumo de rede e estabilidade em sessões prolongadas. Testar perda de conexão e retorno do background. Orientação horizontal é proposta a confirmar. Interface com áreas de toque amplas, texto legível, contraste, instruções simples, feedback imediato, redução de movimento, controles de áudio e alternativas a sinais apenas sonoros ou cromáticos. Usar semântica Flutter nas interfaces e alternativas acessíveis para interações do mundo.
 
 Proteção infantil desde a fundação: LGPD, ECA e demais normas aplicáveis; revisão jurídica antes do lançamento. Melhor interesse da criança, minimização de dados, participação dos responsáveis e consentimento quando exigido, faixas etárias adequadas, exclusão e retenção limitada, controle de acesso, moderação e resposta a incidentes. Sem publicidade comportamental ou coleta desnecessária. Testes sociais iniciais somente com contas de teste/adultos autorizados; não liberar para crianças antes de validar proteções. Sem exposição pública de idade, localização ou contatos. Não registrar conteúdo sensível desnecessariamente em logs.
 
@@ -263,7 +271,7 @@ Após a validação manual da demonstração, retomar as entregas pendentes da t
 | 02 | Guia visual e interface básica | Aprovar paleta, iluminação, contraste, tipografia, escala e botões diante da cena 3D | APPROVED |
 | 03 | Pipeline de skins Tripo → Mixamo → GLB com a primeira skin de menino e de menina | Girar as skins no app, tocar as animações e aprovar fidelidade à imagem de referência, rosto, cabelo, mãos, silhueta e orçamento | APPROVED |
 | 04 | Clareira jogável com avatar 3D, controles na tela e câmera livre em terceira pessoa | Explorar com direcional, toque e teclado; girar, inclinar, aproximar com pinça e conferir o destino dos toques e a transparência dos controles | APPROVED |
-| 05 | Animações esqueléticas: repouso, andar, correr, pular, acenar, dançar, sim e não | Conferir apoio dos pés, balanço dos braços, pulo, gestos e transições naturais | PENDING |
+| 05 | Animações esqueléticas: repouso, andar, correr, pular, acenar, dançar, sim e não | Conferir apoio dos pés, balanço dos braços, pulo, gestos e transições naturais | APPROVED |
 | 06 | Movimentação em 360° e validação da área piloto | Testar curvas, ângulos intermediários e mudanças de ritmo. Comparar com as três referências e medir a meta de 60 FPS em aparelhos compatíveis | PENDING |
 | 07 | Catálogo de skins gratuitas: 5 meninos | Ver as cinco skins animadas e aprovar diversidade, fidelidade e deformação | PENDING |
 | 08 | Catálogo de skins gratuitas: 5 meninas | Ver as cinco skins animadas e aprovar diversidade, fidelidade e deformação | PENDING |

@@ -14,6 +14,7 @@ final class RenderOrbitModel {
   final double rotateSpeed;
   final double zoomSpeed;
   final double dampingFactor;
+  final double zoomSmoothing;
 
   const RenderOrbitModel({
     required this.targetX,
@@ -31,5 +32,6 @@ final class RenderOrbitModel {
     required this.rotateSpeed,
     required this.zoomSpeed,
     required this.dampingFactor,
+    required this.zoomSmoothing,
   });
 }
