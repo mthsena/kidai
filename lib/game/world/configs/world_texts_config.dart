@@ -8,8 +8,7 @@ abstract final class WorldTextsConfig {
   static const String jump = 'Pular (Espaço)';
   static const String emotes = 'Emotes';
   static const String closeEmotes = 'Fechar emotes';
-  static const String loadingStart = 'Abrindo a KidLand';
-  static const String loadingSkins = 'Carregando personagens';
+  static const String sceneTitle = 'Carregando a clareira';
   static const String loadingWorld = 'Montando a clareira';
   static const String loadingAvatar = 'Preparando o avatar';
   static const String loadingAnimations = 'Preparando as animações';

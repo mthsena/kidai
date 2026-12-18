@@ -12,6 +12,7 @@ import '../../../features/style_guide/widgets/style_guide_panel_widget.dart';
 import '../../character/models/character_animation_model.dart';
 import '../../character/screens/character_preview_screen.dart';
 import '../configs/world_avatar_config.dart';
+import '../configs/world_texts_config.dart';
 import '../services/world_scene_service.dart';
 import '../widgets/world_hud_widget.dart';
 import '../widgets/world_scene_loading_widget.dart';
@@ -98,7 +99,7 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
         opacity: progress.isComplete ? 0 : 1,
         duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : PreloadConfig.fadeOut,
         child: PreloadScreenWidget(
-          title: EnvConfig.appTitle,
+          title: WorldTextsConfig.sceneTitle,
           progress: progress,
         ),
       ),

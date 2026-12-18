@@ -14,7 +14,6 @@ import '../../../core/render/services/render_orbit_camera_service.dart';
 import '../../character/models/character_animation_model.dart';
 import '../../character/models/character_animator_model.dart';
 import '../../character/models/character_loaded_model.dart';
-import '../../character/models/character_skin_model.dart';
 import '../../character/services/character_animation_service.dart';
 import '../../character/services/character_model_service.dart';
 import '../configs/world_avatar_config.dart';
@@ -67,7 +66,7 @@ class WorldSceneService {
   final WorldAvatarActionService actionService;
   final PreloadAssetService preloadService;
   final ValueNotifier<PreloadProgressModel> progress = ValueNotifier<PreloadProgressModel>(
-    const PreloadProgressModel(value: 0, step: WorldTextsConfig.loadingStart),
+    const PreloadProgressModel(value: 0, step: WorldTextsConfig.loadingWorld),
   );
   int _warmupFrames = 0;
   late final three.Object3D _avatar;
@@ -118,13 +117,7 @@ class WorldSceneService {
     threeJs.scene = scene;
     threeJs.camera = camera;
     try {
-      await preloadService.preload(
-        paths: [
-          for (final CharacterSkin skin in CharacterSkin.values) skin.assetPath,
-        ],
-        onProgress: _reportSkins,
-      );
-      await _report(value: 0.45, step: WorldTextsConfig.loadingWorld);
+      await _report(value: 0.1, step: WorldTextsConfig.loadingWorld);
       lightingService.addSky(
         scene: scene,
         fogColor: WorldPaletteConfig.fog,
@@ -139,11 +132,11 @@ class WorldSceneService {
       }
       _marker = propBuilderService.buildTapMarker();
       scene.add(_marker);
-      await _report(value: 0.6, step: WorldTextsConfig.loadingAvatar);
+      await _report(value: 0.4, step: WorldTextsConfig.loadingAvatar);
       final CharacterLoadedModel loaded = await modelService.load(skin: WorldAvatarConfig.skin);
       _avatar = loaded.scene;
       scene.add(_avatar);
-      await _report(value: 0.75, step: WorldTextsConfig.loadingAnimations);
+      await _report(value: 0.65, step: WorldTextsConfig.loadingAnimations);
       _animator = animationService.prepare(loaded: loaded);
       if (!_animator.hasAnimations) {
         throw NotifierFailure('world_avatar_animations_missing skin=${WorldAvatarConfig.skin.skinId}');
@@ -168,7 +161,7 @@ class WorldSceneService {
         listenableKey: threeJs.globalKey,
         reducedMotion: reducedMotion,
       );
-      await _report(value: 0.85, step: WorldTextsConfig.loadingGraphics);
+      await _report(value: 0.8, step: WorldTextsConfig.loadingGraphics);
       threeJs.renderer?.compile(scene, camera);
       await _report(value: 0.95, step: WorldTextsConfig.loadingFrames);
       _ready = true;
@@ -306,11 +299,6 @@ class WorldSceneService {
     cameraService.rotateYaw(angle: difference * (1 - math.exp(-WorldAvatarConfig.cameraFollowRate * delta)));
   }
 
-  void _reportSkins(int loaded, int total) {
-    final double ratio = total == 0 ? 1 : loaded / total;
-    progress.value = PreloadProgressModel(value: 0.05 + ratio * 0.35, step: WorldTextsConfig.loadingSkins);
-  }
-
   Future<void> _report({
     required double value,
     required String step,
@@ -328,7 +316,7 @@ class WorldSceneService {
       return;
     }
     progress.value = const PreloadProgressModel(value: 1, step: WorldTextsConfig.loadingDone);
-    logService.send('world_preload_complete cached_assets=${preloadService.cachedCount}');
+    logService.send('world_scene_loaded cached_assets=${preloadService.cachedCount}');
   }
 
   void _placeAvatar() {

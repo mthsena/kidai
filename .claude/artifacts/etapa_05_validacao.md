@@ -51,10 +51,9 @@ fvm flutter run -d macos --dart-define-from-file=envs/stag.json
 - **Pés sincronizados:**
   - O script mede a passada de cada skin (`--measure`): menino 1,33 m por ciclo andando e 2,13 m correndo; menina 1,29 m e 1,72 m.
   - O app ajusta o ritmo dos clipes à velocidade real a cada quadro, inclusive enquanto acelera e freia.
-- **Tela de carregamento:**
-  - Ao abrir, pré-carrega os arquivos de todas as skins, monta a cena, prepara avatar e animações, pré-compila os shaders e espera os primeiros quadros.
-  - Uma barra enche de forma contínua, com a porcentagem e o passo atual, e some suavemente.
-  - Os arquivos ficam em cache e são reaproveitados pela prévia de personagens.
+- **Dois carregamentos, com a mesma barra que enche de forma contínua, porcentagem e passo atual:**
+  - **Inicial**, ao abrir o app: carrega o jogo como um todo (por enquanto, os arquivos de todas as skins, em cache) e só então abre o mundo, com um fade.
+  - **De cena**, a cada entrada num mapa ou fase (hoje, a clareira): monta o cenário, prepara avatar e animações, pré-compila os shaders, espera os primeiros quadros e some suavemente.
 - **Redução de movimento:** o repouso fica estático (sem respiração) e os emotes viram uma pose estática temporária.
 - **BUSINESS atualizada (§3.1):**
   - controles de celular e PC;
@@ -92,6 +91,6 @@ fvm flutter run -d macos --dart-define-from-file=envs/stag.json
 
 ## Feedback
 
-- 2026-12-17: aprovada pelo responsável, com a tela de carregamento incluída.
+- 2026-12-17: aprovada pelo responsável, com a tela de carregamento incluída. Em seguida, o carregamento foi dividido em inicial (jogo todo) e de cena (cada mapa ou fase), a pedido do responsável.
 
 - Durante a etapa: zoom 60/40, mais rápido e fluido; controles de celular e PC; correr por toque liga/desliga; menu de emotes para cima; botões circulares como o direcional; pulo com embalo; aterrissagem sem deslizar; emotes sem virar para a câmera; movimento e câmera no estilo World of Warcraft (câmera só como vista; direcional move e gira o personagem). Câmera aprovada pelo responsável.

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/env/configs/env_config.dart';
 import '../../core/theme/configs/theme_config.dart';
-import '../../game/world/screens/world_scene_screen.dart';
+import '../screens/app_boot_screen.dart';
 
 class AppWidget extends StatelessWidget {
   const AppWidget({
@@ -14,7 +14,7 @@ class AppWidget extends StatelessWidget {
     return MaterialApp(
       title: EnvConfig.appTitle,
       theme: ThemeConfig.light(),
-      home: const WorldSceneScreen(),
+      home: const AppBootScreen(),
     );
   }
 }
