@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/configs/theme_icons_config.dart';
-import '../../../core/theme/configs/theme_layout_config.dart';
+import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
 import '../../../core/theme/widgets/theme_button_widget.dart';
-import '../../../core/theme/widgets/theme_panel_widget.dart';
+import '../../../core/theme/widgets/theme_scroll_panel_widget.dart';
 import '../../../core/theme/widgets/theme_text_field_widget.dart';
 import '../../auth/configs/auth_config.dart';
 import '../configs/vip_texts_config.dart';
@@ -36,11 +36,11 @@ class VipNicknamePanelWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ThemePanelWidget(
+    return ThemeScrollPanelWidget(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: ThemeLayoutConfig.gap(context),
+        spacing: ThemeSizesConfig.spaceLg,
         children: [
           const Text(VipTextsConfig.nicknameTitle, style: ThemeTypographyConfig.title, textAlign: TextAlign.center),
           Text(

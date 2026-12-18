@@ -1,9 +1,17 @@
 abstract final class AuthTextsConfig {
+  static const String greeting = 'Olá, Visitante!';
   static const String signInTab = 'Entrar';
   static const String signUpTab = 'Cadastrar';
   static const String terms = 'Termos de Uso';
   static const String privacy = 'Política de Privacidade';
-  static const String documentsRequired = 'Leia e aceite os dois documentos para criar sua conta.';
+  static const String documentsRequired =
+      'Você deve concordar com os Termos de uso e Políticas de privacidade para continuar.';
+  static const String documentsPrefix = 'Você deve concordar com os ';
+  static const String termsLink = 'Termos de uso';
+  static const String documentsJoin = ' e ';
+  static const String privacyLink = 'Políticas de privacidade';
+  static const String documentsSuffix = ' para continuar.';
+  static const String documentsAgreement = 'Concordo com os Termos de uso e as Políticas de privacidade';
   static const String agree = 'Li e concordo';
   static const String documentUnavailable = 'Não foi possível abrir o documento.';
   static const String retry = 'Tentar novamente';
@@ -20,9 +28,6 @@ abstract final class AuthTextsConfig {
   static const String confirmSent = 'Enviamos um código de 6 dígitos para';
   static const String demoCode = 'Demonstração: nenhum e-mail é enviado. Use o código';
   static const String codeResent = 'Enviamos um novo código.';
-  static const String demoNotice = 'Login de demonstração: nada é enviado para a internet.';
-  static const String testAccounts =
-      'Contas de teste: menino@menino.com (senha menino) ou menina@menina.com (senha menina).';
   static const String invalidCredentials = 'E-mail ou senha incorretos.';
   static const String emailFormat = 'Digite um e-mail válido, como nome@exemplo.com.';
   static const String emailTaken = 'Esse e-mail já tem conta.';
@@ -40,4 +45,10 @@ abstract final class AuthTextsConfig {
   static const String nicknameCooldown = 'O apelido só pode ser trocado uma vez a cada 3 meses.';
   static const String nicknameSame = 'Esse já é o seu apelido.';
   static const String skinNotAllowed = 'Essa skin não está disponível para esta conta.';
+
+  static String version({
+    required String version,
+  }) {
+    return 'Versão: $version';
+  }
 }

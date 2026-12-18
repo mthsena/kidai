@@ -7,7 +7,7 @@ import 'package:skooland/core/preload/models/preload_progress_model.dart';
 import 'package:skooland/core/preload/widgets/preload_screen_widget.dart';
 
 void main() {
-  testWidgets('mostra só a barra, a frase e a versão, com título e passo para leitores de tela', (
+  testWidgets('mostra só a barra e a frase, sem versão, com título e passo para leitores de tela', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -16,7 +16,6 @@ void main() {
           title: 'SkooLand',
           progress: PreloadProgressModel(value: 0.42, step: 'Carregando personagens'),
           message: 'Aqui você aprende enquanto joga.',
-          version: '1.0.0',
         ),
       ),
     );
@@ -26,9 +25,7 @@ void main() {
     expect(find.text('Carregando personagens'), findsNothing);
     expect(find.bySemanticsLabel('SkooLand. Carregando personagens'), findsOneWidget);
     expect(find.text('Aqui você aprende enquanto joga.'), findsOneWidget);
-    final Rect version = tester.getRect(find.text('1.0.0'));
-    expect(version.right, greaterThan(700));
-    expect(version.bottom, greaterThan(550));
+    expect(find.textContaining('1.0'), findsNothing);
     expect(tester.getSemantics(find.bySemanticsLabel('SkooLand. Carregando personagens')).value, '42%');
   });
 
@@ -46,7 +43,6 @@ void main() {
               title: 'SkooLand',
               progress: PreloadProgressModel(value: progress, step: 'Preparando'),
               message: PreloadTextsConfig.messages[progress == 0 ? 0 : 1],
-              version: '1.0.0',
             ),
           ),
         ),
@@ -70,7 +66,6 @@ void main() {
             title: 'SkooLand',
             progress: PreloadProgressModel(value: 0.2, step: 'Preparando'),
             message: 'Preparando',
-            version: '',
           ),
         ),
       ),

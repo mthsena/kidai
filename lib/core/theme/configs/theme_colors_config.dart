@@ -23,7 +23,10 @@ abstract final class ThemeColorsConfig {
   static const Color outline = Color(opaqueAlpha | ThemePaletteConfig.beige);
   static const Color rim = outline;
   static const Color shadow = Color(0x2E1B2A4E);
-  static const Color glass = Color(0x99FFFFFF);
+  static const Color glass = Color(0x80FFFFFF);
+  static const Color veil = Color(0x661B2A4E);
+  static const Color portraitShade = Color(0x1F000000);
+  static const Color selectedShade = Color(0x59000000);
   static const Color glassBorder = Color(0xE6FFFFFF);
   static const Color highlight = Color(0x66FFFFFF);
   static const Color highlightClear = Color(0x00FFFFFF);

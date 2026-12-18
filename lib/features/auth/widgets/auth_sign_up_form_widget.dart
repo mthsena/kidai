@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/configs/theme_colors_config.dart';
 import '../../../core/theme/configs/theme_icons_config.dart';
-import '../../../core/theme/configs/theme_layout_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
@@ -59,13 +58,34 @@ class AuthSignUpFormWidget extends StatelessWidget {
     return controller.text.isNotEmpty && error.isEmpty;
   }
 
+  InlineSpan _link({
+    required AuthDocument document,
+    required String label,
+  }) {
+    return WidgetSpan(
+      alignment: PlaceholderAlignment.baseline,
+      baseline: TextBaseline.alphabetic,
+      child: Semantics(
+        link: true,
+        child: GestureDetector(
+          onTap: busy
+              ? null
+              : () {
+                  onRead(document);
+                },
+          child: Text(label, style: ThemeTypographyConfig.link),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool agreed = accepted.containsAll(AuthDocument.values);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: ThemeLayoutConfig.gap(context),
+      spacing: ThemeSizesConfig.spaceLg,
       children: [
         ThemeTextFieldWidget(
           controller: nicknameController,
@@ -126,62 +146,43 @@ class AuthSignUpFormWidget extends StatelessWidget {
               ),
           ],
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        Row(
           children: [
-            if (!agreed) const Text(AuthTextsConfig.documentsRequired, style: ThemeTypographyConfig.body),
-            for (final AuthDocument document in AuthDocument.values)
-              Row(
-                children: [
-                  Checkbox(
-                    semanticLabel: document.title,
-                    value: accepted.contains(document),
-                    fillColor: const WidgetStatePropertyAll<Color>(ThemeColorsConfig.white),
-                    checkColor: ThemeColorsConfig.grass,
-                    side: BorderSide(
-                      color: accepted.contains(document) ? ThemeColorsConfig.grass : ThemeColorsConfig.outline,
-                      width: ThemeSizesConfig.borderWidth,
-                    ),
-                    onChanged: busy
-                        ? null
-                        : (bool? checked) {
-                            if (checked == true) {
-                              onCheck(document);
-                            } else {
-                              onUncheck(document);
-                            }
-                          },
-                  ),
-                  Expanded(
-                    child: InkWell(
-                      onTap: busy
-                          ? null
-                          : () {
-                              onRead(document);
-                            },
-                      borderRadius: BorderRadius.circular(ThemeSizesConfig.radiusSm),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: ThemeSizesConfig.touchTarget),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                document.title,
-                                style: ThemeTypographyConfig.label,
-                              ),
-                            ),
-                            const Icon(
-                              ThemeIconsConfig.chevronRight,
-                              color: ThemeColorsConfig.ink,
-                              size: ThemeSizesConfig.iconSize,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+            Checkbox(
+              semanticLabel: AuthTextsConfig.documentsAgreement,
+              value: agreed,
+              fillColor: const WidgetStatePropertyAll<Color>(ThemeColorsConfig.white),
+              checkColor: ThemeColorsConfig.grass,
+              side: BorderSide(
+                color: agreed ? ThemeColorsConfig.grass : ThemeColorsConfig.outline,
+                width: ThemeSizesConfig.borderWidth,
               ),
+              onChanged: busy
+                  ? null
+                  : (bool? checked) {
+                      for (final AuthDocument document in AuthDocument.values) {
+                        if (checked == true) {
+                          onCheck(document);
+                        } else {
+                          onUncheck(document);
+                        }
+                      }
+                    },
+            ),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  style: ThemeTypographyConfig.body,
+                  children: [
+                    const TextSpan(text: AuthTextsConfig.documentsPrefix),
+                    _link(document: AuthDocument.terms, label: AuthTextsConfig.termsLink),
+                    const TextSpan(text: AuthTextsConfig.documentsJoin),
+                    _link(document: AuthDocument.privacy, label: AuthTextsConfig.privacyLink),
+                    const TextSpan(text: AuthTextsConfig.documentsSuffix),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
         if (message.isNotEmpty) ...[

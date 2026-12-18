@@ -1,10 +1,8 @@
 abstract final class CharacterTextsConfig {
-  static const String boy01 = 'Casual';
+  static const String boy01 = 'Despojado';
   static const String boy02 = 'Esportivo';
-  static const String boy03 = 'Despojado';
+  static const String boy03 = 'Aventureiro';
   static const String boy04 = 'Gamer';
-  static const String boy05 = 'Aventureiro';
-  static const String girl01 = 'Casual';
   static const String girl02 = 'Artística';
   static const String idle = 'Parado';
   static const String walk = 'Andar';

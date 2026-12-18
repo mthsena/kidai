@@ -5,10 +5,10 @@ import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
 import '../../../core/notifier/models/notifier_state.dart';
 import '../../../core/notifier/widgets/notifier_listener.dart';
-import '../../../core/preload/routes/preload_route.dart';
-import '../../../core/preload/screens/preload_screen.dart';
+import '../../../core/preload/routes/fade_route.dart';
+import '../../../core/preload/routes/ready_route.dart';
+import '../../../core/preload/services/preload_version_service.dart';
 import '../../../core/theme/configs/theme_background_config.dart';
-import '../../../core/theme/configs/theme_layout_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/widgets/theme_background_widget.dart';
 import '../../../game/character/models/character_sex_model.dart';
@@ -43,6 +43,7 @@ class AuthLoginScreen extends StatefulWidget {
 
 class _AuthLoginScreenState extends State<AuthLoginScreen> {
   final LogService _logService = injection.get<LogService>();
+  final PreloadVersionService _versionService = injection.get<PreloadVersionService>();
   final AuthFieldService _fieldService = injection.get<AuthFieldService>();
   final AuthSignInCubit _signInCubit = injection.get<AuthSignInCubit>();
   final AuthSignUpCubit _signUpCubit = injection.get<AuthSignUpCubit>();
@@ -62,7 +63,6 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
   String _message = '';
   bool _busy = false;
   final Set<AuthDocument> _accepted = {};
-  int _documentVisit = 0;
 
   @override
   void initState() {
@@ -72,6 +72,10 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
       _emailController.text = AuthConfig.testBoyEmail;
       _passwordController.text = AuthConfig.testBoyPassword;
     }
+  }
+
+  String get _version {
+    return _versionService.version.value;
   }
 
   @override
@@ -107,16 +111,16 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
     }
     FocusScope.of(context).unfocus();
     final bool? agreed = await Navigator.of(context).push<bool>(
-      PreloadRoute<bool>(screen: AuthDocumentScreen(document: document), handlesPreload: true),
+      FadeRoute<bool>(screen: AuthDocumentScreen(document: document)),
     );
     if (!mounted) {
       return;
     }
+    if (agreed != true) {
+      return;
+    }
     setState(() {
-      _documentVisit++;
-      if (agreed == true) {
-        _accepted.add(document);
-      }
+      _accepted.add(document);
     });
   }
 
@@ -229,14 +233,14 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
     if (state.status.isPending) {
       return;
     }
-    setState(() {
-      _busy = false;
-      _message = state.status.isFailure ? state.message : '';
-    });
-    if (!state.status.isSuccess) {
+    if (state.status.isSuccess) {
+      _openSkinSelect(account: state.value);
       return;
     }
-    _openSkinSelect(account: state.value);
+    setState(() {
+      _busy = false;
+      _message = state.message;
+    });
   }
 
   void _onCodeSent(BuildContext context, NotifierState<AuthPendingModel> state) {
@@ -263,9 +267,15 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
   Future<void> _openSkinSelect({
     required AuthAccountModel account,
   }) async {
-    await Navigator.of(context).pushReplacement(
-      PreloadRoute<void>(screen: SkinSelectScreen(account: account), handlesPreload: true),
+    final NavigatorState navigator = Navigator.of(context);
+    final ReadyRoute<void> route = ReadyRoute<void>(
+      builder: (VoidCallback onReady) {
+        return SkinSelectScreen(account: account, onReady: onReady);
+      },
     );
+    navigator.push(route);
+    await route.shown;
+    navigator.removeRouteBelow(route);
   }
 
   Widget _buildModeForm() {
@@ -331,31 +341,25 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
             notifier: _resendCubit,
             listener: _onCodeSent,
             child: Scaffold(
-              body: Stack(
-                fit: StackFit.expand,
-                children: [
-                  ThemeBackgroundWidget(
-                    asset: ThemeBackgroundConfig.login,
-                    child: SafeArea(
-                      child: Center(
-                        child: SingleChildScrollView(
-                          padding: EdgeInsets.all(ThemeLayoutConfig.screenPadding(context)),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: ThemeSizesConfig.panelMaxWidth),
-                            child: AuthFormWidget(
-                              title: EnvConfig.appTitle,
-                              mode: _mode,
-                              showTestAccounts: EnvConfig.appEnv == EnvMode.stag,
-                              onModeChanged: _changeMode,
-                              child: _buildModeForm(),
-                            ),
-                          ),
+              body: ThemeBackgroundWidget(
+                asset: ThemeBackgroundConfig.login,
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: ThemeSizesConfig.panelMaxWidth),
+                        child: AuthFormWidget(
+                          title: AuthTextsConfig.greeting,
+                          mode: _mode,
+                          version: _version,
+                          onModeChanged: _changeMode,
+                          child: _buildModeForm(),
                         ),
                       ),
                     ),
                   ),
-                  if (_documentVisit > 0) PreloadScreen(key: ValueKey<int>(_documentVisit), ready: true),
-                ],
+                ),
               ),
             ),
           ),

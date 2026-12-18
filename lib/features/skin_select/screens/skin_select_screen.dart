@@ -7,22 +7,21 @@ import '../../../core/log/services/log_service.dart';
 import '../../../core/notifier/failures/notifier_failure.dart';
 import '../../../core/notifier/models/notifier_state.dart';
 import '../../../core/notifier/widgets/notifier_listener.dart';
-import '../../../core/preload/models/preload_progress_model.dart';
-import '../../../core/preload/routes/preload_route.dart';
-import '../../../core/preload/screens/preload_screen.dart';
+import '../../../core/preload/routes/fade_route.dart';
+import '../../../core/preload/routes/ready_route.dart';
 import '../../../core/render/services/render_viewer_service.dart';
-import '../../../core/theme/configs/theme_background_config.dart';
 import '../../../core/theme/configs/theme_icons_config.dart';
-import '../../../core/theme/configs/theme_layout_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
+import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
-import '../../../core/theme/widgets/theme_background_widget.dart';
+import '../../../core/theme/widgets/theme_button_widget.dart';
 import '../../../core/theme/widgets/theme_icon_button_widget.dart';
+import '../../../core/theme/widgets/theme_stage_background_widget.dart';
 import '../../../game/character/models/character_animation_model.dart';
 import '../../../game/character/models/character_skin_model.dart';
-import '../../../game/character/services/character_load_service.dart';
 import '../../../game/character/services/character_preview_service.dart';
 import '../../../game/world/screens/world_scene_screen.dart';
+import '../../../game/world/widgets/world_exit_confirmation_widget.dart';
 import '../../auth/configs/auth_texts_config.dart';
 import '../../auth/models/auth_account_model.dart';
 import '../../auth/repositories/auth_account_repository.dart';
@@ -33,14 +32,17 @@ import '../../vip/screens/vip_screen.dart';
 import '../configs/skin_select_config.dart';
 import '../configs/skin_select_texts_config.dart';
 import '../cubits/skin_select_save_cubit.dart';
+import '../widgets/skin_select_arrow_widget.dart';
 import '../widgets/skin_select_header_widget.dart';
-import '../widgets/skin_select_panel_widget.dart';
+import '../widgets/skin_select_list_widget.dart';
 
 class SkinSelectScreen extends StatefulWidget {
   final AuthAccountModel account;
+  final VoidCallback onReady;
 
   const SkinSelectScreen({
     required this.account,
+    required this.onReady,
     super.key,
   });
 
@@ -58,7 +60,6 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
   final SkinSelectSaveCubit _saveCubit = injection.get<SkinSelectSaveCubit>();
   final AuthVipService _vipService = injection.get<AuthVipService>();
   final ClockService _clockService = injection.get<ClockService>();
-  final CharacterLoadService _loadService = injection.get<CharacterLoadService>();
   final AuthAccountRepository _repository = injection.get<AuthAccountRepository>();
   late final three.ThreeJS _threeJs;
   late final List<CharacterSkin> _skins = CharacterSkin.ofSex(sex: widget.account.sex);
@@ -67,7 +68,7 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
   String _message = '';
   bool _busy = false;
   bool _previewReady = false;
-  int _visit = 0;
+  bool _isListOpen = false;
 
   @override
   void initState() {
@@ -91,27 +92,12 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
   }
 
   Future<void> _setupScene() async {
-    final bool reducedMotion = MediaQuery.disableAnimationsOf(context);
-    await _loadGame();
     await _previewService.setup(
       threeJs: _threeJs,
       skins: _skins,
-      reducedMotion: reducedMotion,
+      reducedMotion: MediaQuery.disableAnimationsOf(context),
+      orbitControls: false,
     );
-  }
-
-  Future<void> _loadGame() async {
-    if (_loadService.isComplete) {
-      return;
-    }
-    await _loadService.boot();
-    if (!mounted) {
-      return;
-    }
-    await Future.wait([
-      for (final CharacterSkin skin in CharacterSkin.values) precacheImage(AssetImage(skin.facePath), context),
-    ]);
-    _loadService.complete();
   }
 
   void _onSetupComplete() {
@@ -122,6 +108,7 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
       _previewReady = true;
     });
     _refreshPreview();
+    widget.onReady();
   }
 
   void _refreshPreview() {
@@ -140,21 +127,60 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
   }
 
   void _select(CharacterSkin skin) {
-    if (_lockedSkins().contains(skin)) {
-      setState(() {
-        _message = AuthTextsConfig.skinVipRequired;
-      });
-      return;
-    }
     setState(() {
       _selectedSkin = skin;
-      _message = '';
+      _message = _lockedSkins().contains(skin) ? AuthTextsConfig.skinVipRequired : '';
     });
     _refreshPreview();
   }
 
+  int get _index {
+    return _skins.indexOf(_selectedSkin);
+  }
+
+  void _step(int delta) {
+    final int index = _index + delta;
+    if (_busy || index < 0 || index >= _skins.length) {
+      return;
+    }
+    _select(_skins[index]);
+  }
+
+  void _previous() {
+    _step(-1);
+  }
+
+  void _next() {
+    _step(1);
+  }
+
+  void _rotate(DragUpdateDetails details) {
+    _previewService.rotate(dragDelta: details.delta.dx);
+  }
+
+  void _openList() {
+    setState(() {
+      _isListOpen = true;
+    });
+  }
+
+  void _closeList() {
+    setState(() {
+      _isListOpen = false;
+    });
+  }
+
+  void _choose(CharacterSkin skin) {
+    _closeList();
+    _select(skin);
+  }
+
   void _enter() {
     if (_busy) {
+      return;
+    }
+    if (_lockedSkins().contains(_selectedSkin)) {
+      _openVip();
       return;
     }
     setState(() {
@@ -168,11 +194,11 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
     if (state.status.isPending) {
       return;
     }
-    setState(() {
-      _busy = false;
-      _message = state.status.isFailure ? state.message : '';
-    });
     if (!state.status.isSuccess) {
+      setState(() {
+        _busy = false;
+        _message = state.message;
+      });
       return;
     }
     _account = state.value;
@@ -182,28 +208,32 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
   Future<void> _openWorld() async {
     final AuthAccountModel account = _account;
     _logService.send('skin_select_enter skin=${account.skin.skinId}');
-    setState(() {
-      _threeJs.visible = false;
-    });
-    await Navigator.of(context).push(
-      PreloadRoute<void>(
-        screen: WorldSceneScreen(
+    _viewerService.pause(threeJs: _threeJs);
+    final ReadyRoute<void> route = ReadyRoute<void>(
+      builder: (VoidCallback onReady) {
+        return WorldSceneScreen(
           skin: account.skin,
           nickname: account.nickname,
           mood: account.mood,
           moodTone: account.moodTone,
           onMoodChanged: _saveMood,
-        ),
-        handlesPreload: true,
-      ),
+          onReady: onReady,
+        );
+      },
     );
+    final Future<void> closed = Navigator.of(context).push(route);
+    await route.shown;
     if (!mounted) {
       return;
     }
     setState(() {
-      _visit++;
-      _threeJs.visible = true;
+      _busy = false;
     });
+    await closed;
+    if (!mounted) {
+      return;
+    }
+    _viewerService.resume(threeJs: _threeJs);
     _refreshPreview();
   }
 
@@ -231,13 +261,12 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
     required Widget screen,
   }) async {
     final AuthAccountModel? result = await Navigator.of(context).push<AuthAccountModel>(
-      PreloadRoute<AuthAccountModel>(screen: screen),
+      FadeRoute<AuthAccountModel>(screen: screen),
     );
     if (!mounted) {
       return;
     }
     setState(() {
-      _visit++;
       if (result == null) {
         return;
       }
@@ -251,93 +280,141 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
   }
 
   Future<void> _signOut() async {
+    if (_busy || _isListOpen) {
+      return;
+    }
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return const WorldExitConfirmationWidget();
+      },
+    );
+    if (!mounted || confirmed != true) {
+      return;
+    }
     _logService.send('auth_signed_out');
     await Navigator.of(context).pushReplacement(
-      PreloadRoute<void>(screen: const AuthLoginScreen()),
+      FadeRoute<void>(screen: const AuthLoginScreen()),
     );
-  }
-
-  Widget _buildPreload(BuildContext context, PreloadProgressModel progress, Widget? child) {
-    if (_visit > 0 || progress.isComplete && _previewReady) {
-      return PreloadScreen(key: ValueKey<int>(_visit), ready: _previewReady);
-    }
-    return PreloadScreen(key: ValueKey<int>(_visit), ready: _previewReady, progress: progress);
   }
 
   @override
   Widget build(BuildContext context) {
-    final double width = MediaQuery.sizeOf(context).width;
-    final double panelWidth = width * SkinSelectConfig.panelWidthFactor;
-    final double padding = ThemeLayoutConfig.screenPadding(context);
     return NotifierListener<AuthAccountModel>(
       notifier: _saveCubit,
       listener: _onSaved,
       child: Scaffold(
-        body: ThemeBackgroundWidget(
-          asset: ThemeBackgroundConfig.character,
-          alignment: ThemeBackgroundConfig.pedestal,
+        body: ThemeStageBackgroundWidget(
           child: Stack(
             children: [
-              Positioned.fill(child: _threeJs.build()),
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onHorizontalDragUpdate: _rotate,
+                  child: _threeJs.build(),
+                ),
+              ),
+              Align(
+                alignment: const Alignment(-SkinSelectConfig.arrowSpread, SkinSelectConfig.arrowHeight),
+                child: SkinSelectArrowWidget(
+                  icon: ThemeIconsConfig.chevronLeft,
+                  semanticLabel: SkinSelectTextsConfig.previous,
+                  visible: _index > 0,
+                  onPressed: _previous,
+                ),
+              ),
+              Align(
+                alignment: const Alignment(SkinSelectConfig.arrowSpread, SkinSelectConfig.arrowHeight),
+                child: SkinSelectArrowWidget(
+                  icon: ThemeIconsConfig.chevronRight,
+                  semanticLabel: SkinSelectTextsConfig.next,
+                  visible: _index < _skins.length - 1,
+                  onPressed: _next,
+                ),
+              ),
               SafeArea(
+                top: false,
+                bottom: false,
                 child: Padding(
-                  padding: EdgeInsets.all(padding),
+                  padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
                   child: Stack(
                     children: [
                       Align(
                         alignment: Alignment.topLeft,
-                        child: SizedBox(
-                          width: width - panelWidth - padding * 3,
-                          child: Align(
-                            alignment: Alignment.topLeft,
-                            child: SkinSelectHeaderWidget(
-                              nickname: _account.nickname,
-                              vip: _vipService.isActive(account: _account, now: _clockService.now()),
-                              onEditNickname: _editNickname,
-                              onVip: _openVip,
-                            ),
-                          ),
+                        child: SkinSelectHeaderWidget(
+                          nickname: _account.nickname,
+                          onEditNickname: _editNickname,
                         ),
                       ),
                       Align(
-                        alignment: Alignment.centerRight,
-                        child: SizedBox(
-                          width: panelWidth,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            spacing: ThemeSizesConfig.spaceMd,
-                            children: [
-                              Expanded(
-                                child: Center(
-                                  child: SkinSelectPanelWidget(
-                                    skins: _skins,
-                                    selectedSkin: _selectedSkin,
-                                    lockedSkins: _lockedSkins(),
-                                    message: _message,
-                                    busy: _busy,
-                                    onSelect: _select,
-                                    onEnter: _enter,
-                                  ),
-                                ),
-                              ),
+                        alignment: Alignment.topRight,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: ThemeSizesConfig.spaceMd,
+                          children: [
+                            if (_vipService.isActive(account: _account, now: _clockService.now())) ...[
                               ThemeIconButtonWidget(
-                                icon: ThemeIconsConfig.logOut,
-                                semanticLabel: SkinSelectTextsConfig.back,
-                                variant: ThemeButtonVariant.neutral,
-                                onPressed: _signOut,
+                                icon: ThemeIconsConfig.crown,
+                                semanticLabel: SkinSelectTextsConfig.vip,
+                                variant: ThemeButtonVariant.primary,
+                                onPressed: _openVip,
                               ),
                             ],
-                          ),
+                            ThemeIconButtonWidget(
+                              icon: ThemeIconsConfig.users,
+                              semanticLabel: SkinSelectTextsConfig.list,
+                              variant: ThemeButtonVariant.neutral,
+                              onPressed: _openList,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: ThemeSizesConfig.spaceSm,
+                          children: [
+                            if (_message.isNotEmpty) ...[
+                              Text(_message, style: ThemeTypographyConfig.caption, textAlign: TextAlign.center),
+                            ],
+                            SizedBox(
+                              width: SkinSelectConfig.enterWidth,
+                              child: ThemeButtonWidget(
+                                label: SkinSelectTextsConfig.enter,
+                                variant: ThemeButtonVariant.primary,
+                                enabled: !_busy,
+                                busy: _busy,
+                                onPressed: _enter,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.bottomRight,
+                        child: ThemeIconButtonWidget(
+                          icon: ThemeIconsConfig.logOut,
+                          semanticLabel: SkinSelectTextsConfig.back,
+                          variant: ThemeButtonVariant.neutral,
+                          onPressed: _signOut,
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              ValueListenableBuilder<PreloadProgressModel>(
-                valueListenable: _loadService.progress,
-                builder: _buildPreload,
-              ),
+              if (_isListOpen) ...[
+                Positioned.fill(
+                  child: SkinSelectListWidget(
+                    skins: _skins,
+                    selectedSkin: _selectedSkin,
+                    lockedSkins: _lockedSkins(),
+                    onChoose: _choose,
+                    onClose: _closeList,
+                  ),
+                ),
+              ],
             ],
           ),
         ),

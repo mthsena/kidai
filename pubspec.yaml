@@ -29,6 +29,12 @@ dependencies:
   flutter_angle: 0.4.3
   flutter_native_splash: ^2.4.8
 
+dependency_overrides:
+  flutter_angle:
+    path: third_party/flutter_angle
+  three_js_core_loaders:
+    path: third_party/three_js_core_loaders
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

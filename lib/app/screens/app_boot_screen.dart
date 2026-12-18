@@ -8,6 +8,7 @@ import '../../core/preload/screens/preload_screen.dart';
 import '../../core/preload/services/preload_version_service.dart';
 import '../../features/animation_review/screens/animation_review_screen.dart';
 import '../../features/auth/screens/auth_login_screen.dart';
+import '../../game/character/models/character_skin_model.dart';
 import '../../game/character/services/character_load_service.dart';
 import '../widgets/app_splash_widget.dart';
 
@@ -44,10 +45,26 @@ class _AppBootScreenState extends State<AppBootScreen> {
     setState(() {
       _opened = true;
     });
-    if (EnvConfig.reviewAnimations) {
-      await _loadService.boot();
-      _loadService.complete();
+    await _loadService.boot();
+    if (!mounted) {
+      return;
     }
+    await Future.wait([
+      for (final CharacterSkin skin in CharacterSkin.values) precacheImage(AssetImage(skin.facePath), context),
+    ]);
+    _loadService.complete();
+  }
+
+  Widget _buildLoaded(BuildContext context, PreloadProgressModel progress, Widget? child) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (progress.isComplete) ...[
+          if (EnvConfig.reviewAnimations) const AnimationReviewScreen() else const AuthLoginScreen(),
+        ],
+        PreloadScreen(ready: progress.isComplete, progress: progress),
+      ],
+    );
   }
 
   @override
@@ -55,21 +72,10 @@ class _AppBootScreenState extends State<AppBootScreen> {
     if (!_opened) {
       return const AppSplashWidget();
     }
-    if (!EnvConfig.reviewAnimations) {
-      return const AuthLoginScreen();
-    }
     return Scaffold(
       body: ValueListenableBuilder<PreloadProgressModel>(
         valueListenable: _loadService.progress,
-        builder: (BuildContext context, PreloadProgressModel progress, Widget? child) {
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              if (progress.isComplete) const AnimationReviewScreen(),
-              PreloadScreen(ready: progress.isComplete, progress: progress),
-            ],
-          );
-        },
+        builder: _buildLoaded,
       ),
     );
   }

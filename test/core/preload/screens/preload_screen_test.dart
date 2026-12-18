@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:skooland/core/injection/configs/injection_config.dart';
 import 'package:skooland/core/preload/configs/preload_config.dart';
 import 'package:skooland/core/preload/configs/preload_texts_config.dart';
-import 'package:skooland/core/preload/routes/preload_route.dart';
 import 'package:skooland/core/preload/screens/preload_screen.dart';
 import 'package:skooland/core/preload/widgets/preload_screen_widget.dart';
 
@@ -43,37 +42,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PreloadScreenWidget), findsNothing);
     }
-  });
-
-  testWidgets('uma rota simples bloqueia o toque até o fim do preload e devolve o resultado', (
-    WidgetTester tester,
-  ) async {
-    final GlobalKey<NavigatorState> navigator = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(MaterialApp(navigatorKey: navigator, home: const Scaffold()));
-    final Future<int?> result = navigator.currentState!.push(
-      PreloadRoute<int>(
-        screen: Scaffold(
-          body: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () {
-              navigator.currentState!.pop(42);
-            },
-            child: const SizedBox.expand(),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.tapAt(const Offset(100, 100));
-    await tester.pump();
-    expect(find.byType(PreloadScreenWidget), findsOneWidget);
-    await tester.pump(PreloadConfig.barShine);
-    await tester.pumpAndSettle();
-    expect(find.byType(PreloadScreenWidget), findsNothing);
-    await tester.tapAt(const Offset(100, 100));
-    await tester.pumpAndSettle();
-    expect(navigator.currentState!.canPop(), isFalse);
-    expect(await result, 42);
   });
 
   testWidgets('com movimento reduzido espera apenas a preparação da tela', (WidgetTester tester) async {

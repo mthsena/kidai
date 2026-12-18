@@ -28,6 +28,14 @@ abstract final class ThemeTypographyConfig {
     color: ThemeColorsConfig.ink,
     height: 1.4,
   );
+  static const TextStyle link = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w800,
+    fontVariations: [FontVariation.weight(800)],
+    color: ThemeColorsConfig.secondary,
+    height: 1.4,
+  );
   static const TextStyle label = TextStyle(
     fontFamily: fontFamily,
     fontSize: 15,

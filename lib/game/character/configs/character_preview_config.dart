@@ -4,6 +4,8 @@ import '../../../core/render/models/render_orbit_model.dart';
 
 abstract final class CharacterPreviewConfig {
   static const double shadowExtent = 3;
+  static const double stageZoom = 1.2;
+  static const double dragRotation = 0.012;
   static const double modelRotationY = 0;
   static const double animationFadeSeconds = 0.25;
   static const RenderOrbitModel orbit = RenderOrbitModel(

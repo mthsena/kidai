@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/configs/theme_colors_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
+import '../../../core/theme/widgets/theme_glass_widget.dart';
 import '../configs/world_performance_config.dart';
 import '../configs/world_texts_config.dart';
 import '../models/world_performance_model.dart';
@@ -18,12 +19,8 @@ class WorldPerformancePanelWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool onTarget = performance.p95Ms <= WorldPerformanceConfig.frameBudgetMs * 1.1;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: ThemeColorsConfig.glass,
-        borderRadius: BorderRadius.circular(ThemeSizesConfig.radiusSm),
-        border: Border.all(color: ThemeColorsConfig.glassBorder, width: ThemeSizesConfig.borderWidth),
-      ),
+    return ThemeGlassWidget(
+      borderRadius: BorderRadius.circular(ThemeSizesConfig.radiusSm),
       child: Padding(
         padding: const EdgeInsets.all(ThemeSizesConfig.spaceMd),
         child: Column(

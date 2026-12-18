@@ -66,7 +66,7 @@ void loadAuthInjections() {
                   email: AuthConfig.testGirlEmail,
                   sex: CharacterSex.girl,
                   nickname: AuthConfig.testGirlNickname,
-                  skin: CharacterSkin.girl01,
+                  skin: CharacterSkin.girl02,
                 ),
                 password: AuthConfig.testGirlPassword,
               ),

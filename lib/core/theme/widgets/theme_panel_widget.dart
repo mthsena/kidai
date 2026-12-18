@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 
 import '../configs/theme_colors_config.dart';
-import '../configs/theme_layout_config.dart';
 import '../configs/theme_sizes_config.dart';
 
 class ThemePanelWidget extends StatelessWidget {
@@ -54,7 +53,7 @@ class ThemePanelWidget extends StatelessWidget {
                 border: Border.all(color: ThemeColorsConfig.glassBorder, width: ThemeSizesConfig.panelRim),
               ),
               child: Padding(
-                padding: EdgeInsets.all(ThemeLayoutConfig.panelPadding(context)),
+                padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
                 child: child,
               ),
             ),

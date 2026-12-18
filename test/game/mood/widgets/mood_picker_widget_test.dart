@@ -37,7 +37,7 @@ void main() {
   testWidgets('escolhe um emoji da categoria aberta', (WidgetTester tester) async {
     final List<String> events = await pump(tester);
     await tester.tap(find.bySemanticsLabel('😀'));
-    await tester.tap(find.bySemanticsLabel(MoodCategory.flags.label));
+    await tester.tap(find.bySemanticsLabel(MoodCategory.animals.label));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('😀'), findsNothing);
     expect(events, ['😀:0']);
@@ -45,7 +45,7 @@ void main() {
 
   testWidgets('segurar mostra os tons e o tom escolhido vira o padrão', (WidgetTester tester) async {
     final List<String> events = await pump(tester);
-    await tester.tap(find.bySemanticsLabel(MoodCategory.smileys.label));
+    await tester.tap(find.bySemanticsLabel(MoodCategory.gestures.label));
     await tester.pumpAndSettle();
     final Finder wave = find.bySemanticsLabel('👋');
     await tester.scrollUntilVisible(wave, 200, scrollable: find.byType(Scrollable).last);

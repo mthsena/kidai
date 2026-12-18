@@ -73,9 +73,6 @@ class _ThemeTextFieldWidgetState extends State<ThemeTextFieldWidget> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (showStatus) ...[
-            _status(hasError: hasError),
-          ],
           IconButton(
             tooltip: _revealed ? ThemeTextsConfig.hidePassword : ThemeTextsConfig.showPassword,
             onPressed: _toggleReveal,
@@ -85,6 +82,12 @@ class _ThemeTextFieldWidgetState extends State<ThemeTextFieldWidget> {
               color: ThemeColorsConfig.ink,
             ),
           ),
+          if (showStatus) ...[
+            Padding(
+              padding: const EdgeInsets.only(right: ThemeSizesConfig.spaceSm),
+              child: _status(hasError: hasError),
+            ),
+          ],
         ],
       ),
     );

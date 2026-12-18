@@ -8,4 +8,17 @@ class RenderViewerService {
     threeJs.dispose();
     EGL();
   }
+
+  void pause({
+    required three.ThreeJS threeJs,
+  }) {
+    threeJs.ticker?.muted = true;
+  }
+
+  void resume({
+    required three.ThreeJS threeJs,
+  }) {
+    threeJs.clock.getDelta();
+    threeJs.ticker?.muted = false;
+  }
 }

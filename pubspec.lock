@@ -313,10 +313,9 @@ packages:
   flutter_angle:
     dependency: "direct main"
     description:
-      name: flutter_angle
-      sha256: "1fc457f83f1419219bd85e3ea107a61638dc1ca30f452b33bd1d3771d9c8f9cd"
-      url: "https://pub.dev"
-    source: hosted
+      path: "third_party/flutter_angle"
+      relative: true
+    source: path
     version: "0.4.3"
   flutter_bloc:
     dependency: "direct main"
@@ -1051,12 +1050,11 @@ packages:
     source: hosted
     version: "0.3.1"
   three_js_core_loaders:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: three_js_core_loaders
-      sha256: "53a5df2c44fe721b0a791a3ddad02774c20174bd50f9b9c94cf620b2369a8f61"
-      url: "https://pub.dev"
-    source: hosted
+      path: "third_party/three_js_core_loaders"
+      relative: true
+    source: path
     version: "0.3.0"
   three_js_curves:
     dependency: transitive

@@ -9,7 +9,6 @@ import '../configs/preload_config.dart';
 import '../configs/preload_texts_config.dart';
 import '../models/preload_progress_model.dart';
 import '../services/preload_cycle_service.dart';
-import '../services/preload_version_service.dart';
 import '../widgets/preload_screen_widget.dart';
 
 class PreloadScreen extends StatefulWidget {
@@ -30,7 +29,6 @@ class PreloadScreen extends StatefulWidget {
 
 class _PreloadScreenState extends State<PreloadScreen> {
   final _cycle = injection.get<PreloadCycleService>().next();
-  final PreloadVersionService _version = injection.get<PreloadVersionService>();
   late final Timer _minimum;
   bool _elapsed = false;
 
@@ -80,7 +78,6 @@ class _PreloadScreenState extends State<PreloadScreen> {
       title: EnvConfig.appTitle,
       progress: widget.progress,
       message: _cycle.messages.message.value,
-      version: _version.version.value,
     );
   }
 
@@ -97,7 +94,7 @@ class _PreloadScreenState extends State<PreloadScreen> {
                 child: Material(
                   color: ThemeColorsConfig.sceneLoading,
                   child: ListenableBuilder(
-                    listenable: Listenable.merge([_cycle.messages.message, _version.version]),
+                    listenable: _cycle.messages.message,
                     builder: _buildContent,
                   ),
                 ),

@@ -23,7 +23,7 @@ void main() {
     final DateTime now = DateTime(2026, 6);
     expect(service.isActive(account: account, now: now), isFalse);
     expect(service.canUse(account: account, skin: CharacterSkin.boy02, now: now), isTrue);
-    expect(service.canUse(account: account, skin: CharacterSkin.girl01, now: now), isFalse);
+    expect(service.canUse(account: account, skin: CharacterSkin.girl02, now: now), isFalse);
     expect(service.canChangeNickname(account: account, now: now), isFalse);
   });
 

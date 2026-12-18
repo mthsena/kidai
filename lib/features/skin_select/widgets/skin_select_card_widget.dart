@@ -71,6 +71,12 @@ class SkinSelectCardWidget extends StatelessWidget {
                       DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: radius,
+                          color: selected ? ThemeColorsConfig.selectedShade : ThemeColorsConfig.portraitShade,
+                        ),
+                      ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: radius,
                           border: Border.all(
                             color: selected ? ThemeColorsConfig.secondary : ThemeColorsConfig.glassBorder,
                             width: selected ? SkinSelectConfig.selectedBorderWidth : ThemeSizesConfig.borderWidth,
@@ -79,7 +85,7 @@ class SkinSelectCardWidget extends StatelessWidget {
                       ),
                       if (locked) ...[
                         const Positioned(
-                          right: SkinSelectConfig.badgeInset,
+                          left: SkinSelectConfig.badgeInset,
                           top: SkinSelectConfig.badgeInset,
                           child: SizedBox.square(
                             dimension: SkinSelectConfig.badgeSize,
@@ -100,29 +106,17 @@ class SkinSelectCardWidget extends StatelessWidget {
                           ),
                         ),
                       ],
-                      if (selected) ...[
-                        const Positioned(
-                          right: SkinSelectConfig.badgeInset,
-                          bottom: SkinSelectConfig.badgeInset,
-                          child: SizedBox.square(
-                            dimension: SkinSelectConfig.badgeSize,
-                            child: ThemeGlossyWidget(
-                              color: ThemeColorsConfig.grass,
-                              radius: SkinSelectConfig.badgeSize,
-                              depth: ThemeSizesConfig.spaceXs / 2,
-                              pressed: false,
-                              hovered: false,
-                              child: Center(
-                                child: Icon(
-                                  ThemeIconsConfig.check,
-                                  size: SkinSelectConfig.badgeIconSize,
-                                  color: ThemeColorsConfig.white,
-                                ),
-                              ),
-                            ),
+                      Positioned.fill(
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: InkWell(
+                            borderRadius: radius,
+                            splashColor: ThemeColorsConfig.highlight,
+                            highlightColor: ThemeColorsConfig.highlightClear,
+                            onTap: onTap,
                           ),
                         ),
-                      ],
+                      ),
                     ],
                   ),
                 ),

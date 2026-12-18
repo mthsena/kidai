@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/configs/theme_icons_config.dart';
-import '../../../core/theme/configs/theme_layout_config.dart';
+import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
 import '../../../core/theme/widgets/theme_button_widget.dart';
@@ -32,7 +32,7 @@ class AuthSignInFormWidget extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: ThemeLayoutConfig.gap(context),
+      spacing: ThemeSizesConfig.spaceLg,
       children: [
         ThemeTextFieldWidget(
           controller: emailController,

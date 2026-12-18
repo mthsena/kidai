@@ -1,7 +1,10 @@
+import 'dart:ui';
+
 import 'package:three_js/three_js.dart' as three;
 
 import '../../../core/log/services/log_service.dart';
 import '../../../core/notifier/failures/notifier_failure.dart';
+import '../../../core/preload/configs/preload_config.dart';
 import '../../../core/render/services/render_lighting_service.dart';
 import '../../../core/render/services/render_material_service.dart';
 import '../../../core/render/services/render_orbit_camera_service.dart';
@@ -48,6 +51,7 @@ class CharacterPreviewService {
     required three.ThreeJS threeJs,
     required List<CharacterSkin> skins,
     required bool reducedMotion,
+    required bool orbitControls,
   }) async {
     final Stopwatch stopwatch = Stopwatch()..start();
     final three.Scene scene = three.Scene();
@@ -67,13 +71,16 @@ class CharacterPreviewService {
         _models[skin] = model;
         _animators[skin] = animationService.prepare(loaded: loaded);
         scene.add(model);
+        await Future<void>.delayed(PreloadConfig.frameGap);
       }
-      cameraService.attachControls(
-        orbit: CharacterPreviewConfig.orbit,
-        camera: camera,
-        listenableKey: threeJs.globalKey,
-        reducedMotion: reducedMotion,
-      );
+      if (orbitControls) {
+        cameraService.attachControls(
+          orbit: CharacterPreviewConfig.orbit,
+          camera: camera,
+          listenableKey: threeJs.globalKey,
+          reducedMotion: reducedMotion,
+        );
+      }
       threeJs.addAnimationEvent((double delta) {
         _applyShift(threeJs: threeJs, camera: camera);
         cameraService.update(delta: delta);
@@ -96,6 +103,7 @@ class CharacterPreviewService {
   }) {
     for (final MapEntry<CharacterSkin, three.Object3D> entry in _models.entries) {
       entry.value.visible = entry.key == skin;
+      entry.value.rotation.y = CharacterPreviewConfig.modelRotationY;
     }
     final bool changed = !_hasVisible || _visibleSkin != skin;
     _visibleSkin = skin;
@@ -103,6 +111,16 @@ class CharacterPreviewService {
     if (changed) {
       logService.send('character_preview_skin_changed skin=${skin.skinId}');
     }
+  }
+
+  void rotate({
+    required double dragDelta,
+  }) {
+    final three.Object3D? model = _models[_visibleSkin];
+    if (!_hasVisible || model == null) {
+      return;
+    }
+    model.rotation.y += dragDelta * CharacterPreviewConfig.dragRotation;
   }
 
   void play({
@@ -157,7 +175,15 @@ class CharacterPreviewService {
     }
     _viewWidth = width;
     _viewHeight = height;
-    final double offset = -ThemeBackgroundConfig.pedestal.x * width / 2;
-    camera.setViewOffset(width, height, offset, 0, width, height);
+    const double zoom = CharacterPreviewConfig.stageZoom;
+    const Offset anchor = ThemeBackgroundConfig.pedestalAnchor;
+    camera.setViewOffset(
+      width,
+      height,
+      anchor.dx * width * (1 - 1 / zoom),
+      anchor.dy * height * (1 - 1 / zoom),
+      width / zoom,
+      height / zoom,
+    );
   }
 }

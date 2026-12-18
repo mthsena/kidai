@@ -45,7 +45,9 @@ void main() {
     loadAuthInjections();
   });
 
-  testWidgets('cada documento tem aceite próprio e o formulário mantém os dados', (WidgetTester tester) async {
+  testWidgets('uma caixa aceita os dois documentos, os links abrem a leitura e o formulário mantém os dados', (
+    WidgetTester tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(844, 390));
     addTearDown(() {
       return tester.binding.setSurfaceSize(null);
@@ -84,20 +86,21 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(enabled(), isFalse);
-    await tap(find.text(AuthTextsConfig.terms));
+    expect(find.byType(Checkbox), findsOneWidget);
+    await tap(find.text(AuthTextsConfig.termsLink));
     expect(find.textContaining('O SkooLand é um jogo'), findsOneWidget);
     await tap(find.text(AuthTextsConfig.back));
-    expect(tester.widget<Checkbox>(find.byType(Checkbox).first).value, isFalse);
-    await tap(find.byType(Checkbox).first);
-    expect(find.text(AuthTextsConfig.agree), findsNothing);
-    expect(tester.widget<Checkbox>(find.byType(Checkbox).first).value, isTrue);
-    expect(enabled(), isFalse);
-    await tap(find.text(AuthTextsConfig.privacy));
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+    await tap(find.text(AuthTextsConfig.privacyLink));
     expect(find.textContaining('O cadastro de teste pede'), findsOneWidget);
     await tap(find.text(AuthTextsConfig.agree));
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+    expect(enabled(), isFalse);
+    await tap(find.byType(Checkbox));
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
     expect(enabled(), isTrue);
     expect(tester.widget<TextField>(find.byType(TextField).first).controller!.text, 'Raposa');
-    await tap(find.byType(Checkbox).last);
+    await tap(find.byType(Checkbox));
     expect(enabled(), isFalse);
   });
 

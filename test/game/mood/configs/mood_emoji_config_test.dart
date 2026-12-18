@@ -10,16 +10,23 @@ void main() {
     for (final MoodEmojiModel emoji in all) ...[emoji.base, ...emoji.tones],
   };
 
-  test('segue as categorias do teclado, todas com emojis', () {
+  test('tem só as quatro abas curtas, sem bandeiras nem símbolos, e nenhum emoji repetido', () {
+    expect(MoodCategory.values, [MoodCategory.smileys, MoodCategory.gestures, MoodCategory.game, MoodCategory.animals]);
     for (final MoodCategory category in MoodCategory.values) {
       expect(category.emojis, isNotEmpty);
+      expect(category.emojis.length, lessThanOrEqualTo(48));
     }
     expect(MoodCategory.smileys.emojis.first.base, '😀');
+    expect(values, isNot(contains('🇧🇷')));
+    expect(values, isNot(contains('☮️')));
     expect(
-      MoodCategory.flags.emojis.map((MoodEmojiModel emoji) {
-        return emoji.base;
-      }),
-      contains('🇧🇷'),
+      all
+          .map((MoodEmojiModel emoji) {
+            return emoji.base;
+          })
+          .toSet()
+          .length,
+      all.length,
     );
   });
 
@@ -56,7 +63,7 @@ void main() {
   });
 
   test('emojis com tons trazem as cinco variações na ordem do teclado', () {
-    final MoodEmojiModel wave = MoodCategory.smileys.emojis.firstWhere((MoodEmojiModel emoji) {
+    final MoodEmojiModel wave = MoodCategory.gestures.emojis.firstWhere((MoodEmojiModel emoji) {
       return emoji.base == '👋';
     });
     expect(wave.tones, ['👋🏻', '👋🏼', '👋🏽', '👋🏾', '👋🏿']);

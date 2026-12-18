@@ -4,8 +4,6 @@ import 'package:three_js/three_js.dart' as three;
 import '../../../core/env/configs/env_config.dart';
 import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
-import '../../../core/preload/models/preload_progress_model.dart';
-import '../../../core/preload/screens/preload_screen.dart';
 import '../../../core/render/services/render_viewer_service.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../character/models/character_animation_model.dart';
@@ -28,6 +26,7 @@ class WorldSceneScreen extends StatefulWidget {
   final String mood;
   final int moodTone;
   final void Function(String mood, int moodTone) onMoodChanged;
+  final VoidCallback onReady;
 
   const WorldSceneScreen({
     required this.skin,
@@ -35,6 +34,7 @@ class WorldSceneScreen extends StatefulWidget {
     required this.mood,
     required this.moodTone,
     required this.onMoodChanged,
+    required this.onReady,
     super.key,
   });
 
@@ -69,6 +69,15 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     );
     _input.attachKeyboard();
     _input.moodPressed.addListener(_onMoodKey);
+    _sceneService.progress.addListener(_onProgress);
+  }
+
+  void _onProgress() {
+    if (!_sceneService.progress.value.isComplete) {
+      return;
+    }
+    _sceneService.progress.removeListener(_onProgress);
+    widget.onReady();
   }
 
   WorldInputService get _input {
@@ -78,6 +87,7 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   @override
   void dispose() {
     _input.moodPressed.removeListener(_onMoodKey);
+    _sceneService.progress.removeListener(_onProgress);
     _exitService.dispose();
     _sceneService.dispose();
     _viewerService.dispose(threeJs: _threeJs);
@@ -353,12 +363,6 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
             valueListenable: _exitService.remaining,
             builder: (BuildContext context, int seconds, Widget? child) {
               return WorldExitWidget(seconds: seconds, onCancel: _exitService.cancel);
-            },
-          ),
-          ValueListenableBuilder<PreloadProgressModel>(
-            valueListenable: _sceneService.progress,
-            builder: (BuildContext context, PreloadProgressModel progress, Widget? child) {
-              return PreloadScreen(ready: progress.isComplete, progress: progress);
             },
           ),
         ],

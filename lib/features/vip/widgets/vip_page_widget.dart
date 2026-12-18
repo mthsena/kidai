@@ -29,11 +29,9 @@ class VipPageWidget extends StatelessWidget {
             child: Stack(
               children: [
                 Center(
-                  child: SingleChildScrollView(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: ThemeSizesConfig.panelMaxWidth),
-                      child: child,
-                    ),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: ThemeSizesConfig.panelMaxWidth),
+                    child: child,
                   ),
                 ),
                 Align(

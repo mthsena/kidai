@@ -1,6 +1,6 @@
 # Etapa 12 — Revisão das animações das skins
 
-Revisão parcial, aguardando a validação do responsável (AWAITING_VALIDATION). Cobre as 7 skins que existem hoje (boy_01 a boy_05, girl_01 e girl_02). Quando a etapa 08 terminar as meninas 03 a 05, repetir a medição e a inspeção com o catálogo completo antes de aprovar.
+Revisão parcial, aguardando a validação do responsável (AWAITING_VALIDATION). Cobre as 7 skins que existem hoje (boy_00 a boy_03, girl_00 e girl_02). Quando a etapa 08 terminar as meninas 03 a 05, repetir a medição e a inspeção com o catálogo completo antes de aprovar.
 
 ## O que mudou
 
@@ -12,7 +12,7 @@ Revisão parcial, aguardando a validação do responsável (AWAITING_VALIDATION)
     - pausar e continuar, repetir do início e as velocidades 1x, 0,5x e 0,25x.
 - **Medição automática** (`scripts/art/review_animations.py`, Blender em segundo plano, só leitura dos GLBs): ossos, triângulos, duração, alcance do movimento, altura mínima e máxima dos pés e a costura do laço de cada clipe. Resultado em `.claude/artifacts/etapa_12/medidas.csv`; folha com uma pose de cada combinação em `.claude/artifacts/etapa_12/poses.png`.
 - **Splash:** o splash do Flutter (`AppSplashWidget`) mostra a mesma `bg_splash.png` do splash nativo, sobre o mesmo preto, enquanto o app inicializa.
-- **Carregamento depois do login:** o splash abre direto o login. Os modelos, os retratos e o resto do que é pesado carregam no preload entre o login e a Escolha seu personagem, uma vez por abertura do app; sair e entrar de novo não repete.
+- **Carregamento só na abertura:** depois do splash, um único carregamento com barra monta os modelos, os retratos e o resto do que é pesado, e abre o login. Depois disso não há mais tela de carregamento: o Entrar do login gira enquanto a Escolha seu personagem monta escondida, e o Entrar da escolha gira enquanto o mapa monta; as telas aparecem prontas, com fade. Documentos, VIP, apelido, voltar ao login e sair do mapa abrem direto com fade.
 - **Textos:** as abas do login são Entrar e Cadastrar, e o botão da escolha de personagem é só Entrar.
 - **Escolha seu personagem:** o lápis de editar vem antes de "Olá, <apelido>!", e o botão de voltar ao login fica no canto inferior direito, abaixo do painel.
 - **Celular e escala:** o app trava a paisagem já na abertura (manifesto do Android e Info.plist do iOS) e gira sozinho entre as duas paisagens. O layout é mobile first: tudo é desenhado numa base de 430 de altura e escalado pela tela (0,87 no iPhone 6s, até 1,4 em tablet e desktop), com margens menores no celular. A escolha de personagem ajusta as colunas à largura, mostra os cartões sem cortar e põe o voltar ao lado do painel. Auditoria sem overflow em todas as telas nos tamanhos dos celulares e do desktop.
@@ -45,7 +45,7 @@ Revisão parcial, aguardando a validação do responsável (AWAITING_VALIDATION)
 - Todas as skins têm o esqueleto padrão de 65 ossos e as 8 animações; as 56 combinações carregam e posam sem erro.
 - Malhas entre 10.146 e 11.166 triângulos.
 - Laços (repouso, andar, correr, dançar) sem salto na costura; sim e não com diferença de 0,6 mm, imperceptível.
-- **Para conferir no olho:** a boy_05 afunda os pés até 4,5 cm no chão no pulo e na dança e até 3 cm no andar e no correr; a boy_02 afunda até 2 cm. As outras ficam dentro de 1 cm.
+- **Para conferir no olho:** a boy_03 afunda os pés até 4,5 cm no chão no pulo e na dança e até 3 cm no andar e no correr; a boy_02 afunda até 2 cm. As outras ficam dentro de 1 cm.
 
 ## Como validar
 
@@ -53,9 +53,9 @@ Revisão parcial, aguardando a validação do responsável (AWAITING_VALIDATION)
 2. Em cada uma das 7 skins, toque nas 8 animações.
 3. Gire a câmera em volta e aproxime nos ombros, mangas, cotovelos, mãos, cabelo, joelhos e pés.
 4. Use 0,25x e a pausa para conferir dobras e interseções entre corpo e roupa.
-5. No andar e no correr, confira se os pés não deslizam; na boy_05 e na boy_02, confira se os pés afundam no chão.
+5. No andar e no correr, confira se os pés não deslizam; na boy_03 e na boy_02, confira se os pés afundam no chão.
 6. Troque de animação no meio de outra e confira se a transição é suave.
-7. Rode o app sem a flag e confira o splash na abertura: a mesma imagem, sem salto, direto para o login; depois de entrar, confira o carregamento até a Escolha seu personagem e, saindo e entrando de novo, que ele não se repete.
+7. Rode o app sem a flag e confira o splash na abertura: a mesma imagem, sem salto, seguida do carregamento com barra e depois o login. Toque em Entrar e confira o spinner girando sem travar até a Escolha seu personagem aparecer pronta; na escolha, toque em Entrar e confira o mesmo até o mapa aparecer pronto. Abra documentos, VIP e apelido, saia do mapa e volte ao login: nenhuma tela de carregamento.
 8. No login, use o olho para mostrar e esconder a senha e confira o spinner do botão Entrar. Em Cadastrar, marque e desmarque as caixas dos termos sem abrir a leitura. Na escolha de personagem, confira o lápis antes do Olá e o botão de voltar no canto inferior direito.
 9. No mapa, confira:
    - o pulo parado, andando e correndo (altura, distância e inclinação);

@@ -7,13 +7,9 @@ import 'mood_emoji_model.dart';
 
 enum MoodCategory {
   smileys(label: MoodTextsConfig.smileys, icon: ThemeIconsConfig.smile),
-  animals(label: MoodTextsConfig.animals, icon: ThemeIconsConfig.pawPrint),
-  food(label: MoodTextsConfig.food, icon: ThemeIconsConfig.pizza),
-  activities(label: MoodTextsConfig.activities, icon: ThemeIconsConfig.volleyball),
-  travel(label: MoodTextsConfig.travel, icon: ThemeIconsConfig.car),
-  objects(label: MoodTextsConfig.objects, icon: ThemeIconsConfig.lightbulb),
-  symbols(label: MoodTextsConfig.symbols, icon: ThemeIconsConfig.heart),
-  flags(label: MoodTextsConfig.flags, icon: ThemeIconsConfig.flag);
+  gestures(label: MoodTextsConfig.gestures, icon: ThemeIconsConfig.hand),
+  game(label: MoodTextsConfig.game, icon: ThemeIconsConfig.gamepad),
+  animals(label: MoodTextsConfig.animals, icon: ThemeIconsConfig.pawPrint);
 
   final String label;
   final IconData icon;
@@ -27,20 +23,12 @@ enum MoodCategory {
     switch (this) {
       case MoodCategory.smileys:
         return MoodEmojiConfig.smileys;
+      case MoodCategory.gestures:
+        return MoodEmojiConfig.gestures;
+      case MoodCategory.game:
+        return MoodEmojiConfig.game;
       case MoodCategory.animals:
         return MoodEmojiConfig.animals;
-      case MoodCategory.food:
-        return MoodEmojiConfig.food;
-      case MoodCategory.activities:
-        return MoodEmojiConfig.activities;
-      case MoodCategory.travel:
-        return MoodEmojiConfig.travel;
-      case MoodCategory.objects:
-        return MoodEmojiConfig.objects;
-      case MoodCategory.symbols:
-        return MoodEmojiConfig.symbols;
-      case MoodCategory.flags:
-        return MoodEmojiConfig.flags;
     }
   }
 }

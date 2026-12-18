@@ -18,6 +18,7 @@ analyzer:
     - macos/**
     - linux/**
     - .fvm/**
+    - third_party/**
 
 linter:
   rules:

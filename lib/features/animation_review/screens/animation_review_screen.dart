@@ -5,9 +5,8 @@ import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
 import '../../../core/preload/screens/preload_screen.dart';
 import '../../../core/render/services/render_viewer_service.dart';
-import '../../../core/theme/configs/theme_background_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
-import '../../../core/theme/widgets/theme_background_widget.dart';
+import '../../../core/theme/widgets/theme_stage_background_widget.dart';
 import '../../../game/character/models/character_animation_model.dart';
 import '../../../game/character/models/character_skin_model.dart';
 import '../../../game/character/services/character_preview_service.dart';
@@ -70,6 +69,7 @@ class _AnimationReviewScreenState extends State<AnimationReviewScreen> {
       threeJs: _threeJs,
       skins: CharacterSkin.values,
       reducedMotion: MediaQuery.disableAnimationsOf(context),
+      orbitControls: true,
     );
   }
 
@@ -127,9 +127,7 @@ class _AnimationReviewScreenState extends State<AnimationReviewScreen> {
   Widget build(BuildContext context) {
     final double width = MediaQuery.sizeOf(context).width;
     return Scaffold(
-      body: ThemeBackgroundWidget(
-        asset: ThemeBackgroundConfig.character,
-        alignment: ThemeBackgroundConfig.pedestal,
+      body: ThemeStageBackgroundWidget(
         child: Stack(
           children: [
             Positioned.fill(child: _threeJs.build()),

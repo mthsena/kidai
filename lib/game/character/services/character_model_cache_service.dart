@@ -1,6 +1,7 @@
 import 'package:three_js/three_js.dart' as three;
 
 import '../../../core/notifier/failures/notifier_failure.dart';
+import '../../../core/preload/configs/preload_config.dart';
 import '../../../core/preload/services/preload_asset_service.dart';
 import '../models/character_loaded_model.dart';
 import '../models/character_skin_model.dart';
@@ -25,6 +26,7 @@ class CharacterModelCacheService {
     onProgress(prepared, skins.length);
     for (final CharacterSkin skin in skins) {
       await _template(skin: skin);
+      await Future<void>.delayed(PreloadConfig.frameGap);
       prepared++;
       onProgress(prepared, skins.length);
     }

@@ -5,6 +5,7 @@ import 'package:three_js/three_js.dart' as three;
 
 import '../../../core/log/services/log_service.dart';
 import '../../../core/notifier/failures/notifier_failure.dart';
+import '../../../core/preload/configs/preload_config.dart';
 import '../../../core/preload/models/preload_progress_model.dart';
 import '../../../core/preload/services/preload_asset_service.dart';
 import '../../../core/render/services/render_lighting_service.dart';
@@ -130,6 +131,7 @@ class WorldSceneService {
       for (final WorldPropModel prop in props) {
         scene.add(propBuilderService.buildProp(prop: prop));
       }
+      await Future<void>.delayed(PreloadConfig.frameGap);
       await _report(value: 0.4, step: WorldTextsConfig.loadingAvatar);
       final CharacterLoadedModel loaded = await modelService.load(skin: _skin);
       _avatar = loaded.scene;
@@ -358,7 +360,7 @@ class WorldSceneService {
     required String step,
   }) async {
     progress.value = PreloadProgressModel(value: value, step: step);
-    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(PreloadConfig.frameGap);
   }
 
   void _warmUp() {

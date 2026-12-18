@@ -5,7 +5,6 @@ abstract final class WorldHudConfig {
   static const double buttonIconSize = 21;
   static const double transparentOpacity = 0.35;
   static const double minimapSize = 148;
-  static const double compactMinimapSize = 104;
   static const double minimapPlayerSize = 14;
   static const double minimapTreeRadius = 2.6;
   static const double minimapPropRadius = 1.6;

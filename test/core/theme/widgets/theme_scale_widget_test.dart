@@ -4,10 +4,10 @@ import 'package:skooland/core/theme/configs/theme_scale_config.dart';
 import 'package:skooland/core/theme/widgets/theme_scale_widget.dart';
 
 void main() {
-  test('escala pela altura da tela, com a base de 430 e limites', () {
-    expect(ThemeScaleConfig.scaleOf(size: const Size(860, 430)), 1);
-    expect(ThemeScaleConfig.scaleOf(size: const Size(667, 375)), closeTo(0.872, 0.001));
-    expect(ThemeScaleConfig.scaleOf(size: const Size(560, 300)), ThemeScaleConfig.minScale);
+  test('escala pela altura da tela, com a base de 500 e limites', () {
+    expect(ThemeScaleConfig.scaleOf(size: const Size(1000, 500)), 1);
+    expect(ThemeScaleConfig.scaleOf(size: const Size(667, 375)), closeTo(0.75, 0.001));
+    expect(ThemeScaleConfig.scaleOf(size: const Size(500, 250)), ThemeScaleConfig.minScale);
     expect(ThemeScaleConfig.scaleOf(size: const Size(1280, 720)), ThemeScaleConfig.maxScale);
   });
 
@@ -30,9 +30,9 @@ void main() {
         ),
       ),
     );
-    expect(inner.size.height, closeTo(430, 0.01));
+    expect(inner.size.height, closeTo(500, 0.01));
     expect(inner.size.width * inner.devicePixelRatio, closeTo(1688, 0.01));
-    expect(tester.getSize(find.byKey(box)).height, closeTo(430, 0.01));
+    expect(tester.getSize(find.byKey(box)).height, closeTo(500, 0.01));
     expect(tester.getBottomRight(find.byKey(box)).dx, closeTo(844, 0.01));
     expect(tester.getBottomRight(find.byKey(box)).dy, closeTo(390, 0.01));
   });

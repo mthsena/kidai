@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
-import '../../../core/preload/screens/preload_screen.dart';
 import '../../../core/theme/configs/theme_background_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
@@ -25,7 +25,6 @@ class AuthDocumentScreen extends StatefulWidget {
 
 class _AuthDocumentScreenState extends State<AuthDocumentScreen> {
   late Future<String> _content;
-  int _attempt = 0;
 
   @override
   void didChangeDependencies() {
@@ -35,7 +34,6 @@ class _AuthDocumentScreenState extends State<AuthDocumentScreen> {
 
   void _retry() {
     setState(() {
-      _attempt++;
       _content = DefaultAssetBundle.of(context).loadString(widget.document.path, cache: false);
     });
   }
@@ -57,73 +55,70 @@ class _AuthDocumentScreenState extends State<AuthDocumentScreen> {
           final bool ready = snapshot.connectionState == ConnectionState.done;
           final String text = snapshot.data?.trim() ?? '';
           final bool available = ready && text.isNotEmpty;
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              ThemeBackgroundWidget(
-                asset: ThemeBackgroundConfig.login,
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: AuthConfig.documentMaxWidth),
-                        child: ThemePanelWidget(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: ThemeSizesConfig.spaceLg,
+          return ThemeBackgroundWidget(
+            asset: ThemeBackgroundConfig.login,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: AuthConfig.documentMaxWidth),
+                    child: ThemePanelWidget(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: ThemeSizesConfig.spaceLg,
+                        children: [
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              widget.document.title,
+                              style: ThemeTypographyConfig.title,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                          Expanded(
+                            child: Scrollbar(
+                              child: SingleChildScrollView(
+                                child: Skeletonizer(
+                                  enabled: !ready,
+                                  child: Text(
+                                    available ? text : AuthTextsConfig.documentUnavailable,
+                                    style: ThemeTypographyConfig.body,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Row(
+                            spacing: ThemeSizesConfig.spaceMd,
                             children: [
-                              Semantics(
-                                header: true,
-                                child: Text(
-                                  widget.document.title,
-                                  style: ThemeTypographyConfig.title,
-                                  textAlign: TextAlign.center,
+                              Expanded(
+                                child: ThemeButtonWidget(
+                                  label: AuthTextsConfig.back,
+                                  variant: ThemeButtonVariant.neutral,
+                                  enabled: true,
+                                  busy: false,
+                                  onPressed: _back,
                                 ),
                               ),
                               Expanded(
-                                child: Scrollbar(
-                                  child: SingleChildScrollView(
-                                    child: Text(
-                                      available ? text : AuthTextsConfig.documentUnavailable,
-                                      style: ThemeTypographyConfig.body,
-                                    ),
-                                  ),
+                                child: ThemeButtonWidget(
+                                  label: available ? AuthTextsConfig.agree : AuthTextsConfig.retry,
+                                  variant: ThemeButtonVariant.primary,
+                                  enabled: ready,
+                                  busy: false,
+                                  onPressed: available ? _agree : _retry,
                                 ),
-                              ),
-                              Row(
-                                spacing: ThemeSizesConfig.spaceMd,
-                                children: [
-                                  Expanded(
-                                    child: ThemeButtonWidget(
-                                      label: AuthTextsConfig.back,
-                                      variant: ThemeButtonVariant.neutral,
-                                      enabled: true,
-                                      busy: false,
-                                      onPressed: _back,
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: ThemeButtonWidget(
-                                      label: available ? AuthTextsConfig.agree : AuthTextsConfig.retry,
-                                      variant: ThemeButtonVariant.primary,
-                                      enabled: ready,
-                                      busy: false,
-                                      onPressed: available ? _agree : _retry,
-                                    ),
-                                  ),
-                                ],
                               ),
                             ],
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
                 ),
               ),
-              PreloadScreen(key: ValueKey<int>(_attempt), ready: ready),
-            ],
+            ),
           );
         },
       ),

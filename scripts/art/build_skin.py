@@ -23,20 +23,21 @@ MAX_INFLUENCES = 4
 RUN_FLIGHT_FACTOR = 1.3
 ANIMATIONS = ("idle", "walk", "run", "jump", "wave", "dance", "yes", "no")
 IN_PLACE = ("walk", "run", "jump")
-REFERENCE_SKINS = {"boy": "boy_01", "girl": "girl_01"}
+REFERENCE_SKINS = {"boy": "boy_00", "girl": "girl_00"}
+BASE_DIR = os.path.join(ROOT, ".claude", "artifacts", "characters")
 ROOT_BONE = "mixamorig:Hips"
 
 SKINS = {
-    "boy_01": {"height": 1.55},
+    "boy_00": {"height": 1.55},
+    "boy_01": {"height": 1.5},
     "boy_02": {"height": 1.55},
-    "boy_03": {"height": 1.5},
+    "boy_03": {"height": 1.55},
     "boy_04": {"height": 1.6},
-    "boy_05": {"height": 1.55},
+    "girl_00": {"height": 1.5},
     "girl_01": {"height": 1.5},
     "girl_02": {"height": 1.55},
-    "girl_03": {"height": 1.5},
+    "girl_03": {"height": 1.52},
     "girl_04": {"height": 1.58},
-    "girl_05": {"height": 1.52},
 }
 
 
@@ -418,12 +419,18 @@ def organize(skin_id, body, armature):
     bpy.ops.object.shade_smooth()
 
 
+def output_dir(skin_id):
+    if skin_id in REFERENCE_SKINS.values():
+        return BASE_DIR
+    return SKIN_DIR
+
+
 def export(skin_id):
-    os.makedirs(SKIN_DIR, exist_ok=True)
+    os.makedirs(output_dir(skin_id), exist_ok=True)
     os.makedirs(BLEND_DIR, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=skin_path(BLEND_DIR, skin_id, ".blend"), compress=True)
     bpy.ops.export_scene.gltf(
-        filepath=skin_path(SKIN_DIR, skin_id, ".glb"),
+        filepath=skin_path(output_dir(skin_id), skin_id, ".glb"),
         export_format="GLB",
         export_yup=True,
         export_apply=False,
@@ -620,10 +627,10 @@ def build_animated(skin_id):
     armature.name = "ARM_Skin"
     output = skin_id
     bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
-    os.makedirs(SKIN_DIR, exist_ok=True)
+    os.makedirs(output_dir(output), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=skin_path(BLEND_DIR, output, ".blend"), compress=True)
     bpy.ops.export_scene.gltf(
-        filepath=skin_path(SKIN_DIR, output, ".glb"),
+        filepath=skin_path(output_dir(output), output, ".glb"),
         export_format="GLB",
         export_yup=True,
         export_skins=True,

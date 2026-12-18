@@ -5,19 +5,15 @@ import 'package:skooland/features/skin_select/configs/skin_select_texts_config.d
 import 'package:skooland/features/skin_select/widgets/skin_select_header_widget.dart';
 
 void main() {
-  Future<List<String>> pump(WidgetTester tester, {required bool vip}) async {
+  Future<List<String>> pump(WidgetTester tester) async {
     final List<String> events = [];
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: SkinSelectHeaderWidget(
             nickname: 'Raposa',
-            vip: vip,
             onEditNickname: () {
               events.add('edit');
-            },
-            onVip: () {
-              events.add('vip');
             },
           ),
         ),
@@ -27,7 +23,7 @@ void main() {
   }
 
   testWidgets('cumprimenta pelo apelido e o botão de editar chama a troca', (WidgetTester tester) async {
-    final List<String> events = await pump(tester, vip: false);
+    final List<String> events = await pump(tester);
     expect(find.text('${SkinSelectTextsConfig.greeting}, Raposa!'), findsOneWidget);
     expect(find.byIcon(ThemeIconsConfig.crown), findsNothing);
     expect(
@@ -37,11 +33,5 @@ void main() {
     expect(find.byIcon(ThemeIconsConfig.logOut), findsNothing);
     await tester.tap(find.byIcon(ThemeIconsConfig.pencil));
     expect(events, ['edit']);
-  });
-
-  testWidgets('mostra o selo VIP só para conta VIP', (WidgetTester tester) async {
-    final List<String> events = await pump(tester, vip: true);
-    await tester.tap(find.byIcon(ThemeIconsConfig.crown));
-    expect(events, ['vip']);
   });
 }

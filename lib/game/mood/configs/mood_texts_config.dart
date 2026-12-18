@@ -5,12 +5,8 @@ abstract final class MoodTextsConfig {
   static const String close = 'Fechar humor';
   static const String tones = 'Tons de pele';
   static const String current = 'Humor atual';
-  static const String smileys = 'Carinhas e pessoas';
-  static const String animals = 'Animais e natureza';
-  static const String food = 'Comida e bebida';
-  static const String activities = 'Atividades';
-  static const String travel = 'Viagens e lugares';
-  static const String objects = 'Objetos';
-  static const String symbols = 'Símbolos';
-  static const String flags = 'Bandeiras';
+  static const String smileys = 'Carinhas';
+  static const String gestures = 'Gestos';
+  static const String game = 'No jogo';
+  static const String animals = 'Bichos';
 }

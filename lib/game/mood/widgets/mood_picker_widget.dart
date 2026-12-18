@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/configs/theme_colors_config.dart';
 import '../../../core/theme/configs/theme_icons_config.dart';
-import '../../../core/theme/configs/theme_layout_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
@@ -69,7 +68,7 @@ class _MoodPickerWidgetState extends State<MoodPickerWidget> {
         ),
         SafeArea(
           child: Padding(
-            padding: EdgeInsets.all(ThemeLayoutConfig.screenPadding(context)),
+            padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
             child: Align(
               alignment: Alignment.centerRight,
               child: ConstrainedBox(

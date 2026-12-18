@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/configs/theme_icons_config.dart';
-import '../../../core/theme/configs/theme_layout_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../character/models/character_animation_model.dart';
 import '../../character/models/character_skin_model.dart';
@@ -88,7 +87,7 @@ class WorldHudWidget extends StatelessWidget {
     final double opacity = isTransparent ? WorldHudConfig.transparentOpacity : 1;
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.all(ThemeLayoutConfig.screenPadding(context)),
+        padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
         child: Stack(
           children: [
             Align(
@@ -139,9 +138,7 @@ class WorldHudWidget extends StatelessWidget {
                       return WorldMinimapWidget(
                         props: minimapProps,
                         player: value,
-                        size: ThemeLayoutConfig.isCompact(context)
-                            ? WorldHudConfig.compactMinimapSize
-                            : WorldHudConfig.minimapSize,
+                        size: WorldHudConfig.minimapSize,
                       );
                     },
                   ),

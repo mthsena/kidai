@@ -1,5 +1,4 @@
 abstract final class SkinSelectTextsConfig {
-  static const String title = 'Escolha seu personagem';
   static const String enter = 'Entrar';
   static const String back = 'Voltar ao login';
   static const String selected = 'selecionado';
@@ -7,4 +6,12 @@ abstract final class SkinSelectTextsConfig {
   static const String greeting = 'Olá';
   static const String editNickname = 'Trocar apelido';
   static const String locked = 'VIP, bloqueada';
+  static const String list = 'Seus personagens';
+  static const String free = 'Grátis';
+  static const String vipTab = 'VIP';
+  static const String empty = 'Nenhum personagem aqui.';
+  static const String choose = 'Escolher';
+  static const String close = 'Voltar';
+  static const String previous = 'Personagem anterior';
+  static const String next = 'Próximo personagem';
 }
