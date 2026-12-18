@@ -5,17 +5,21 @@ import '../../../core/theme/models/theme_button_variant_model.dart';
 import '../../../core/theme/widgets/theme_button_widget.dart';
 import '../../../core/theme/widgets/theme_icon_button_widget.dart';
 import '../configs/character_texts_config.dart';
+import '../models/character_animation_model.dart';
+import '../models/character_skin_model.dart';
 
 class CharacterPreviewControlsWidget extends StatelessWidget {
-  final bool isMaleSelected;
-  final VoidCallback onSelectMale;
-  final VoidCallback onSelectFemale;
+  final CharacterSkin selectedSkin;
+  final bool hasAnimations;
+  final ValueChanged<CharacterSkin> onSelect;
+  final ValueChanged<CharacterAnimation> onPlay;
   final VoidCallback onBack;
 
   const CharacterPreviewControlsWidget({
-    required this.isMaleSelected,
-    required this.onSelectMale,
-    required this.onSelectFemale,
+    required this.selectedSkin,
+    required this.hasAnimations,
+    required this.onSelect,
+    required this.onPlay,
     required this.onBack,
     super.key,
   });
@@ -36,25 +40,44 @@ class CharacterPreviewControlsWidget extends StatelessWidget {
                 onPressed: onBack,
               ),
             ),
+            if (hasAnimations)
+              Align(
+                alignment: Alignment.centerRight,
+                child: Wrap(
+                  direction: Axis.vertical,
+                  spacing: ThemeSizesConfig.spaceMd,
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  children: [
+                    for (final CharacterAnimation animation in CharacterAnimation.values)
+                      ThemeButtonWidget(
+                        label: animation.label,
+                        icon: Icons.play_arrow_rounded,
+                        variant: ThemeButtonVariant.neutral,
+                        enabled: true,
+                        onPressed: () {
+                          onPlay(animation);
+                        },
+                      ),
+                  ],
+                ),
+              ),
             Align(
               alignment: Alignment.bottomCenter,
               child: Wrap(
                 spacing: ThemeSizesConfig.spaceMd,
+                runSpacing: ThemeSizesConfig.spaceMd,
+                alignment: WrapAlignment.center,
                 children: [
-                  ThemeButtonWidget(
-                    label: CharacterTextsConfig.male,
-                    icon: Icons.face_rounded,
-                    variant: isMaleSelected ? ThemeButtonVariant.secondary : ThemeButtonVariant.neutral,
-                    enabled: true,
-                    onPressed: onSelectMale,
-                  ),
-                  ThemeButtonWidget(
-                    label: CharacterTextsConfig.female,
-                    icon: Icons.face_3_rounded,
-                    variant: isMaleSelected ? ThemeButtonVariant.neutral : ThemeButtonVariant.secondary,
-                    enabled: true,
-                    onPressed: onSelectFemale,
-                  ),
+                  for (final CharacterSkin skin in CharacterSkin.values)
+                    ThemeButtonWidget(
+                      label: skin.label,
+                      icon: Icons.face_rounded,
+                      variant: skin == selectedSkin ? ThemeButtonVariant.secondary : ThemeButtonVariant.neutral,
+                      enabled: true,
+                      onPressed: () {
+                        onSelect(skin);
+                      },
+                    ),
                 ],
               ),
             ),

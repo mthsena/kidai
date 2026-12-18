@@ -1,9 +1,9 @@
-# Etapa 03 — Corpos-base menino e menina no Blender
+# Etapa 03 — Pipeline de skins e primeiras skins (menino e menina)
 
-- **Estado:** AWAITING_VALIDATION
-- **Base:** commit `fbca0bb`
+- **Estado:** APPROVED (2026-12-17)
+- **Base:** commit `ed999e2`, com o trabalho desta etapa ainda sem commit
 - **Plataforma de teste:** macOS
-- **Flutter:** 3.50.3 (FVM) · **Blender:** 4.5 LTS (linha de comando e MCP `blender-mcp`)
+- **Ferramentas:** Flutter 3.50.3 (FVM), Blender 4.5 LTS (linha de comando), MCP `tripo`, Mixamo (navegador)
 
 ## Como executar
 
@@ -13,73 +13,67 @@ fvm flutter run -d macos --dart-define-from-file=envs/stag.json
 
 A prévia abre pelo botão de boneco no canto superior direito, que só aparece no ambiente **stag**.
 
-Para gerar os modelos de novo:
-
-```
-blender --background --factory-startup --python scripts/art/build_kid_characters.py
-```
-
 ## O que foi entregue
 
-- **Dois corpos-base**, menino e menina, gerados pelo script `scripts/art/build_kid_characters.py`:
-  - `assets/characters/kid_male.glb` e `assets/characters/kid_female.glb`.
-  - Fontes em `assets/characters/blender/` e texturas de rosto em `assets/characters/textures/`.
-- **Estilo:** cartoon toon para pré-adolescentes de 9 a 15 anos, seguindo as referências de menino e menina em `.claude/artifacts/`. Cerca de 5 cabeças de altura e 1,55 m.
-- **Rosto:**
-  - Olhos 3D com globo, íris, pupila, dois brilhos, pálpebra em arco e linha de cílios. A menina tem cílios mais marcados.
-  - Nariz arredondado e orelhas modelados.
-  - Sobrancelhas, sorriso, bochechas e sardas (no menino) numa textura com transparência sobre a pele, para que o tom de pele continue customizável.
-- **Cabelo:**
-  - Menino: mechas que saem do redemoinho, com topete de lado.
-  - Menina: chanel com franja de lado e pontas viradas para fora.
-- **Mãos e pés:**
-  - Mãos com cinco dedos.
-  - Tênis com sola, biqueira, língua, gola acolchoada, cadarço e faixa lateral.
-- **Roupa base:**
-  - Menino: camiseta com gola, barra, mangas com acabamento e estrela, mais calça jeans com barra dobrada.
-  - Menina: camiseta com acabamentos coral e estrela pequena, shorts com barra, meias coral com faixa.
-  - Roupas, penteados e acessórios virão como peças de customização sobre esses corpos.
-- **Esqueleto:** raiz, quadril, coluna em três partes, pescoço, cabeça, clavículas, braços, antebraços, mãos, dedos com duas falanges, coxas, canelas, pés e dedos dos pés.
-- **Tamanho dos arquivos:** cerca de 37 mil triângulos (menino) e 40 mil (menina), com contorno.
-- **No app:** cada material vira toon com a cor da paleta em `CharacterPaletteConfig`. O rosto usa a textura embutida no GLB.
-- **Tela de prévia (stag):** céu, disco de grama e a mesma luz da praça. Arrastar gira, a rolagem aproxima e os botões **Masculino**/**Feminino** trocam o corpo.
-- **Render compartilhado:** luz, materiais toon, contorno e câmera orbital estão em `lib/core/render/`, usados pela praça e pela prévia.
-- **Logs:** `character_preview_opened`, `character_preview_ready`, `character_preview_body_changed` e `character_preview_closed`.
+- **Mudança de rumo aprovada pelo responsável:** os personagens agora são skins completas e predefinidas, geradas no Tripo a partir de uma imagem. Os corpos-base customizáveis feitos por script saíram do projeto (BUSINESS §3 e §4.2).
+- **Duas skins finais**, as duas com aparência de 12 anos:
 
-## Testes automatizados
+  | Skin | Arquivo | Malha | Tamanho |
+  | --- | --- | --- | --- |
+  | `boy_01` | `assets/characters/skins/boy_01.glb` | 10,5 mil triângulos | 2,7 MB |
+  | `girl_01` | `assets/characters/skins/girl_01.glb` | 11,2 mil triângulos | 2,4 MB |
 
-- `fvm dart format lib test`: nenhuma alteração pendente.
+  - Textura 2048 px em JPEG embutida no GLB, com material único `skin`.
+  - Esqueleto Mixamo de 65 ossos, com dedos.
+  - 8 animações: `idle`, `walk`, `run`, `jump`, `wave`, `dance`, `yes` e `no`.
+- **Pipeline:**
+  - Etapas: imagem de referência → Tripo (pelo MCP, P2.0 Smart, 5 mil quads) → ZIP para o Mixamo → esqueleto e animações no Mixamo → `scripts/art/build_skin.py` → GLB.
+  - Arquivos de projeto em `resources/characters/` e arquivos do app em `assets/characters/skins/`.
+- **O que o script faz:**
+  - Detecta a orientação do modelo e ajusta escala e pivô nos pés.
+  - Junta as 8 animações num único GLB.
+  - Mantém andar, correr e pular no lugar e descarta transformações de objeto gravadas nas animações.
+  - Limpa dados órfãos antes de salvar.
+- **App:**
+  - A prévia lista as skins e aplica a textura do modelo com sombreamento suave (`MeshStandardMaterial`).
+  - Os botões na lateral trocam a animação com transição de 0,25 s. As animações contínuas repetem, e os gestos tocam uma vez e param na pose final.
+- **Catálogo:** `.claude/artifacts/catalogo_skins.md` traz o prompt-base, um estilo e uma cor dominante diferentes para cada uma das 10 skins, e o fluxo de geração.
+
+## Comparações feitas
+
+| Item | Opções testadas | Escolha |
+| --- | --- | --- |
+| Modelo do Tripo | H3.5 com máximo de polígonos (1,6 milhão de triângulos, refeito por script) e P2.0 Smart (10 mil) | P2.0 Smart: mais leve e com textura limpa |
+| Animações | Presets e esqueleto do Tripo, e Mixamo | Mixamo: movimento mais natural e o "não" já pronto |
+| Envio ao Mixamo | FBX exportado pelo Blender e OBJ em ZIP | ZIP: o FBX é recusado com "unable to map existing skeleton" |
+
+## Testes
+
+- `fvm dart format lib test`: ok.
 - `fvm flutter analyze`: nenhum problema.
-- `fvm flutter test`: 30 testes passaram. Eles cobrem:
-  - Os nomes de material e a existência dos GLB.
-  - Que todo material exportado no GLB tem slot no app.
-  - A diferença de pele, cabelo e roupa entre os corpos.
-  - O contorno igual ao da cena e a tinta branca do rosto.
-
-Os testes automatizados não aprovam a etapa.
+- `fvm flutter test`: 26 testes passaram. Os testes conferem que toda skin aponta para um GLB existente, que o id segue o catálogo e que o GLB tem só o material `skin`, com textura e esqueleto.
+- Revisão por render no Blender: frente, rosto, três quartos, e um quadro de cada animação nas duas skins. Os pés ficam no chão, o rosto gira inteiro com a cabeça, e o cabelo e a roupa acompanham o corpo.
 
 ## Roteiro de validação manual
 
-1. Abrir a prévia pelo botão de boneco.
-2. Avaliar o menino de perto e de longe:
-   - Proporções e idade aparente (9 a 15 anos).
-   - Rosto, olhos, cabelo, mãos e tênis.
-3. Girar ao redor e conferir costas, lados e contorno.
-4. Tocar em **Feminino** e repetir.
-5. Comparar os dois com as referências em `.claude/artifacts/`.
-6. Voltar pela seta e confirmar que a praça segue igual.
+1. Abra a prévia e escolha **Menino 1**. Gire a câmera em volta e aproxime do rosto, das mãos e dos tênis.
+2. Toque em cada animação: Parado, Andar, Correr, Pular, Acenar, Dançar, Sim e Não. Confira se as transições são suaves, se os pés apoiam no chão e se nada atravessa o corpo.
+3. Repita com **Menina 1**.
+4. Compare cada uma com a imagem de referência em `.claude/artifacts/skins/`.
 
-## Limitações conhecidas
+## Skills usadas
 
-- **Arte:** os modelos são gerados por código e ficam abaixo do nível de um artista 3D. Isso vale principalmente para o cabelo e para as dobras de roupa.
-- **Pose e animação:** os corpos ficam em pose de repouso, sem animação.
-- **Desempenho:** o tamanho é alto para muitos jogadores na tela. Versões mais leves ficam para a etapa de multiplayer.
-- **Praça:** o avatar da praça continua o placeholder até a etapa de movimentação.
+`rigging`, `export-pipeline` e `texture-workflow`. A skill `rigging` sugere nomes de osso como `L_arm_upper`, mas a BUSINESS exige o padrão Mixamo, então vale a BUSINESS.
+
+## Limitações
+
+- A luz da prévia foi ajustada para o toon e ainda não foi calibrada para a textura das skins. Pode ficar um pouco escura ou clara.
+- As animações da menina vêm de clipes do Mixamo diferentes dos do menino (outro idle, outro pulo, outra dança).
+- O "completar com IA" do Tripo não existe como opção no MCP.
+- Falta confirmar se o plano do Tripo permite uso comercial; está pendente no catálogo de assets.
+- As 8 skins restantes do catálogo serão produzidas nas etapas 07 e 08.
 
 ## Feedback e correções
 
-1. **Arte melhor seguindo as referências.** Os modelos foram refeitos com rosto expressivo, cabelo em mechas e roupa detalhada.
-2. **Girl.blend como referência.** Aproveitada só a técnica: malha mais leve, rosto em textura e esqueleto completo. O estilo segue as imagens.
-3. **Público de 9 a 15 anos.** Saíram as proporções chibi e o visual de primeira infância. Os personagens agora têm cerca de 5 cabeças, pescoço, membros longos e roupas atuais.
-4. **Novas referências de menino e menina.** As proporções e o estilo foram aproximados das imagens. A etapa entrega dois corpos-base com roupa simples; a customização vem depois.
-5. **Detalhes essenciais.** Mãos com dedos, olhos 3D, tênis detalhados, nariz, orelhas e cabelo em mechas.
+- Aprovada pelo responsável em 2026-12-17, depois de testar as duas skins animadas no app.
+- Pedidos atendidos durante a etapa: idade fixa de 12 anos, catálogo com estilos e cores variados, skins gratuitas padrão sem acessórios, pasta `resources/` para os arquivos de projeto e uma versão final por skin.

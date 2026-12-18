@@ -53,6 +53,9 @@ app.*.map.json
 devtools_options.yaml
 .fvmrc
 .fvm/
+resources/
+.cache/
+.ruff_cache/
 build/
 android/
 ios/

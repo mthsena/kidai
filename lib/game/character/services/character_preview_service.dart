@@ -6,7 +6,9 @@ import '../../../core/render/services/render_lighting_service.dart';
 import '../../../core/render/services/render_material_service.dart';
 import '../../../core/render/services/render_orbit_camera_service.dart';
 import '../configs/character_preview_config.dart';
-import '../models/character_body_model.dart';
+import '../models/character_animation_model.dart';
+import '../models/character_loaded_model.dart';
+import '../models/character_skin_model.dart';
 import 'character_model_service.dart';
 
 class CharacterPreviewService {
@@ -15,7 +17,11 @@ class CharacterPreviewService {
   final RenderMaterialService materialService;
   final RenderOrbitCameraService cameraService;
   final CharacterModelService modelService;
-  final Map<CharacterBody, three.Object3D> _models = {};
+  final Map<CharacterSkin, three.Object3D> _models = {};
+  final Map<CharacterSkin, three.AnimationMixer> _mixers = {};
+  final Map<CharacterSkin, Map<String, three.AnimationAction>> _actions = {};
+  final Map<CharacterSkin, three.AnimationAction> _playing = {};
+  CharacterSkin _visibleSkin = CharacterSkin.values.first;
   final List<three.BufferGeometry> _geometries = [];
 
   CharacterPreviewService({
@@ -32,7 +38,7 @@ class CharacterPreviewService {
 
   Future<void> setup({
     required three.ThreeJS threeJs,
-    required CharacterBody initialBody,
+    required CharacterSkin initialSkin,
     required bool reducedMotion,
   }) async {
     final Stopwatch stopwatch = Stopwatch()..start();
@@ -52,11 +58,13 @@ class CharacterPreviewService {
       );
       lightingService.addLights(scene: scene, shadowExtent: CharacterPreviewConfig.shadowExtent);
       scene.add(_buildGround());
-      for (final CharacterBody body in CharacterBody.values) {
-        final three.Object3D model = await modelService.load(body: body);
+      for (final CharacterSkin skin in CharacterSkin.values) {
+        final CharacterLoadedModel loaded = await modelService.load(skin: skin);
+        final three.Object3D model = loaded.scene;
         model.rotation.y = CharacterPreviewConfig.modelRotationY;
-        model.visible = body == initialBody;
-        _models[body] = model;
+        model.visible = skin == initialSkin;
+        _models[skin] = model;
+        _prepareAnimations(skin: skin, loaded: loaded);
         scene.add(model);
       }
       cameraService.attachControls(
@@ -65,12 +73,15 @@ class CharacterPreviewService {
         listenableKey: threeJs.globalKey,
         reducedMotion: reducedMotion,
       );
+      _visibleSkin = initialSkin;
+      play(animation: CharacterAnimation.idle);
       threeJs.addAnimationEvent((double delta) {
         cameraService.update();
+        _mixers[_visibleSkin]?.update(delta);
       });
       logService.send(
         'character_preview_ready models=${_models.length} meshes=${modelService.meshCount} '
-        'body=${initialBody.modelId} reduced_motion=$reducedMotion setup_ms=${stopwatch.elapsedMilliseconds}',
+        'skin=${initialSkin.skinId} reduced_motion=$reducedMotion setup_ms=${stopwatch.elapsedMilliseconds}',
       );
     } catch (error, stackTrace) {
       logService.send('character_preview_setup_failed setup_ms=${stopwatch.elapsedMilliseconds} error=$error');
@@ -79,12 +90,57 @@ class CharacterPreviewService {
   }
 
   void show({
-    required CharacterBody body,
+    required CharacterSkin skin,
   }) {
-    for (final MapEntry<CharacterBody, three.Object3D> entry in _models.entries) {
-      entry.value.visible = entry.key == body;
+    for (final MapEntry<CharacterSkin, three.Object3D> entry in _models.entries) {
+      entry.value.visible = entry.key == skin;
     }
-    logService.send('character_preview_body_changed body=${body.modelId}');
+    _visibleSkin = skin;
+    logService.send('character_preview_skin_changed skin=${skin.skinId}');
+  }
+
+  bool hasAnimations({
+    required CharacterSkin skin,
+  }) {
+    return _actions.containsKey(skin);
+  }
+
+  void play({
+    required CharacterAnimation animation,
+  }) {
+    final three.AnimationAction? next = _actions[_visibleSkin]?[animation.clipName];
+    if (next == null) {
+      return;
+    }
+    final three.AnimationAction? current = _playing[_visibleSkin];
+    next.reset();
+    next.setLoop(animation.loops ? three.LoopRepeat : three.LoopOnce, animation.loops ? double.maxFinite.toInt() : 1);
+    next.clampWhenFinished = !animation.loops;
+    next.play();
+    if (current != null && current != next) {
+      current.crossFadeTo(next, CharacterPreviewConfig.animationFadeSeconds, false);
+    }
+    _playing[_visibleSkin] = next;
+    logService.send('character_preview_animation skin=${_visibleSkin.skinId} animation=${animation.clipName}');
+  }
+
+  void _prepareAnimations({
+    required CharacterSkin skin,
+    required CharacterLoadedModel loaded,
+  }) {
+    if (loaded.clips.isEmpty) {
+      return;
+    }
+    final three.AnimationMixer mixer = three.AnimationMixer(loaded.scene);
+    final Map<String, three.AnimationAction> actions = {};
+    for (final three.AnimationClip clip in loaded.clips) {
+      final three.AnimationAction? action = mixer.clipAction(clip);
+      if (action != null) {
+        actions[clip.name] = action;
+      }
+    }
+    _mixers[skin] = mixer;
+    _actions[skin] = actions;
   }
 
   void dispose() {
@@ -94,6 +150,12 @@ class CharacterPreviewService {
     }
     _geometries.clear();
     _models.clear();
+    for (final three.AnimationMixer mixer in _mixers.values) {
+      mixer.stopAllAction();
+    }
+    _mixers.clear();
+    _actions.clear();
+    _playing.clear();
     materialService.dispose();
   }
 

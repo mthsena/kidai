@@ -9,6 +9,7 @@ class RenderMaterialService {
   final RenderToonGradientService gradientService;
   final Map<int, three.MeshToonMaterial> _toonMaterials = {};
   final List<three.MeshToonMaterial> _texturedMaterials = [];
+  final List<three.MeshStandardMaterial> _standardMaterials = [];
   late final three.DataTexture _gradientMap = _buildGradientMap();
   late final three.MeshBasicMaterial _invertedHullOutline = three.MeshBasicMaterial({
     three.MaterialProperty.color: RenderConfig.outline,
@@ -49,6 +50,23 @@ class RenderMaterialService {
     return material;
   }
 
+  three.MeshStandardMaterial textured({
+    required three.Texture map,
+    required double roughness,
+    required double metalness,
+  }) {
+    map.colorSpace = three.LinearSRGBColorSpace;
+    map.needsUpdate = true;
+    final three.MeshStandardMaterial material = three.MeshStandardMaterial({
+      three.MaterialProperty.color: RenderConfig.textureTint,
+      three.MaterialProperty.roughness: roughness,
+      three.MaterialProperty.metalness: metalness,
+    });
+    material.map = map;
+    _standardMaterials.add(material);
+    return material;
+  }
+
   three.MeshBasicMaterial invertedHullOutline() {
     return _invertedHullOutline;
   }
@@ -58,7 +76,7 @@ class RenderMaterialService {
   }
 
   int get materialCount {
-    return _toonMaterials.length + _texturedMaterials.length + 2;
+    return _toonMaterials.length + _texturedMaterials.length + _standardMaterials.length + 2;
   }
 
   void dispose() {
@@ -71,6 +89,11 @@ class RenderMaterialService {
       material.dispose();
     }
     _texturedMaterials.clear();
+    for (final three.MeshStandardMaterial material in _standardMaterials) {
+      material.map?.dispose();
+      material.dispose();
+    }
+    _standardMaterials.clear();
     _gradientMap.dispose();
     _invertedHullOutline.dispose();
     _shellOutline.dispose();

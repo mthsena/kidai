@@ -34,7 +34,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
-    - assets/characters/
+    - assets/characters/skins/
   fonts:
     - family: Nunito
       fonts:

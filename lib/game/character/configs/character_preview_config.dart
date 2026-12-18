@@ -13,6 +13,7 @@ abstract final class CharacterPreviewConfig {
   static const double fogFar = 40;
   static const int fogColor = ThemePaletteConfig.sky;
   static const double modelRotationY = 0;
+  static const double animationFadeSeconds = 0.25;
   static const RenderOrbitModel orbit = RenderOrbitModel(
     targetX: 0,
     targetY: 0.82,

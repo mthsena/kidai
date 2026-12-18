@@ -3,7 +3,8 @@ import 'package:three_js/three_js.dart' as three;
 
 import '../../../core/injection/configs/injection_config.dart';
 import '../../world/widgets/world_scene_loading_widget.dart';
-import '../models/character_body_model.dart';
+import '../models/character_animation_model.dart';
+import '../models/character_skin_model.dart';
 import '../services/character_preview_service.dart';
 import '../widgets/character_preview_controls_widget.dart';
 
@@ -22,7 +23,7 @@ class _CharacterPreviewScreenState extends State<CharacterPreviewScreen> {
   static const int renderOrder = 1;
   final CharacterPreviewService _previewService = injection.get<CharacterPreviewService>();
   late final three.ThreeJS _threeJs;
-  CharacterBody _body = CharacterBody.male;
+  CharacterSkin _skin = CharacterSkin.values.first;
 
   @override
   void initState() {
@@ -46,7 +47,7 @@ class _CharacterPreviewScreenState extends State<CharacterPreviewScreen> {
   Future<void> _setupScene() async {
     await _previewService.setup(
       threeJs: _threeJs,
-      initialBody: _body,
+      initialSkin: _skin,
       reducedMotion: MediaQuery.disableAnimationsOf(context),
     );
   }
@@ -58,19 +59,16 @@ class _CharacterPreviewScreenState extends State<CharacterPreviewScreen> {
     setState(() {});
   }
 
-  void _select(CharacterBody body) {
+  void _select(CharacterSkin skin) {
     setState(() {
-      _body = body;
+      _skin = skin;
     });
-    _previewService.show(body: body);
+    _previewService.show(skin: skin);
+    _previewService.play(animation: CharacterAnimation.idle);
   }
 
-  void _selectMale() {
-    _select(CharacterBody.male);
-  }
-
-  void _selectFemale() {
-    _select(CharacterBody.female);
+  void _play(CharacterAnimation animation) {
+    _previewService.play(animation: animation);
   }
 
   void _back() {
@@ -84,9 +82,10 @@ class _CharacterPreviewScreenState extends State<CharacterPreviewScreen> {
         children: [
           Positioned.fill(child: _threeJs.build()),
           CharacterPreviewControlsWidget(
-            isMaleSelected: _body == CharacterBody.male,
-            onSelectMale: _selectMale,
-            onSelectFemale: _selectFemale,
+            selectedSkin: _skin,
+            hasAnimations: _previewService.hasAnimations(skin: _skin),
+            onSelect: _select,
+            onPlay: _play,
             onBack: _back,
           ),
         ],
