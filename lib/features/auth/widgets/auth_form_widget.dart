@@ -13,8 +13,6 @@ class AuthFormWidget extends StatelessWidget {
   final AuthMode mode;
   final bool showTestAccounts;
   final ValueChanged<AuthMode> onModeChanged;
-  final bool showCloseGame;
-  final VoidCallback onCloseGame;
   final Widget child;
 
   const AuthFormWidget({
@@ -22,8 +20,6 @@ class AuthFormWidget extends StatelessWidget {
     required this.mode,
     required this.showTestAccounts,
     required this.onModeChanged,
-    required this.showCloseGame,
-    required this.onCloseGame,
     required this.child,
     super.key,
   });
@@ -68,14 +64,6 @@ class AuthFormWidget extends StatelessWidget {
           const Text(AuthTextsConfig.demoNotice, style: ThemeTypographyConfig.caption, textAlign: TextAlign.center),
           if (showTestAccounts && mode == AuthMode.signIn) ...[
             const Text(AuthTextsConfig.testAccounts, style: ThemeTypographyConfig.caption, textAlign: TextAlign.center),
-          ],
-          if (showCloseGame && mode != AuthMode.confirm) ...[
-            ThemeButtonWidget(
-              label: AuthTextsConfig.closeGame,
-              variant: ThemeButtonVariant.neutral,
-              enabled: true,
-              onPressed: onCloseGame,
-            ),
           ],
         ],
       ),

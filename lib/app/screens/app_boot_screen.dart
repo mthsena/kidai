@@ -6,6 +6,7 @@ import '../../core/preload/configs/preload_config.dart';
 import '../../core/preload/services/preload_message_service.dart';
 import '../../core/preload/services/preload_version_service.dart';
 import '../../core/preload/widgets/preload_screen_widget.dart';
+import '../../core/theme/configs/theme_background_config.dart';
 import '../../features/auth/screens/auth_login_screen.dart';
 import '../../game/character/models/character_skin_model.dart';
 import '../services/app_boot_service.dart';
@@ -46,15 +47,11 @@ class _AppBootScreenState extends State<AppBootScreen> {
       return;
     }
     await Future.wait([
-      for (final CharacterSkin skin in CharacterSkin.values) precacheImage(AssetImage(skin.portraitPath), context),
+      precacheImage(const AssetImage(ThemeBackgroundConfig.login), context),
+      precacheImage(const AssetImage(ThemeBackgroundConfig.character), context),
+      for (final CharacterSkin skin in CharacterSkin.values) precacheImage(AssetImage(skin.facePath), context),
     ]);
     _bootService.complete();
-    if (!mounted) {
-      return;
-    }
-    await Future<void>.delayed(
-      MediaQuery.disableAnimationsOf(context) ? Duration.zero : PreloadConfig.barFill,
-    );
     if (!mounted) {
       return;
     }

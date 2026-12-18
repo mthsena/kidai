@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:skooland/core/clock/services/clock_service.dart';
 import 'package:skooland/core/log/services/log_service.dart';
 import 'package:skooland/core/notifier/failures/notifier_failure.dart';
 import 'package:skooland/features/auth/configs/auth_config.dart';
@@ -14,6 +15,7 @@ import 'package:skooland/features/auth/services/auth_field_service.dart';
 import 'package:skooland/features/auth/services/auth_nickname_service.dart';
 import 'package:skooland/features/auth/services/auth_password_service.dart';
 import 'package:skooland/features/auth/services/auth_storage_service.dart';
+import 'package:skooland/features/auth/services/auth_vip_service.dart';
 import 'package:skooland/game/character/models/character_sex_model.dart';
 import 'package:skooland/game/character/models/character_skin_model.dart';
 
@@ -29,18 +31,30 @@ Matcher failsWith(String message) {
   );
 }
 
+class FakeClockService extends ClockService {
+  DateTime current = DateTime(2026, 1, 31, 10);
+
+  @override
+  DateTime now() {
+    return current;
+  }
+}
+
 AuthAccountRepository buildRepository({
   required FlutterSecureStorage storage,
+  required ClockService clock,
 }) {
   return AuthAccountRepository(
     logService: LogService(),
     fieldService: AuthFieldService(nicknameService: AuthNicknameService()),
     passwordService: AuthPasswordService(random: math.Random(3)),
     storageService: AuthStorageService(storage: storage, logService: LogService()),
+    vipService: AuthVipService(),
+    clockService: clock,
     random: math.Random(7),
-    testAccounts: const [
+    testAccounts: [
       AuthTestAccountModel(
-        account: AuthAccountModel(
+        account: AuthAccountModel.created(
           email: AuthConfig.testGirlEmail,
           sex: CharacterSex.girl,
           nickname: AuthConfig.testGirlNickname,
@@ -54,12 +68,14 @@ AuthAccountRepository buildRepository({
 
 void main() {
   late FlutterSecureStorage storage;
+  late FakeClockService clock;
   late AuthAccountRepository repository;
 
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({});
     storage = const FlutterSecureStorage();
-    repository = buildRepository(storage: storage);
+    clock = FakeClockService();
+    repository = buildRepository(storage: storage, clock: clock);
   });
 
   test('entra com a conta de teste usando e-mail e senha, sem diferenciar maiúsculas no e-mail', () async {
@@ -171,7 +187,7 @@ void main() {
     );
     await repository.confirm(email: 'raposa@exemplo.com', code: pending.code);
     await repository.saveSkin(email: 'raposa@exemplo.com', skin: CharacterSkin.boy03);
-    final AuthAccountRepository reopened = buildRepository(storage: storage);
+    final AuthAccountRepository reopened = buildRepository(storage: storage, clock: clock);
     final AuthAccountModel account = await reopened.signIn(email: 'raposa@exemplo.com', password: 'segredo');
     expect(account.nickname, 'Raposa_Azul');
     expect(account.skin, CharacterSkin.boy03);
@@ -203,11 +219,67 @@ void main() {
 
   test('ignora dados guardados corrompidos sem travar o login', () async {
     FlutterSecureStorage.setMockInitialValues({AuthConfig.storageAccountsKey: 'isso nao e json'});
-    final AuthAccountRepository broken = buildRepository(storage: const FlutterSecureStorage());
+    final AuthAccountRepository broken = buildRepository(storage: const FlutterSecureStorage(), clock: clock);
     final AuthAccountModel account = await broken.signIn(
       email: AuthConfig.testGirlEmail,
       password: AuthConfig.testGirlPassword,
     );
     expect(account.nickname, AuthConfig.testGirlNickname);
+  });
+
+  test('VIP de teste vale um mês, renova sozinho e, cancelado, vale até o fim do mês pago', () async {
+    final AuthAccountModel active = await repository.activateVip(email: AuthConfig.testGirlEmail);
+    expect(active.vipUntil, DateTime(2026, 2, 28, 10));
+    expect(active.vipRenews, isTrue);
+    clock.current = DateTime(2026, 3, 5);
+    final AuthAccountModel renewed = await repository.signIn(
+      email: AuthConfig.testGirlEmail,
+      password: AuthConfig.testGirlPassword,
+    );
+    expect(renewed.vipUntil, DateTime(2026, 3, 28, 10));
+    final AuthAccountModel canceled = await repository.cancelVip(email: AuthConfig.testGirlEmail);
+    expect(canceled.vipRenews, isFalse);
+    expect(canceled.vipUntil, DateTime(2026, 3, 28, 10));
+    clock.current = DateTime(2026, 3, 29);
+    await expectLater(
+      repository.changeNickname(email: AuthConfig.testGirlEmail, nickname: 'Estrela'),
+      failsWith(AuthTextsConfig.vipRequired),
+    );
+  });
+
+  test('troca de apelido só com VIP, libera o antigo e bloqueia a próxima por 3 meses', () async {
+    await expectLater(
+      repository.changeNickname(email: AuthConfig.testGirlEmail, nickname: 'Estrela'),
+      failsWith(AuthTextsConfig.vipRequired),
+    );
+    await repository.activateVip(email: AuthConfig.testGirlEmail);
+    await expectLater(
+      repository.changeNickname(email: AuthConfig.testGirlEmail, nickname: AuthConfig.testGirlNickname),
+      failsWith(AuthTextsConfig.nicknameSame),
+    );
+    await expectLater(
+      repository.changeNickname(email: AuthConfig.testGirlEmail, nickname: 'Ana1'),
+      failsWith(AuthTextsConfig.nicknameCharacters),
+    );
+    final AuthAccountModel changed = await repository.changeNickname(
+      email: AuthConfig.testGirlEmail,
+      nickname: 'Estrela',
+    );
+    expect(changed.nickname, 'Estrela');
+    clock.current = DateTime(2026, 4, 30);
+    await expectLater(
+      repository.changeNickname(email: AuthConfig.testGirlEmail, nickname: 'Cometa'),
+      failsWith(AuthTextsConfig.nicknameCooldown),
+    );
+    final AuthPendingModel pending = await repository.signUp(
+      nickname: AuthConfig.testGirlNickname,
+      email: 'nova@exemplo.com',
+      password: 'segredo',
+      sex: CharacterSex.girl,
+    );
+    expect(pending.email, 'nova@exemplo.com');
+    clock.current = DateTime(2026, 5);
+    final AuthAccountModel again = await repository.changeNickname(email: AuthConfig.testGirlEmail, nickname: 'Cometa');
+    expect(again.nickname, 'Cometa');
   });
 }

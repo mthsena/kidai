@@ -11,14 +11,25 @@ import '../configs/skin_select_texts_config.dart';
 class SkinSelectCardWidget extends StatelessWidget {
   final CharacterSkin skin;
   final bool selected;
+  final bool locked;
   final VoidCallback onTap;
 
   const SkinSelectCardWidget({
     required this.skin,
     required this.selected,
+    required this.locked,
     required this.onTap,
     super.key,
   });
+
+  String _semanticLabel() {
+    final List<String> parts = [
+      skin.label,
+      if (locked) ...[SkinSelectTextsConfig.locked],
+      if (selected) ...[SkinSelectTextsConfig.selected],
+    ];
+    return parts.join(', ');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,14 +37,15 @@ class SkinSelectCardWidget extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: selected ? '${skin.label}, ${SkinSelectTextsConfig.selected}' : skin.label,
+      label: _semanticLabel(),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
         child: Column(
           spacing: ThemeSizesConfig.spaceXs,
           children: [
-            Expanded(
+            AspectRatio(
+              aspectRatio: 1,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -50,7 +62,7 @@ class SkinSelectCardWidget extends StatelessWidget {
                     ),
                     child: ClipRRect(
                       borderRadius: radius,
-                      child: Image.asset(skin.portraitPath, fit: BoxFit.cover),
+                      child: Image.asset(skin.facePath, fit: BoxFit.cover),
                     ),
                   ),
                   DecoratedBox(
@@ -62,6 +74,27 @@ class SkinSelectCardWidget extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (locked) ...[
+                    const Positioned(
+                      right: SkinSelectConfig.badgeInset,
+                      top: SkinSelectConfig.badgeInset,
+                      child: SizedBox.square(
+                        dimension: SkinSelectConfig.badgeSize,
+                        child: ThemeGlossyWidget(
+                          color: ThemeColorsConfig.primary,
+                          radius: SkinSelectConfig.badgeSize,
+                          depth: ThemeSizesConfig.spaceXs / 2,
+                          child: Center(
+                            child: Icon(
+                              Icons.lock_rounded,
+                              size: SkinSelectConfig.badgeIconSize,
+                              color: ThemeColorsConfig.ink,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                   if (selected) ...[
                     const Positioned(
                       right: SkinSelectConfig.badgeInset,

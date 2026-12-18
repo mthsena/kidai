@@ -14,10 +14,11 @@ void main() {
     }
   });
 
-  test('toda skin tem retrato na mesma pasta do glb', () {
+  test('toda skin tem a face na mesma pasta do glb e nos artefatos', () {
     for (final CharacterSkin skin in CharacterSkin.values) {
-      expect(File(skin.portraitPath).existsSync(), isTrue);
-      expect(skin.portraitPath, skin.assetPath.replaceFirst('.glb', '_portrait.png'));
+      expect(File(skin.facePath).existsSync(), isTrue);
+      expect(skin.facePath, skin.assetPath.replaceFirst('.glb', '_face.png'));
+      expect(File('.claude/artifacts/characters/${skin.sex.name}/${skin.number}_face.png').existsSync(), isTrue);
     }
   });
 

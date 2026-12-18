@@ -34,27 +34,28 @@ void main() {
     expect(service.heading, closeTo(math.pi / 2, 0.001));
   });
 
-  test('para trás dá meia-volta rápida e anda na nova direção', () {
-    drive(frames: 6, throttle: -1);
-    expect(service.isTurningAround, isTrue);
+  test('para trás recua olhando para a frente, mais devagar e sem correr', () {
+    drive(frames: 90, throttle: -1, running: true);
+    expect(service.heading, closeTo(0, 0.001));
     expect(service.turned, 0);
-    drive(frames: 6, throttle: -1);
-    expect(service.isTurningAround, isFalse);
-    expect(service.heading.abs(), closeTo(math.pi, 0.001));
-    drive(frames: 60, throttle: -1);
     expect(service.z, lessThan(8));
-    expect(service.speed, closeTo(WorldAvatarConfig.walkSpeed, 0.001));
+    expect(service.speed, closeTo(WorldAvatarConfig.backSpeed, 0.001));
+    expect(service.isBackward, isTrue);
   });
 
-  test('segurar para trás não fica girando sem parar', () {
-    drive(frames: 120, throttle: -1);
-    expect(service.heading.abs(), closeTo(math.pi, 0.001));
+  test('girar recuando muda a direção sem dar meia-volta', () {
+    drive(frames: 30, throttle: -1, turn: 1);
+    expect(service.heading, lessThan(0));
+    expect(service.heading, greaterThan(-math.pi / 2));
+    expect(service.isBackward, isTrue);
   });
 
-  test('soltar e apertar para trás de novo dá outra meia-volta', () {
-    drive(frames: 30, throttle: -1);
-    drive(frames: 1);
-    drive(frames: 30, throttle: -1);
+  test('soltar o recuo para e volta a andar para a frente normalmente', () {
+    drive(frames: 60, throttle: -1);
+    drive(frames: 60);
+    expect(service.isBackward, isFalse);
+    drive(frames: 60, throttle: 1);
+    expect(service.isBackward, isFalse);
     expect(service.heading, closeTo(0, 0.001));
   });
 

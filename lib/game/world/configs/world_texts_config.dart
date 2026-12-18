@@ -1,5 +1,4 @@
 abstract final class WorldTextsConfig {
-  static const String openStyleGuide = 'Abrir guia visual';
   static const String backToSelection = 'Escolher personagem';
   static const String joystick = 'Direcional: arraste para mover o personagem';
   static const String makeControlsTransparent = 'Deixar controles transparentes';
@@ -16,8 +15,6 @@ abstract final class WorldTextsConfig {
   static const String loadingGraphics = 'Preparando os gráficos';
   static const String loadingFrames = 'Quase lá';
   static const String loadingDone = 'Pronto!';
-  static const String startTour = 'Iniciar passeio automático';
-  static const String stopTour = 'Parar passeio automático';
   static const String showPerformance = 'Mostrar desempenho';
   static const String hidePerformance = 'Esconder desempenho';
   static const String performanceTitle = 'Desempenho';

@@ -2,7 +2,7 @@
 
 Regras na seção 3 da business. Fluxo de produção na seção 4.2. Todas as skins deste catálogo são grátis (as skins VIP entram na etapa 11) e têm aparência de 12 anos.
 
-O nome da skin no jogo é o nome genérico do seu estilo (coluna Estilo), mostrado no cartão da tela Escolha seu personagem. O retrato de cada skin vem da folha `.claude/artifacts/characters/retratos.png`, fornecida pelo responsável, recortada em `assets/characters/<sexo>/<número>_portrait.png`.
+O nome da skin no jogo é o nome genérico do seu estilo (coluna Estilo), mostrado no cartão da tela Escolha seu personagem. A face de cada skin é fornecida pelo responsável e fica em `.claude/artifacts/characters/<sexo>/<número>_face.png`, com cópia em `assets/characters/<sexo>/<número>_face.png`.
 
 Cada skin tem um estilo e uma cor dominante próprios. Juntas, as 10 cobrem a roda de cores e vários gostos, sempre com aparência de 12 anos. As skins gratuitas são padrão: só roupa simples do dia a dia, sem acessórios (óculos, fones, bonés, faixas, bijuterias, mochilas). Acessórios e extras ficam para as skins pagas, no futuro.
 

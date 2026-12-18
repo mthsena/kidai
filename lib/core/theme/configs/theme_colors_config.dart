@@ -10,6 +10,7 @@ abstract final class ThemeColorsConfig {
   static const Color surface = Color(opaqueAlpha | ThemePaletteConfig.cream);
   static const Color surfaceTranslucent = Color(translucentAlpha | ThemePaletteConfig.cream);
   static const Color primary = Color(opaqueAlpha | ThemePaletteConfig.sunshine);
+  static const Color primaryGlow = Color(opaqueAlpha | ThemePaletteConfig.sunshineGlow);
   static const Color onPrimary = ink;
   static const Color secondary = Color(opaqueAlpha | ThemePaletteConfig.lagoon);
   static const Color onSecondary = Color(opaqueAlpha | ThemePaletteConfig.white);

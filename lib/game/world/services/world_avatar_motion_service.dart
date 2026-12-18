@@ -10,9 +10,6 @@ class WorldAvatarMotionService {
   double _velocityX = 0;
   double _velocityZ = 0;
   double _turned = 0;
-  double _flipTarget = 0;
-  bool _reversing = false;
-  bool _flipping = false;
 
   double get x {
     return _x;
@@ -38,8 +35,8 @@ class WorldAvatarMotionService {
     return speed > WorldAvatarConfig.movingSpeed;
   }
 
-  bool get isTurningAround {
-    return _flipping;
+  bool get isBackward {
+    return _velocityX * math.sin(_heading) + _velocityZ * math.cos(_heading) < -WorldAvatarConfig.movingSpeed;
   }
 
   void reset({
@@ -54,8 +51,6 @@ class WorldAvatarMotionService {
     _velocityX = 0;
     _velocityZ = 0;
     _turned = 0;
-    _reversing = false;
-    _flipping = false;
   }
 
   void jumpBoost() {
@@ -79,15 +74,16 @@ class WorldAvatarMotionService {
     required bool running,
     required bool airborne,
   }) {
-    final double topSpeed = running ? WorldAvatarConfig.runSpeed : WorldAvatarConfig.walkSpeed;
-    _turnAround(back: throttle < -WorldAvatarConfig.inputDeadZone, delta: delta);
-    if (!_flipping && turn.abs() > WorldAvatarConfig.inputDeadZone) {
+    final bool back = throttle < -WorldAvatarConfig.inputDeadZone;
+    final double forwardSpeed = running ? WorldAvatarConfig.runSpeed : WorldAvatarConfig.walkSpeed;
+    final double topSpeed = back ? -WorldAvatarConfig.backSpeed : forwardSpeed;
+    if (turn.abs() > WorldAvatarConfig.inputDeadZone) {
       final double change = -turn * WorldAvatarConfig.keyboardTurnSpeed * delta;
       _heading = _wrap(_heading + change);
       _turned += change;
     }
     if (throttle.abs() > WorldAvatarConfig.inputDeadZone) {
-      final double desired = _flipping ? 0 : topSpeed;
+      final double desired = topSpeed;
       if (airborne) {
         _accelerate(
           desiredX: math.sin(_heading) * desired,
@@ -103,30 +99,6 @@ class WorldAvatarMotionService {
     }
     _accelerate(desiredX: 0, desiredZ: 0, delta: delta, airborne: airborne);
     _travel(delta: delta);
-  }
-
-  void _turnAround({
-    required bool back,
-    required double delta,
-  }) {
-    if (!back) {
-      _reversing = false;
-      _flipping = false;
-      return;
-    }
-    if (!_reversing) {
-      _reversing = true;
-      _flipping = true;
-      _flipTarget = _wrap(_heading + math.pi);
-    }
-    if (!_flipping) {
-      return;
-    }
-    _heading = _wrap(_turn(from: _heading, to: _flipTarget, maxStep: WorldAvatarConfig.quickTurnSpeed * delta));
-    if (_wrap(_heading - _flipTarget).abs() <= WorldAvatarConfig.turnTolerance) {
-      _heading = _flipTarget;
-      _flipping = false;
-    }
   }
 
   WorldPointModel walkable({
@@ -214,18 +186,6 @@ class WorldAvatarMotionService {
       _velocityX = movedX / delta;
       _velocityZ = movedZ / delta;
     }
-  }
-
-  double _turn({
-    required double from,
-    required double to,
-    required double maxStep,
-  }) {
-    final double difference = _wrap(to - from);
-    if (difference.abs() <= maxStep) {
-      return to;
-    }
-    return from + maxStep * difference.sign;
   }
 
   double _wrap(double angle) {

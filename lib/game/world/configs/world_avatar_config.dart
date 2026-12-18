@@ -3,9 +3,8 @@ import 'world_scene_config.dart';
 abstract final class WorldAvatarConfig {
   static const double walkSpeed = 1.3;
   static const double runSpeed = 3.4;
+  static const double backSpeed = 0.9;
   static const double keyboardTurnSpeed = 3;
-  static const double quickTurnSpeed = 18.5;
-  static const double turnTolerance = 0.001;
   static const double cameraReturnRate = 5;
   static const int warmupFrames = 3;
   static const double groundAcceleration = 30;

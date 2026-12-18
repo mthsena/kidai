@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../../core/clock/services/clock_service.dart';
 import '../../../core/log/services/log_service.dart';
 import '../../../core/notifier/failures/notifier_failure.dart';
 import '../../../game/character/models/character_sex_model.dart';
@@ -14,12 +15,15 @@ import '../models/auth_test_account_model.dart';
 import '../services/auth_field_service.dart';
 import '../services/auth_password_service.dart';
 import '../services/auth_storage_service.dart';
+import '../services/auth_vip_service.dart';
 
 class AuthAccountRepository {
   final LogService logService;
   final AuthFieldService fieldService;
   final AuthPasswordService passwordService;
   final AuthStorageService storageService;
+  final AuthVipService vipService;
+  final ClockService clockService;
   final math.Random random;
   final List<AuthTestAccountModel> testAccounts;
   final Map<String, AuthStoredAccountModel> _accounts = {};
@@ -32,6 +36,8 @@ class AuthAccountRepository {
     required this.fieldService,
     required this.passwordService,
     required this.storageService,
+    required this.vipService,
+    required this.clockService,
     required this.random,
     required this.testAccounts,
   });
@@ -68,7 +74,7 @@ class AuthAccountRepository {
       throw const NotifierFailure(AuthTextsConfig.invalidCredentials);
     }
     logService.send('auth_sign_in_succeeded sex=${stored.account.sex.name}');
-    return stored.account;
+    return _refreshed(stored: stored);
   }
 
   Future<AuthPendingModel> signUp({
@@ -134,11 +140,11 @@ class AuthAccountRepository {
       logService.send('auth_confirm_failed reason=taken');
       throw NotifierFailure(error);
     }
-    final AuthAccountModel account = AuthAccountModel(
+    final AuthAccountModel account = AuthAccountModel.created(
       email: pending.email,
       sex: pending.sex,
       nickname: pending.nickname,
-      skin: CharacterSkin.ofSex(sex: pending.sex).first,
+      skin: CharacterSkin.firstFree(sex: pending.sex),
     );
     final String salt = passwordService.newSalt();
     _remember(
@@ -159,20 +165,79 @@ class AuthAccountRepository {
     required CharacterSkin skin,
   }) async {
     await _restored;
-    final AuthStoredAccountModel stored = _storedOf(email: email);
-    final AuthAccountModel account = stored.account;
-    if (stored.isEmpty) {
-      logService.send('auth_skin_save_failed reason=account_missing');
-      throw const NotifierFailure(AuthTextsConfig.accountMissing);
-    }
+    final AuthAccountModel account = await _current(email: email);
     if (skin.sex != account.sex) {
       logService.send('auth_skin_save_failed reason=sex_mismatch');
       throw const NotifierFailure(AuthTextsConfig.skinNotAllowed);
     }
-    final AuthAccountModel updated = account.copyWith(skin: skin);
-    _accounts[fieldService.keyOf(email: email)] = stored.copyWith(account: updated);
-    await _save();
+    if (!vipService.canUse(account: account, skin: skin, now: clockService.now())) {
+      logService.send('auth_skin_save_failed reason=vip_required');
+      throw const NotifierFailure(AuthTextsConfig.skinVipRequired);
+    }
+    final AuthAccountModel updated = account.withSkin(skin: skin);
+    await _update(account: updated);
     logService.send('auth_skin_saved skin=${skin.skinId}');
+    return updated;
+  }
+
+  Future<AuthAccountModel> activateVip({
+    required String email,
+  }) async {
+    final AuthAccountModel account = await _current(email: email);
+    final AuthAccountModel updated = vipService.activate(account: account, now: clockService.now());
+    await _update(account: updated);
+    logService.send('auth_vip_activated');
+    return updated;
+  }
+
+  Future<AuthAccountModel> cancelVip({
+    required String email,
+  }) async {
+    final AuthAccountModel account = await _current(email: email);
+    if (!vipService.isActive(account: account, now: clockService.now())) {
+      logService.send('auth_vip_cancel_failed reason=inactive');
+      throw const NotifierFailure(AuthTextsConfig.vipRequired);
+    }
+    final AuthAccountModel updated = vipService.cancel(account: account);
+    await _update(account: updated);
+    logService.send('auth_vip_canceled');
+    return updated;
+  }
+
+  Future<AuthAccountModel> changeNickname({
+    required String email,
+    required String nickname,
+  }) async {
+    final AuthAccountModel account = await _current(email: email);
+    final DateTime now = clockService.now();
+    if (!vipService.isActive(account: account, now: now)) {
+      logService.send('auth_nickname_change_failed reason=vip_required');
+      throw const NotifierFailure(AuthTextsConfig.vipRequired);
+    }
+    if (!vipService.canChangeNickname(account: account, now: now)) {
+      logService.send('auth_nickname_change_failed reason=cooldown');
+      throw const NotifierFailure(AuthTextsConfig.nicknameCooldown);
+    }
+    final String trimmed = nickname.trim();
+    final String oldKey = fieldService.nicknameService.keyOf(nickname: account.nickname);
+    final String newKey = fieldService.nicknameService.keyOf(nickname: trimmed);
+    final String formatError = fieldService.nicknameError(nickname: trimmed);
+    if (formatError.isNotEmpty) {
+      logService.send('auth_nickname_change_failed reason=invalid');
+      throw NotifierFailure(formatError);
+    }
+    if (newKey == oldKey) {
+      logService.send('auth_nickname_change_failed reason=same');
+      throw const NotifierFailure(AuthTextsConfig.nicknameSame);
+    }
+    if (_nicknames.contains(newKey)) {
+      logService.send('auth_nickname_change_failed reason=taken');
+      throw const NotifierFailure(AuthTextsConfig.nicknameTaken);
+    }
+    final AuthAccountModel updated = account.withNickname(nickname: trimmed, changedAt: now);
+    _nicknames.remove(oldKey);
+    await _update(account: updated);
+    logService.send('auth_nickname_changed');
     return updated;
   }
 
@@ -227,6 +292,36 @@ class AuthAccountRepository {
   }) {
     _accounts[fieldService.keyOf(email: stored.account.email)] = stored;
     _nicknames.add(fieldService.nicknameService.keyOf(nickname: stored.account.nickname));
+  }
+
+  Future<AuthAccountModel> _current({
+    required String email,
+  }) async {
+    await _restored;
+    final AuthStoredAccountModel stored = _storedOf(email: email);
+    if (stored.isEmpty) {
+      logService.send('auth_account_missing');
+      throw const NotifierFailure(AuthTextsConfig.accountMissing);
+    }
+    return _refreshed(stored: stored);
+  }
+
+  Future<AuthAccountModel> _refreshed({
+    required AuthStoredAccountModel stored,
+  }) async {
+    final AuthAccountModel refreshed = vipService.refresh(account: stored.account, now: clockService.now());
+    if (refreshed.vipUntil != stored.account.vipUntil || refreshed.skin != stored.account.skin) {
+      await _update(account: refreshed);
+    }
+    return refreshed;
+  }
+
+  Future<void> _update({
+    required AuthAccountModel account,
+  }) async {
+    final AuthStoredAccountModel stored = _storedOf(email: account.email);
+    _remember(stored: stored.copyWith(account: account));
+    await _save();
   }
 
   Future<void> _save() async {

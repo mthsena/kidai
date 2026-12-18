@@ -14,7 +14,6 @@ abstract final class AuthTextsConfig {
   static const String confirmSent = 'Enviamos um código de 6 dígitos para';
   static const String demoCode = 'Demonstração: nenhum e-mail é enviado. Use o código';
   static const String codeResent = 'Enviamos um novo código.';
-  static const String closeGame = 'Fechar';
   static const String demoNotice = 'Login de demonstração: nada é enviado para a internet.';
   static const String testAccounts =
       'Contas de teste: menino@menino.com (senha menino) ou menina@menina.com (senha menina).';
@@ -30,5 +29,9 @@ abstract final class AuthTextsConfig {
   static const String codeWrong = 'Código incorreto. Confira o e-mail e tente de novo.';
   static const String signUpMissing = 'Cadastro não encontrado. Crie a conta de novo.';
   static const String accountMissing = 'Conta não encontrada.';
+  static const String skinVipRequired = 'Essa skin é VIP. Ative o VIP para usar.';
+  static const String vipRequired = 'Essa opção é só para contas VIP.';
+  static const String nicknameCooldown = 'O apelido só pode ser trocado uma vez a cada 3 meses.';
+  static const String nicknameSame = 'Esse já é o seu apelido.';
   static const String skinNotAllowed = 'Essa skin não está disponível para esta conta.';
 }

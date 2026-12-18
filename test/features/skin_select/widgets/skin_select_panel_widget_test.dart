@@ -21,6 +21,7 @@ void main() {
               child: SkinSelectPanelWidget(
                 skins: skins,
                 selectedSkin: skins.first,
+                lockedSkins: const [],
                 message: '',
                 busy: false,
                 onSelect: (CharacterSkin skin) {

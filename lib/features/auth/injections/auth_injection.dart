@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../../core/clock/services/clock_service.dart';
 import '../../../core/env/configs/env_config.dart';
 import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
@@ -19,6 +20,7 @@ import '../services/auth_field_service.dart';
 import '../services/auth_nickname_service.dart';
 import '../services/auth_password_service.dart';
 import '../services/auth_storage_service.dart';
+import '../services/auth_vip_service.dart';
 
 void loadAuthInjections() {
   injection.registerSingleton<AuthNicknameService>(() {
@@ -36,17 +38,22 @@ void loadAuthInjections() {
       logService: injection.get<LogService>(),
     );
   });
+  injection.registerSingleton<AuthVipService>(() {
+    return AuthVipService();
+  });
   injection.registerSingleton<AuthAccountRepository>(() {
     return AuthAccountRepository(
       logService: injection.get<LogService>(),
       fieldService: injection.get<AuthFieldService>(),
       passwordService: injection.get<AuthPasswordService>(),
       storageService: injection.get<AuthStorageService>(),
+      vipService: injection.get<AuthVipService>(),
+      clockService: injection.get<ClockService>(),
       random: math.Random.secure(),
       testAccounts: EnvConfig.appEnv == EnvMode.stag
-          ? const [
+          ? [
               AuthTestAccountModel(
-                account: AuthAccountModel(
+                account: AuthAccountModel.created(
                   email: AuthConfig.testBoyEmail,
                   sex: CharacterSex.boy,
                   nickname: AuthConfig.testBoyNickname,
@@ -55,7 +62,7 @@ void loadAuthInjections() {
                 password: AuthConfig.testBoyPassword,
               ),
               AuthTestAccountModel(
-                account: AuthAccountModel(
+                account: AuthAccountModel.created(
                   email: AuthConfig.testGirlEmail,
                   sex: CharacterSex.girl,
                   nickname: AuthConfig.testGirlNickname,

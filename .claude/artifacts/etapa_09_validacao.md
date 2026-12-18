@@ -49,7 +49,7 @@ Situação: APPROVED em 18/12/2026, pelo responsável, condicionada aos ajustes 
   - o nome fica preso ao topo da cabeça do esqueleto e acompanha pulo e animações. Antes ele ficava nas pernas, porque a altura vinha da caixa do modelo, que dá só 0,18 m no modelo animado;
   - correr vem ligado por padrão; o botão desliga para andar devagar;
   - tocar ou clicar no chão não move mais o personagem: só os direcionais.
-- **VIP:** as regras (R$ 29,90/mês, skins VIP, troca de nickname a cada 3 meses, sem exclusão) estão registradas na business. A implementação fica para a etapa 11.
+- **VIP:** as regras (R$ 17,90/mês, skins VIP, troca de nickname a cada 3 meses, sem exclusão) estão registradas na business. A implementação fica para a etapa 11.
 
 ## Como validar (stag)
 

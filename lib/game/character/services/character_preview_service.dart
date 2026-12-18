@@ -5,6 +5,7 @@ import '../../../core/notifier/failures/notifier_failure.dart';
 import '../../../core/render/services/render_lighting_service.dart';
 import '../../../core/render/services/render_material_service.dart';
 import '../../../core/render/services/render_orbit_camera_service.dart';
+import '../../../core/theme/configs/theme_background_config.dart';
 import '../configs/character_preview_config.dart';
 import '../models/character_animation_model.dart';
 import '../models/character_animator_model.dart';
@@ -22,13 +23,10 @@ class CharacterPreviewService {
   final CharacterAnimationService animationService;
   final Map<CharacterSkin, three.Object3D> _models = {};
   final Map<CharacterSkin, CharacterAnimatorModel> _animators = {};
-  final List<three.BufferGeometry> _geometries = [];
   CharacterSkin _visibleSkin = CharacterSkin.values.first;
   bool _hasVisible = false;
-  double _horizontalShift = 0;
   double _viewWidth = 0;
   double _viewHeight = 0;
-  double _appliedShift = 0;
 
   CharacterPreviewService({
     required this.logService,
@@ -40,7 +38,10 @@ class CharacterPreviewService {
   });
 
   three.Settings settings() {
-    return lightingService.settings();
+    return lightingService.settings()
+      ..alpha = true
+      ..clearColor = 0
+      ..clearAlpha = 0;
   }
 
   Future<void> setup({
@@ -57,24 +58,7 @@ class CharacterPreviewService {
     threeJs.scene = scene;
     threeJs.camera = camera;
     try {
-      scene.background = three.Color.fromHex32(CharacterPreviewConfig.backgroundColor);
       lightingService.addLights(scene: scene, shadowExtent: CharacterPreviewConfig.shadowExtent);
-      scene.add(
-        _pedestalPart(
-          radius: CharacterPreviewConfig.pedestalBaseRadius,
-          height: CharacterPreviewConfig.pedestalBaseHeight,
-          color: CharacterPreviewConfig.pedestalBaseColor,
-          top: -CharacterPreviewConfig.pedestalTopHeight,
-        ),
-      );
-      scene.add(
-        _pedestalPart(
-          radius: CharacterPreviewConfig.pedestalTopRadius,
-          height: CharacterPreviewConfig.pedestalTopHeight,
-          color: CharacterPreviewConfig.pedestalTopColor,
-          top: 0,
-        ),
-      );
       for (final CharacterSkin skin in skins) {
         final CharacterLoadedModel loaded = await modelService.load(skin: skin);
         final three.Object3D model = loaded.scene;
@@ -105,12 +89,6 @@ class CharacterPreviewService {
       logService.send('character_preview_setup_failed setup_ms=${stopwatch.elapsedMilliseconds} error=$error');
       throw NotifierFailure(error.toString(), stackTrace);
     }
-  }
-
-  void setHorizontalShift({
-    required double pixels,
-  }) {
-    _horizontalShift = pixels;
   }
 
   void show({
@@ -154,30 +132,7 @@ class CharacterPreviewService {
     }
     _animators.clear();
     _hasVisible = false;
-    for (final three.BufferGeometry geometry in _geometries) {
-      geometry.dispose();
-    }
-    _geometries.clear();
     materialService.dispose();
-  }
-
-  three.Mesh _pedestalPart({
-    required double radius,
-    required double height,
-    required int color,
-    required double top,
-  }) {
-    final three.BufferGeometry geometry = three.CylinderGeometry(
-      radius,
-      radius,
-      height,
-      CharacterPreviewConfig.pedestalSegments,
-    );
-    _geometries.add(geometry);
-    final three.Mesh mesh = three.Mesh(geometry, materialService.toon(color: color));
-    mesh.position.y = top - height / 2;
-    mesh.receiveShadow = true;
-    return mesh;
   }
 
   void _applyShift({
@@ -186,12 +141,12 @@ class CharacterPreviewService {
   }) {
     final double width = threeJs.width;
     final double height = threeJs.height;
-    if (width == _viewWidth && height == _viewHeight && _horizontalShift == _appliedShift) {
+    if (width == _viewWidth && height == _viewHeight) {
       return;
     }
     _viewWidth = width;
     _viewHeight = height;
-    _appliedShift = _horizontalShift;
-    camera.setViewOffset(width, height, -_horizontalShift, 0, width, height);
+    final double offset = -ThemeBackgroundConfig.pedestal.x * width / 2;
+    camera.setViewOffset(width, height, offset, 0, width, height);
   }
 }

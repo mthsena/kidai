@@ -1,5 +1,6 @@
 abstract final class ThemePaletteConfig {
   static const int sunshine = 0xFFC21A;
+  static const int sunshineGlow = 0xFFF1C2;
   static const int lagoon = 0x00847A;
   static const int lagoonLight = 0x2EC4B6;
   static const int coral = 0xFF6B5E;

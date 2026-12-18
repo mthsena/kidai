@@ -295,7 +295,7 @@ packages:
     source: sdk
     version: "0.0.0"
   flutter_angle:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: flutter_angle
       sha256: "1fc457f83f1419219bd85e3ea107a61638dc1ca30f452b33bd1d3771d9c8f9cd"

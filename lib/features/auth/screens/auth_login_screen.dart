@@ -1,7 +1,3 @@
-import 'dart:ui';
-
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/env/configs/env_config.dart';
@@ -10,8 +6,9 @@ import '../../../core/log/services/log_service.dart';
 import '../../../core/notifier/models/notifier_state.dart';
 import '../../../core/notifier/widgets/notifier_listener.dart';
 import '../../../core/preload/configs/preload_config.dart';
-import '../../../core/theme/configs/theme_colors_config.dart';
+import '../../../core/theme/configs/theme_background_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
+import '../../../core/theme/widgets/theme_background_widget.dart';
 import '../../../game/character/models/character_sex_model.dart';
 import '../../skin_select/screens/skin_select_screen.dart';
 import '../configs/auth_config.dart';
@@ -182,21 +179,6 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
     _resendCubit.resend(email: _pending.email);
   }
 
-  Future<void> _closeGame() async {
-    _logService.send('app_close_requested');
-    if (_isDesktop()) {
-      await ServicesBinding.instance.exitApplication(AppExitType.required);
-      return;
-    }
-    await SystemNavigator.pop();
-  }
-
-  bool _isDesktop() {
-    return defaultTargetPlatform == TargetPlatform.macOS ||
-        defaultTargetPlatform == TargetPlatform.windows ||
-        defaultTargetPlatform == TargetPlatform.linux;
-  }
-
   void _backToSignUp() {
     _codeController.clear();
     _changeMode(AuthMode.signUp);
@@ -319,21 +301,21 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
             notifier: _resendCubit,
             listener: _onCodeSent,
             child: Scaffold(
-              backgroundColor: ThemeColorsConfig.sky,
-              body: SafeArea(
-                child: Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: ThemeSizesConfig.panelMaxWidth),
-                      child: AuthFormWidget(
-                        title: EnvConfig.appTitle,
-                        mode: _mode,
-                        showTestAccounts: EnvConfig.appEnv == EnvMode.stag,
-                        onModeChanged: _changeMode,
-                        showCloseGame: defaultTargetPlatform != TargetPlatform.iOS,
-                        onCloseGame: _closeGame,
-                        child: _buildModeForm(),
+              body: ThemeBackgroundWidget(
+                asset: ThemeBackgroundConfig.login,
+                child: SafeArea(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: ThemeSizesConfig.panelMaxWidth),
+                        child: AuthFormWidget(
+                          title: EnvConfig.appTitle,
+                          mode: _mode,
+                          showTestAccounts: EnvConfig.appEnv == EnvMode.stag,
+                          onModeChanged: _changeMode,
+                          child: _buildModeForm(),
+                        ),
                       ),
                     ),
                   ),

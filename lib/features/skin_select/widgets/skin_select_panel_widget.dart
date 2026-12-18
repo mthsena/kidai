@@ -13,6 +13,7 @@ import 'skin_select_card_widget.dart';
 class SkinSelectPanelWidget extends StatelessWidget {
   final List<CharacterSkin> skins;
   final CharacterSkin selectedSkin;
+  final List<CharacterSkin> lockedSkins;
   final String message;
   final bool busy;
   final ValueChanged<CharacterSkin> onSelect;
@@ -21,6 +22,7 @@ class SkinSelectPanelWidget extends StatelessWidget {
   const SkinSelectPanelWidget({
     required this.skins,
     required this.selectedSkin,
+    required this.lockedSkins,
     required this.message,
     required this.busy,
     required this.onSelect,
@@ -50,6 +52,7 @@ class SkinSelectPanelWidget extends StatelessWidget {
                   SkinSelectCardWidget(
                     skin: skin,
                     selected: skin == selectedSkin,
+                    locked: lockedSkins.contains(skin),
                     onTap: () {
                       onSelect(skin);
                     },

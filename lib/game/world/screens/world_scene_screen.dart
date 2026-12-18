@@ -9,8 +9,8 @@ import '../../../core/preload/models/preload_progress_model.dart';
 import '../../../core/preload/services/preload_message_service.dart';
 import '../../../core/preload/services/preload_version_service.dart';
 import '../../../core/preload/widgets/preload_screen_widget.dart';
+import '../../../core/render/services/render_viewer_service.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
-import '../../../features/style_guide/widgets/style_guide_panel_widget.dart';
 import '../../character/models/character_animation_model.dart';
 import '../../character/models/character_skin_model.dart';
 import '../configs/world_texts_config.dart';
@@ -41,13 +41,13 @@ class WorldSceneScreen extends StatefulWidget {
 class _WorldSceneScreenState extends State<WorldSceneScreen> {
   final WorldSceneService _sceneService = injection.get<WorldSceneService>();
   final LogService _logService = injection.get<LogService>();
+  final RenderViewerService _viewerService = injection.get<RenderViewerService>();
   final PreloadMessageService _messageService = injection.get<PreloadMessageService>();
   final PreloadVersionService _versionService = injection.get<PreloadVersionService>();
   late final three.ThreeJS _threeJs;
   bool _isTransparent = false;
   bool _isEmoteMenuOpen = false;
   final Set<int> _pointers = {};
-  bool _isStyleGuideOpen = false;
 
   @override
   void initState() {
@@ -65,7 +65,7 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   void dispose() {
     _messageService.dispose();
     _sceneService.dispose();
-    _threeJs.dispose();
+    _viewerService.dispose(threeJs: _threeJs);
     super.dispose();
   }
 
@@ -122,27 +122,19 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   }
 
   Widget _buildHud(BuildContext context, bool isRunning, Widget? child) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: _sceneService.touring,
-      builder: (BuildContext context, bool isTouring, Widget? child) {
-        return WorldHudWidget(
-          isRunning: isRunning,
-          isTransparent: _isTransparent,
-          showDevelopmentButtons: EnvConfig.appEnv == EnvMode.stag,
-          onToggleRun: _toggleRun,
-          onToggleTransparent: _toggleTransparent,
-          isEmoteMenuOpen: _isEmoteMenuOpen,
-          onToggleEmotes: _toggleEmotes,
-          isTouring: isTouring,
-          isPerformanceVisible: _sceneService.performanceVisible,
-          onToggleTour: _sceneService.toggleTour,
-          onTogglePerformance: _togglePerformance,
-          onStickChanged: _changeStick,
-          onAction: _requestAction,
-          onOpenStyleGuide: _openStyleGuide,
-          onExitToSelection: _exitToSelection,
-        );
-      },
+    return WorldHudWidget(
+      isRunning: isRunning,
+      isTransparent: _isTransparent,
+      showDevelopmentButtons: EnvConfig.appEnv == EnvMode.stag,
+      onToggleRun: _toggleRun,
+      onToggleTransparent: _toggleTransparent,
+      isEmoteMenuOpen: _isEmoteMenuOpen,
+      onToggleEmotes: _toggleEmotes,
+      isPerformanceVisible: _sceneService.performanceVisible,
+      onTogglePerformance: _togglePerformance,
+      onStickChanged: _changeStick,
+      onAction: _requestAction,
+      onExitToSelection: _exitToSelection,
     );
   }
 
@@ -204,27 +196,9 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     _releaseCamera();
   }
 
-  void _openStyleGuide() {
-    setState(() {
-      _isStyleGuideOpen = true;
-    });
-    _logService.send('style_guide_opened');
-  }
-
-  void _closeStyleGuide() {
-    setState(() {
-      _isStyleGuideOpen = false;
-    });
-    _logService.send('style_guide_closed');
-  }
-
   void _exitToSelection() {
     _logService.send('world_exit_to_selection');
     Navigator.of(context).pop();
-  }
-
-  void _pressStyleGuideSample() {
-    _logService.send('style_guide_sample_pressed');
   }
 
   @override
@@ -249,22 +223,6 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
           ValueListenableBuilder<bool>(
             valueListenable: _sceneService.running,
             builder: _buildHud,
-          ),
-          AnimatedSwitcher(
-            duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : ThemeSizesConfig.motionShort,
-            child: _isStyleGuideOpen
-                ? SafeArea(
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
-                        child: StyleGuidePanelWidget(
-                          onClose: _closeStyleGuide,
-                          onSamplePressed: _pressStyleGuideSample,
-                        ),
-                      ),
-                    ),
-                  )
-                : const SizedBox.shrink(),
           ),
           ValueListenableBuilder<WorldPerformanceModel>(
             valueListenable: _sceneService.performance,

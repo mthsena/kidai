@@ -1,17 +1,8 @@
 import 'dart:math' as math;
 
 import '../../../core/render/models/render_orbit_model.dart';
-import '../../../core/theme/configs/theme_palette_config.dart';
 
 abstract final class CharacterPreviewConfig {
-  static const int backgroundColor = ThemePaletteConfig.sky;
-  static const int pedestalBaseColor = ThemePaletteConfig.lagoonLight;
-  static const int pedestalTopColor = ThemePaletteConfig.cream;
-  static const double pedestalBaseRadius = 0.6;
-  static const double pedestalBaseHeight = 0.16;
-  static const double pedestalTopRadius = 0.54;
-  static const double pedestalTopHeight = 0.04;
-  static const int pedestalSegments = 48;
   static const double shadowExtent = 3;
   static const double modelRotationY = 0;
   static const double animationFadeSeconds = 0.25;
@@ -20,7 +11,7 @@ abstract final class CharacterPreviewConfig {
     targetY: 0.75,
     targetZ: 0,
     offsetY: 0.35,
-    offsetZ: 3.1,
+    offsetZ: 3.65,
     fieldOfView: 40,
     near: 0.05,
     far: 60,

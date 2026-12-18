@@ -27,15 +27,12 @@ void main() {
             onToggleEmotes: () {
               events.add('emotes');
             },
-            isTouring: false,
             isPerformanceVisible: false,
-            onToggleTour: () {},
             onTogglePerformance: () {},
             onStickChanged: (double x, double y) {},
             onAction: (CharacterAnimation action) {
               events.add(action.clipName);
             },
-            onOpenStyleGuide: () {},
             onExitToSelection: () {
               events.add('exit');
             },

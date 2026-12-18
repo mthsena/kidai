@@ -1,19 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:three_js/three_js.dart' as three;
 
+import '../../../core/clock/services/clock_service.dart';
 import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
 import '../../../core/notifier/models/notifier_state.dart';
 import '../../../core/notifier/widgets/notifier_listener.dart';
 import '../../../core/preload/configs/preload_config.dart';
+import '../../../core/render/services/render_viewer_service.dart';
+import '../../../core/theme/configs/theme_background_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
+import '../../../core/theme/widgets/theme_background_widget.dart';
 import '../../../game/character/models/character_animation_model.dart';
 import '../../../game/character/models/character_skin_model.dart';
 import '../../../game/character/services/character_preview_service.dart';
 import '../../../game/world/screens/world_scene_screen.dart';
-import '../../../game/world/widgets/world_scene_loading_widget.dart';
+import '../../auth/configs/auth_texts_config.dart';
 import '../../auth/models/auth_account_model.dart';
 import '../../auth/screens/auth_login_screen.dart';
+import '../../auth/services/auth_vip_service.dart';
+import '../../vip/screens/vip_nickname_screen.dart';
+import '../../vip/screens/vip_screen.dart';
 import '../configs/skin_select_config.dart';
 import '../cubits/skin_select_save_cubit.dart';
 import '../widgets/skin_select_header_widget.dart';
@@ -37,7 +44,10 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
   static const int renderOrder = 1;
   final CharacterPreviewService _previewService = injection.get<CharacterPreviewService>();
   final LogService _logService = injection.get<LogService>();
+  final RenderViewerService _viewerService = injection.get<RenderViewerService>();
   final SkinSelectSaveCubit _saveCubit = injection.get<SkinSelectSaveCubit>();
+  final AuthVipService _vipService = injection.get<AuthVipService>();
+  final ClockService _clockService = injection.get<ClockService>();
   late final three.ThreeJS _threeJs;
   late final List<CharacterSkin> _skins = CharacterSkin.ofSex(sex: widget.account.sex);
   late AuthAccountModel _account = widget.account;
@@ -53,7 +63,7 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
       settings: _previewService.settings(),
       setup: _setupScene,
       onSetupComplete: _onSetupComplete,
-      loadingWidget: const WorldSceneLoadingWidget(),
+      loadingWidget: const SizedBox.expand(),
       renderNumber: renderOrder,
     );
     _logService.send('skin_select_opened sex=${widget.account.sex.name}');
@@ -62,7 +72,7 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
   @override
   void dispose() {
     _previewService.dispose();
-    _threeJs.dispose();
+    _viewerService.dispose(threeJs: _threeJs);
     _saveCubit.close();
     super.dispose();
   }
@@ -93,7 +103,20 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
     _previewService.play(animation: CharacterAnimation.idle);
   }
 
+  List<CharacterSkin> _lockedSkins() {
+    final DateTime now = _clockService.now();
+    return _skins.where((CharacterSkin skin) {
+      return !_vipService.canUse(account: _account, skin: skin, now: now);
+    }).toList();
+  }
+
   void _select(CharacterSkin skin) {
+    if (_lockedSkins().contains(skin)) {
+      setState(() {
+        _message = AuthTextsConfig.skinVipRequired;
+      });
+      return;
+    }
     setState(() {
       _selectedSkin = skin;
       _message = '';
@@ -151,6 +174,43 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
     _refreshPreview();
   }
 
+  Future<void> _openVip() async {
+    await _openAccountScreen(screen: VipScreen(account: _account));
+  }
+
+  Future<void> _editNickname() async {
+    if (!_vipService.isActive(account: _account, now: _clockService.now())) {
+      await _openVip();
+      return;
+    }
+    await _openAccountScreen(screen: VipNicknameScreen(account: _account));
+  }
+
+  Future<void> _openAccountScreen({
+    required Widget screen,
+  }) async {
+    final AuthAccountModel? result = await Navigator.of(context).push<AuthAccountModel>(
+      PageRouteBuilder<AuthAccountModel>(
+        pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
+          return screen;
+        },
+        transitionDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : PreloadConfig.fadeOut,
+        transitionsBuilder: _buildFade,
+      ),
+    );
+    if (!mounted || result == null) {
+      return;
+    }
+    setState(() {
+      _account = result;
+      _message = '';
+      if (_lockedSkins().contains(_selectedSkin)) {
+        _selectedSkin = result.skin;
+      }
+    });
+    _refreshPreview();
+  }
+
   Future<void> _signOut() async {
     _logService.send('auth_signed_out');
     await Navigator.of(context).pushReplacement(
@@ -177,43 +237,52 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
   Widget build(BuildContext context) {
     final double width = MediaQuery.sizeOf(context).width;
     final double panelWidth = width * SkinSelectConfig.panelWidthFactor;
-    final double previewWidth = width - panelWidth - ThemeSizesConfig.spaceXl;
-    _previewService.setHorizontalShift(pixels: previewWidth / 2 - width / 2);
     return NotifierListener<AuthAccountModel>(
       notifier: _saveCubit,
       listener: _onSaved,
       child: Scaffold(
-        body: Stack(
-          children: [
-            Positioned.fill(child: _threeJs.build()),
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
-                child: Stack(
-                  children: [
-                    Align(
-                      alignment: Alignment.topLeft,
-                      child: SkinSelectHeaderWidget(onBack: _signOut),
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: SizedBox(
-                        width: panelWidth,
-                        child: SkinSelectPanelWidget(
-                          skins: _skins,
-                          selectedSkin: _selectedSkin,
-                          message: _message,
-                          busy: _busy,
-                          onSelect: _select,
-                          onEnter: _enter,
+        body: ThemeBackgroundWidget(
+          asset: ThemeBackgroundConfig.character,
+          alignment: ThemeBackgroundConfig.pedestal,
+          child: Stack(
+            children: [
+              Positioned.fill(child: _threeJs.build()),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
+                  child: Stack(
+                    children: [
+                      Align(
+                        alignment: Alignment.topLeft,
+                        child: SkinSelectHeaderWidget(
+                          nickname: _account.nickname,
+                          vip: _vipService.isActive(account: _account, now: _clockService.now()),
+                          onBack: _signOut,
+                          onEditNickname: _editNickname,
+                          onVip: _openVip,
                         ),
                       ),
-                    ),
-                  ],
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: SizedBox(
+                          width: panelWidth,
+                          child: SkinSelectPanelWidget(
+                            skins: _skins,
+                            selectedSkin: _selectedSkin,
+                            lockedSkins: _lockedSkins(),
+                            message: _message,
+                            busy: _busy,
+                            onSelect: _select,
+                            onEnter: _enter,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
