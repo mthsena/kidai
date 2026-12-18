@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kidai/core/render/configs/render_config.dart';
-import 'package:kidai/core/render/services/render_toon_gradient_service.dart';
+import 'package:skooland/core/render/configs/render_config.dart';
+import 'package:skooland/core/render/services/render_toon_gradient_service.dart';
 
 void main() {
   final RenderToonGradientService service = RenderToonGradientService();

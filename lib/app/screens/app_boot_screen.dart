@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/env/configs/env_config.dart';
 import '../../core/injection/configs/injection_config.dart';
 import '../../core/preload/configs/preload_config.dart';
-import '../../core/preload/models/preload_progress_model.dart';
+import '../../core/preload/services/preload_message_service.dart';
+import '../../core/preload/services/preload_version_service.dart';
 import '../../core/preload/widgets/preload_screen_widget.dart';
-import '../../game/world/screens/world_scene_screen.dart';
+import '../../features/auth/screens/auth_login_screen.dart';
+import '../../game/character/models/character_skin_model.dart';
 import '../services/app_boot_service.dart';
 
 class AppBootScreen extends StatefulWidget {
@@ -21,15 +23,32 @@ class AppBootScreen extends StatefulWidget {
 
 class _AppBootScreenState extends State<AppBootScreen> {
   final AppBootService _bootService = injection.get<AppBootService>();
+  final PreloadVersionService _versionService = injection.get<PreloadVersionService>();
+  final PreloadMessageService _messageService = injection.get<PreloadMessageService>();
 
   @override
   void initState() {
     super.initState();
+    _messageService.start();
+    _versionService.load();
     _boot();
+  }
+
+  @override
+  void dispose() {
+    _messageService.dispose();
+    super.dispose();
   }
 
   Future<void> _boot() async {
     await _bootService.boot();
+    if (!mounted) {
+      return;
+    }
+    await Future.wait([
+      for (final CharacterSkin skin in CharacterSkin.values) precacheImage(AssetImage(skin.portraitPath), context),
+    ]);
+    _bootService.complete();
     if (!mounted) {
       return;
     }
@@ -41,15 +60,15 @@ class _AppBootScreenState extends State<AppBootScreen> {
     }
     await Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
-        pageBuilder: _buildWorld,
+        pageBuilder: _buildLogin,
         transitionDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : PreloadConfig.fadeOut,
         transitionsBuilder: _buildTransition,
       ),
     );
   }
 
-  Widget _buildWorld(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
-    return const WorldSceneScreen();
+  Widget _buildLogin(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
+    return const AuthLoginScreen();
   }
 
   Widget _buildTransition(
@@ -61,15 +80,20 @@ class _AppBootScreenState extends State<AppBootScreen> {
     return FadeTransition(opacity: animation, child: child);
   }
 
-  Widget _buildProgress(BuildContext context, PreloadProgressModel progress, Widget? child) {
-    return PreloadScreenWidget(title: EnvConfig.appTitle, progress: progress);
+  Widget _buildProgress(BuildContext context, Widget? child) {
+    return PreloadScreenWidget(
+      title: EnvConfig.appTitle,
+      progress: _bootService.progress.value,
+      message: _messageService.message.value,
+      version: _versionService.version.value,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ValueListenableBuilder<PreloadProgressModel>(
-        valueListenable: _bootService.progress,
+      body: ListenableBuilder(
+        listenable: Listenable.merge([_bootService.progress, _messageService.message, _versionService.version]),
         builder: _buildProgress,
       ),
     );

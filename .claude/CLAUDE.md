@@ -7,6 +7,7 @@
 ## 1. Rules
 
 - `.claude/BUSINESS.md` — dona da verdade, vem em primeiro lugar acima de tudo. ele dita produto, regras de negócio, arte, arquitetura, roadmap e qualquer definição específica do projeto. toda regra ou definição específica do projeto deve ser registrada aqui. Artefatos, referências ou arquivos temporários devem ficar na pasta `.claude/artifacts/`.
+- `.claude/DESIGN.md` — design system completo do projeto, use quando precisar fazer o front de algo.
 - `.claude/DEVELOPMENT.md` — complemento da business com dicas e boas práticas genéricas de desenvolvimento. Usar quando a business não tiver resposta. É intocável: somente o responsável pode alterá-la. Nunca editar, mesmo para sincronizar regras; registrar adaptações do projeto na business.
 - `.claude/skills/*/` — skills de ferramentas e habilidades extras, genéricas ou específicas do projeto. Usar como apoio técnico, sempre abaixo da business e da development.
 - Toda regra ou definição específica do projeto deve ser registrada na business.

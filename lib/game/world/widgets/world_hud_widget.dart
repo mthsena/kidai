@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
 import '../../../core/theme/widgets/theme_icon_button_widget.dart';
-import '../../character/configs/character_texts_config.dart';
 import '../../character/models/character_animation_model.dart';
 import '../configs/world_hud_config.dart';
 import '../configs/world_texts_config.dart';
@@ -25,7 +24,7 @@ class WorldHudWidget extends StatelessWidget {
   final void Function(double x, double y) onStickChanged;
   final void Function(CharacterAnimation action) onAction;
   final VoidCallback onOpenStyleGuide;
-  final VoidCallback onOpenCharacterPreview;
+  final VoidCallback onExitToSelection;
 
   const WorldHudWidget({
     required this.isRunning,
@@ -42,7 +41,7 @@ class WorldHudWidget extends StatelessWidget {
     required this.onStickChanged,
     required this.onAction,
     required this.onOpenStyleGuide,
-    required this.onOpenCharacterPreview,
+    required this.onExitToSelection,
     super.key,
   });
 
@@ -75,18 +74,18 @@ class WorldHudWidget extends StatelessWidget {
                       onPressed: onTogglePerformance,
                     ),
                     ThemeIconButtonWidget(
-                      icon: Icons.accessibility_new_rounded,
-                      semanticLabel: CharacterTextsConfig.openPreview,
-                      variant: ThemeButtonVariant.neutral,
-                      onPressed: onOpenCharacterPreview,
-                    ),
-                    ThemeIconButtonWidget(
                       icon: Icons.palette_rounded,
                       semanticLabel: WorldTextsConfig.openStyleGuide,
                       variant: ThemeButtonVariant.neutral,
                       onPressed: onOpenStyleGuide,
                     ),
                   ],
+                  ThemeIconButtonWidget(
+                    icon: Icons.people_alt_rounded,
+                    semanticLabel: WorldTextsConfig.backToSelection,
+                    variant: ThemeButtonVariant.neutral,
+                    onPressed: onExitToSelection,
+                  ),
                   ThemeIconButtonWidget(
                     icon: isTransparent ? Icons.visibility_rounded : Icons.visibility_off_rounded,
                     semanticLabel: isTransparent

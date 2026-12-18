@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kidai/game/character/models/character_animation_model.dart';
-import 'package:kidai/game/world/configs/world_avatar_config.dart';
-import 'package:kidai/game/world/services/world_avatar_action_service.dart';
+import 'package:skooland/game/character/models/character_animation_model.dart';
+import 'package:skooland/game/world/configs/world_avatar_config.dart';
+import 'package:skooland/game/world/services/world_avatar_action_service.dart';
 
 void main() {
   late WorldAvatarActionService service;

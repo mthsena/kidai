@@ -1,5 +1,5 @@
 abstract final class StyleGuideTextsConfig {
-  static const String title = 'Guia visual do KidLand';
+  static const String title = 'Guia visual do SkooLand';
   static const String close = 'Fechar guia visual';
   static const String colors = 'Cores';
   static const String typography = 'Tipografia';

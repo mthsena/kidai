@@ -2,14 +2,22 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kidai/game/character/configs/character_skin_config.dart';
-import 'package:kidai/game/character/models/character_skin_model.dart';
+import 'package:skooland/game/character/configs/character_skin_config.dart';
+import 'package:skooland/game/character/models/character_sex_model.dart';
+import 'package:skooland/game/character/models/character_skin_model.dart';
 
 void main() {
   test('toda skin aponta para um glb existente', () {
     for (final CharacterSkin skin in CharacterSkin.values) {
       expect(File(skin.assetPath).existsSync(), isTrue);
       expect(RegExp(r'^assets/characters/(boy|girl)/0[1-5]\.glb$').hasMatch(skin.assetPath), isTrue);
+    }
+  });
+
+  test('toda skin tem retrato na mesma pasta do glb', () {
+    for (final CharacterSkin skin in CharacterSkin.values) {
+      expect(File(skin.portraitPath).existsSync(), isTrue);
+      expect(skin.portraitPath, skin.assetPath.replaceFirst('.glb', '_portrait.png'));
     }
   });
 
@@ -36,6 +44,25 @@ void main() {
       expect(names, [CharacterSkinConfig.materialName]);
       expect(header.contains('"textures"'), isTrue);
       expect(header.contains('"skins"'), isTrue);
+    }
+  });
+
+  test('ofSex devolve só as skins do sexo pedido', () {
+    for (final CharacterSex sex in CharacterSex.values) {
+      final List<CharacterSkin> skins = CharacterSkin.ofSex(sex: sex);
+      expect(skins, isNotEmpty);
+      expect(
+        skins.every((CharacterSkin skin) {
+          return skin.sex == sex && skin.skinId.startsWith(sex.name);
+        }),
+        isTrue,
+      );
+    }
+  });
+
+  test('fromId recupera a skin pelo id', () {
+    for (final CharacterSkin skin in CharacterSkin.values) {
+      expect(CharacterSkin.fromId(skinId: skin.skinId), skin);
     }
   });
 }

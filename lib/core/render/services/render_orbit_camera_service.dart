@@ -8,10 +8,6 @@ import '../models/render_orbit_model.dart';
 class RenderOrbitCameraService {
   late final three.OrbitControls _controls;
   late final three.Camera _camera;
-  final three.Raycaster _raycaster = three.Raycaster();
-  final three.Plane _ground = three.Plane(three.Vector3(0, 1, 0), 0);
-  final three.Vector2 _pointer = three.Vector2();
-  final three.Vector3 _hit = three.Vector3();
   bool _attached = false;
   bool _smoothZoom = false;
   double _zoomSmoothing = 0;
@@ -157,20 +153,6 @@ class RenderOrbitCameraService {
     final double sine = math.sin(angle);
     _camera.position.x = target.x + offsetX * cosine + offsetZ * sine;
     _camera.position.z = target.z - offsetX * sine + offsetZ * cosine;
-  }
-
-  three.Vector3? groundPoint({
-    required double screenX,
-    required double screenY,
-    required double width,
-    required double height,
-  }) {
-    if (!_attached || width <= 0 || height <= 0) {
-      return null;
-    }
-    _pointer.setValues(screenX / width * 2 - 1, -(screenY / height) * 2 + 1);
-    _raycaster.setFromCamera(_pointer, _camera);
-    return _raycaster.ray.intersectPlane(_ground, _hit);
   }
 
   void dispose() {

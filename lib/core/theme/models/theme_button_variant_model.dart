@@ -19,7 +19,7 @@ enum ThemeButtonVariant {
       case ThemeButtonVariant.secondary:
         return ThemeColorsConfig.secondary;
       case ThemeButtonVariant.neutral:
-        return ThemeColorsConfig.surface;
+        return ThemeColorsConfig.white;
     }
   }
 

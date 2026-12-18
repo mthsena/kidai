@@ -9,6 +9,9 @@ abstract final class WorldSceneConfig {
   static const double cameraOffsetY = 2.29;
   static const double cameraOffsetZ = 5.33;
   static const double cameraTargetHeight = 1.25;
+  static const String nameplateBone = 'mixamorigHeadTop_End';
+  static const double nameplateGap = 0.18;
+  static const double nameplateMinMove = 0.0005;
   static const double cameraMinDistance = 2.2;
   static const double cameraMaxDistance = 8.2;
   static const double cameraMinPolarAngle = 0.35;

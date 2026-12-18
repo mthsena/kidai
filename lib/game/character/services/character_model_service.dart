@@ -1,20 +1,20 @@
 import 'package:three_js/three_js.dart' as three;
 
 import '../../../core/notifier/failures/notifier_failure.dart';
-import '../../../core/preload/services/preload_asset_service.dart';
 import '../../../core/render/services/render_material_service.dart';
 import '../configs/character_skin_config.dart';
 import '../models/character_loaded_model.dart';
 import '../models/character_skin_model.dart';
+import 'character_model_cache_service.dart';
 
 class CharacterModelService {
   final RenderMaterialService materialService;
-  final PreloadAssetService preloadService;
+  final CharacterModelCacheService cacheService;
   int _meshCount = 0;
 
   CharacterModelService({
     required this.materialService,
-    required this.preloadService,
+    required this.cacheService,
   });
 
   int get meshCount {
@@ -24,17 +24,11 @@ class CharacterModelService {
   Future<CharacterLoadedModel> load({
     required CharacterSkin skin,
   }) async {
-    final three.GLTFData? data = await three.GLTFLoader().fromBytes(await preloadService.load(path: skin.assetPath));
-    if (data == null) {
-      throw NotifierFailure('character_model_missing asset=${skin.assetPath}');
-    }
-    data.scene.traverse((three.Object3D child) {
+    final CharacterLoadedModel loaded = await cacheService.instance(skin: skin);
+    loaded.scene.traverse((three.Object3D child) {
       _applySkin(child: child, skin: skin);
     });
-    return CharacterLoadedModel(
-      scene: data.scene,
-      clips: data.animations ?? [],
-    );
+    return loaded;
   }
 
   void _applySkin({
@@ -56,6 +50,7 @@ class CharacterModelService {
       map: map,
       roughness: CharacterSkinConfig.roughness,
       metalness: CharacterSkinConfig.metalness,
+      ownsMap: false,
     );
     child.castShadow = true;
     child.frustumCulled = false;

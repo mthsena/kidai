@@ -11,7 +11,7 @@
 fvm flutter run -d macos --dart-define-from-file=envs/stag.json
 ```
 
-Ou, no VS Code, a configuração **KidAI (stag)**.
+Ou, no VS Code, a configuração **SkooLand (stag)**.
 
 ## O que foi entregue
 

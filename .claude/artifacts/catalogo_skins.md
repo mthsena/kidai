@@ -1,6 +1,8 @@
-# Catálogo de skins gratuitas
+# Catálogo de skins grátis
 
-Regras na seção 3 da business. Fluxo de produção na seção 4.2. Todas as skins são gratuitas e têm aparência de 12 anos.
+Regras na seção 3 da business. Fluxo de produção na seção 4.2. Todas as skins deste catálogo são grátis (as skins VIP entram na etapa 11) e têm aparência de 12 anos.
+
+O nome da skin no jogo é o nome genérico do seu estilo (coluna Estilo), mostrado no cartão da tela Escolha seu personagem. O retrato de cada skin vem da folha `.claude/artifacts/characters/retratos.png`, fornecida pelo responsável, recortada em `assets/characters/<sexo>/<número>_portrait.png`.
 
 Cada skin tem um estilo e uma cor dominante próprios. Juntas, as 10 cobrem a roda de cores e vários gostos, sempre com aparência de 12 anos. As skins gratuitas são padrão: só roupa simples do dia a dia, sem acessórios (óculos, fones, bonés, faixas, bijuterias, mochilas). Acessórios e extras ficam para as skins pagas, no futuro.
 
@@ -12,10 +14,10 @@ Cada skin tem um estilo e uma cor dominante próprios. Juntas, as 10 cobrem a ro
 | `boy_04` | gamer | roxo | morena, oliva | liso preto curto com franja lateral | moletom roxo com um pequeno coração pixelado, calça jogger preta, tênis roxo e branco | pronta, animada, no app |
 | `boy_05` | aventureiro | verde-oliva | morena acobreada, traços indígenas brasileiros | liso preto até o queixo | jaqueta leve verde-oliva aberta sobre camiseta laranja, bermuda cáqui, tênis marrom | pronta, animada, no app |
 | `girl_01` | casual | coral e creme | morena | castanho ondulado em chanel com franja de lado | camiseta creme com estrela coral, shorts grafite dobrado, meias coral, tênis | pronta, animada, no app |
-| `girl_02` | artística | lilás | negra retinta | crespo volumoso (black power) | jardineira jeans curta sobre camiseta lilás, tênis branco | aguardando imagem |
-| `girl_03` | esportiva | azul-céu | branca com sardas | ruivo liso em rabo de cavalo alto | jaqueta esportiva azul-céu, shorts de corrida azul-marinho, meias brancas, tênis de corrida branco e azul | aguardando imagem |
-| `girl_04` | urbana | rosa | parda | cacheado longo e solto | moletom rosa largo, calça jeans clara de perna larga, tênis branco robusto | aguardando imagem |
-| `girl_05` | estudiosa | azul-marinho | clara, traços asiáticos (descendência japonesa) | preto liso longo com franja reta | cardigã azul-marinho sobre camisa polo branca, saia-short plissada azul-marinho, tênis branco | aguardando imagem |
+| `girl_02` | artística | lilás | negra retinta | crespo volumoso (black power) | jardineira jeans curta sobre camiseta lilás, tênis branco | pronta, animada, no app |
+| `girl_03` | esportiva | azul-céu | branca com sardas | ruivo liso em rabo de cavalo alto | jaqueta esportiva azul-céu, shorts de corrida azul-marinho, meias brancas, tênis de corrida branco e azul | imagem pronta, aguardando créditos do Tripo |
+| `girl_04` | urbana | rosa | parda | cacheado longo e solto | moletom rosa largo, calça jeans clara de perna larga, tênis branco robusto | imagem pronta, aguardando créditos do Tripo |
+| `girl_05` | estudiosa | azul-marinho | clara, traços asiáticos (descendência japonesa) | preto liso longo com franja reta | cardigã azul-marinho sobre camisa polo branca, saia-short plissada azul-marinho, tênis branco | imagem pronta, aguardando créditos do Tripo |
 
 ## Prompt-base da imagem de referência
 
@@ -69,7 +71,7 @@ Aparência e roupa em inglês, por skin:
 
 1. O responsável gera a imagem com o prompt-base e salva em `.claude/artifacts/characters/<sexo>/<número>.png`.
 2. O agente gera o modelo no Tripo pelo MCP `tripo` com as configurações fixas da seção 4.2 da business: imagem para 3D, modelo P2.0, uma geração, malha Smart com topologia quad nova e 5.000 polígonos, completar com IA, textura 2K com iluminação e PBR.
-3. O agente gera o ZIP para o Mixamo em `resources/tripo/characters/<sexo>/<número>_mixamo_upload.zip`.
+3. O agente gera o ZIP para o Mixamo em `resources/mixamo/characters/<sexo>/<número>/upload.zip`.
 4. O responsável sobe o ZIP no Mixamo, marca os pontos e baixa só o `idle` (Breathing Idle) com a malha em `resources/mixamo/characters/<sexo>/<número>/`. A skin de referência de cada sexo (`boy_01` nos meninos e `girl_01` nas meninas) tem as 8 animações baixadas. Na pasta do Mixamo, só as referências guardam as 8. As outras skins guardam só o `idle`. O script copia as outras 7 da referência. Um clipe que der interseção naquele personagem é baixado no Mixamo só para ele.
 5. O agente monta `assets/characters/<sexo>/<número>.glb`.
 

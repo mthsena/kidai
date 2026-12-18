@@ -20,9 +20,9 @@ class WorldPerformancePanelWidget extends StatelessWidget {
     final bool onTarget = performance.p95Ms <= WorldPerformanceConfig.frameBudgetMs * 1.1;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: ThemeColorsConfig.surfaceTranslucent,
+        color: ThemeColorsConfig.glass,
         borderRadius: BorderRadius.circular(ThemeSizesConfig.radiusSm),
-        border: Border.all(color: ThemeColorsConfig.outline, width: ThemeSizesConfig.borderWidth),
+        border: Border.all(color: ThemeColorsConfig.glassBorder, width: ThemeSizesConfig.borderWidth),
       ),
       child: Padding(
         padding: const EdgeInsets.all(ThemeSizesConfig.spaceMd),

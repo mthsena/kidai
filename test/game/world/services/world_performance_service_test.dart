@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kidai/game/world/configs/world_performance_config.dart';
-import 'package:kidai/game/world/models/world_performance_model.dart';
-import 'package:kidai/game/world/services/world_performance_service.dart';
+import 'package:skooland/game/world/configs/world_performance_config.dart';
+import 'package:skooland/game/world/models/world_performance_model.dart';
+import 'package:skooland/game/world/services/world_performance_service.dart';
 
 void main() {
   test('calcula FPS, média, 95% e pior quadro da janela', () {

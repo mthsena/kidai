@@ -14,6 +14,7 @@ import '../../../core/render/services/render_orbit_camera_service.dart';
 import '../../character/models/character_animation_model.dart';
 import '../../character/models/character_animator_model.dart';
 import '../../character/models/character_loaded_model.dart';
+import '../../character/models/character_skin_model.dart';
 import '../../character/services/character_animation_service.dart';
 import '../../character/services/character_model_service.dart';
 import '../configs/world_avatar_config.dart';
@@ -22,6 +23,7 @@ import '../configs/world_performance_config.dart';
 import '../configs/world_scene_config.dart';
 import '../configs/world_texts_config.dart';
 import '../configs/world_tour_config.dart';
+import '../models/world_nameplate_model.dart';
 import '../models/world_performance_model.dart';
 import '../models/world_prop_model.dart';
 import 'world_avatar_action_service.dart';
@@ -84,8 +86,8 @@ class WorldSceneService {
     const PreloadProgressModel(value: 0, step: WorldTextsConfig.loadingWorld),
   );
   int _warmupFrames = 0;
+  CharacterSkin _skin = CharacterSkin.boy01;
   late final three.Object3D _avatar;
-  late final three.Mesh _marker;
   late final CharacterAnimatorModel _animator;
   int _playedVersion = -1;
   int _previousActionKeys = 0;
@@ -94,7 +96,14 @@ class WorldSceneService {
   bool _reducedMotion = false;
   double _stickX = 0;
   double _stickY = 0;
-  final ValueNotifier<bool> running = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> running = ValueNotifier<bool>(true);
+  final ValueNotifier<WorldNameplateModel> nameplate = ValueNotifier<WorldNameplateModel>(
+    WorldNameplateModel.hidden(),
+  );
+  final three.Vector3 _nameplatePoint = three.Vector3();
+  late final three.PerspectiveCamera _camera;
+  late three.Object3D _nameplateAnchor;
+  bool _avatarLoaded = false;
   bool _ready = false;
 
   WorldSceneService({
@@ -123,9 +132,11 @@ class WorldSceneService {
 
   Future<void> setup({
     required three.ThreeJS threeJs,
+    required CharacterSkin skin,
     required bool reducedMotion,
   }) async {
     final Stopwatch stopwatch = Stopwatch()..start();
+    _skin = skin;
     final three.Scene scene = three.Scene();
     final three.PerspectiveCamera camera = cameraService.buildCamera(
       orbit: WorldSceneConfig.orbit,
@@ -134,6 +145,7 @@ class WorldSceneService {
     threeJs.scene = scene;
     threeJs.camera = camera;
     _threeJs = threeJs;
+    _camera = camera;
     try {
       await _report(value: 0.1, step: WorldTextsConfig.loadingWorld);
       lightingService.addSky(
@@ -148,16 +160,16 @@ class WorldSceneService {
       for (final WorldPropModel prop in props) {
         scene.add(propBuilderService.buildProp(prop: prop));
       }
-      _marker = propBuilderService.buildTapMarker();
-      scene.add(_marker);
       await _report(value: 0.4, step: WorldTextsConfig.loadingAvatar);
-      final CharacterLoadedModel loaded = await modelService.load(skin: WorldAvatarConfig.skin);
+      final CharacterLoadedModel loaded = await modelService.load(skin: _skin);
       _avatar = loaded.scene;
       scene.add(_avatar);
+      _avatarLoaded = true;
+      _nameplateAnchor = _findNameplateAnchor();
       await _report(value: 0.65, step: WorldTextsConfig.loadingAnimations);
       _animator = animationService.prepare(loaded: loaded);
       if (!_animator.hasAnimations) {
-        throw NotifierFailure('world_avatar_animations_missing skin=${WorldAvatarConfig.skin.skinId}');
+        throw NotifierFailure('world_avatar_animations_missing skin=${_skin.skinId}');
       }
       motionService.reset(
         x: WorldSceneConfig.avatarX,
@@ -186,7 +198,7 @@ class WorldSceneService {
       threeJs.addAnimationEvent(_update);
       logService.send(
         'world_scene_ready props=${props.length} meshes=${propBuilderService.meshCount + modelService.meshCount} '
-        'materials=${materialService.materialCount} skin=${WorldAvatarConfig.skin.skinId} '
+        'materials=${materialService.materialCount} skin=${_skin.skinId} '
         'reduced_motion=$reducedMotion viewport=${threeJs.width.round()}x${threeJs.height.round()} '
         'setup_ms=${stopwatch.elapsedMilliseconds}',
       );
@@ -229,7 +241,6 @@ class WorldSceneService {
       return;
     }
     motionService.reset(x: WorldTourConfig.startX, z: WorldTourConfig.startZ, heading: WorldTourConfig.startHeading);
-    _marker.visible = false;
     cameraService.follow(x: motionService.x, y: WorldSceneConfig.cameraTargetHeight, z: motionService.z);
     cameraService.rotateYaw(angle: _behindDifference());
     performanceService.reset();
@@ -265,42 +276,11 @@ class WorldSceneService {
     if (!_ready) {
       return;
     }
-    if (action.isGesture) {
-      motionService.cancelTarget();
-    }
     final bool accepted = actionService.request(action: action, moving: _manualInput || motionService.isMoving);
     if (accepted && action == CharacterAnimation.jump) {
       motionService.jumpBoost();
     }
     logService.send('world_avatar_action action=${action.clipName} accepted=$accepted');
-  }
-
-  void tapAt({
-    required double screenX,
-    required double screenY,
-    required double width,
-    required double height,
-  }) {
-    if (!_ready) {
-      return;
-    }
-    final three.Vector3? point = cameraService.groundPoint(
-      screenX: screenX,
-      screenY: screenY,
-      width: width,
-      height: height,
-    );
-    if (point == null) {
-      return;
-    }
-    motionService.setTarget(x: point.x, z: point.z);
-    _marker.position.x = motionService.targetX;
-    _marker.position.z = motionService.targetZ;
-    _marker.visible = true;
-    logService.send(
-      'world_avatar_tap_target x=${motionService.targetX.toStringAsFixed(2)} '
-      'z=${motionService.targetZ.toStringAsFixed(2)}',
-    );
   }
 
   void _update(double delta) {
@@ -314,7 +294,7 @@ class WorldSceneService {
     final double manualTurn = (_stickX + _axis(keys: keys, positive: _rightKeys, negative: _leftKeys)).clamp(-1, 1);
     _manualInput =
         manualThrottle.abs() > WorldAvatarConfig.inputDeadZone || manualTurn.abs() > WorldAvatarConfig.inputDeadZone;
-    if (tourService.isActive && (_manualInput || motionService.hasTarget)) {
+    if (tourService.isActive && _manualInput) {
       _stopTour(reason: 'player_input');
     }
     tourService.update(delta: delta, heading: motionService.heading);
@@ -339,11 +319,10 @@ class WorldSceneService {
       running: running,
       airborne: actionService.isJumping,
     );
-    _marker.visible = motionService.hasTarget;
     actionService.update(
       delta: delta,
       moving: motionService.isMoving,
-      steering: _manualInput || motionService.hasTarget,
+      steering: _manualInput,
       running: running,
     );
     _placeAvatar();
@@ -360,6 +339,37 @@ class WorldSceneService {
     _restoreCamera(delta: delta);
     cameraService.update(delta: delta);
     _animator.mixer.update(delta);
+    _publishNameplate();
+  }
+
+  three.Object3D _findNameplateAnchor() {
+    final List<three.Object3D> anchors = [];
+    _avatar.traverse((three.Object3D node) {
+      if (node.name == WorldSceneConfig.nameplateBone) {
+        anchors.add(node);
+      }
+    });
+    if (anchors.isEmpty) {
+      throw NotifierFailure('world_nameplate_bone_missing skin=${_skin.skinId}');
+    }
+    return anchors.first;
+  }
+
+  void _publishNameplate() {
+    _camera.updateMatrixWorld();
+    _nameplateAnchor.getWorldPosition(_nameplatePoint);
+    _nameplatePoint.y += WorldSceneConfig.nameplateGap;
+    _nameplatePoint.project(_camera);
+    final bool visible = _nameplatePoint.z < 1 && _nameplatePoint.x.abs() <= 1 && _nameplatePoint.y.abs() <= 1;
+    final double x = (_nameplatePoint.x + 1) / 2;
+    final double y = (1 - _nameplatePoint.y) / 2;
+    final WorldNameplateModel current = nameplate.value;
+    if (current.visible == visible &&
+        (current.x - x).abs() < WorldSceneConfig.nameplateMinMove &&
+        (current.y - y).abs() < WorldSceneConfig.nameplateMinMove) {
+      return;
+    }
+    nameplate.value = WorldNameplateModel(x: x, y: y, visible: visible);
   }
 
   void _measure({
@@ -518,9 +528,9 @@ class WorldSceneService {
     final double duration = animationService.durationOf(animator: _animator, animation: animation);
     switch (animation) {
       case CharacterAnimation.walk:
-        return speed * duration / WorldAvatarConfig.skin.walkCycleMeters;
+        return speed * duration / _skin.walkCycleMeters;
       case CharacterAnimation.run:
-        return speed * duration / WorldAvatarConfig.skin.runCycleMeters;
+        return speed * duration / _skin.runCycleMeters;
       case CharacterAnimation.jump:
         return WorldAvatarConfig.jumpTimeScale;
       case CharacterAnimation.idle:
@@ -546,8 +556,11 @@ class WorldSceneService {
     if (_ready) {
       animationService.stop(animator: _animator);
     }
+    if (_avatarLoaded) {
+      _avatar.removeFromParent();
+    }
     _ready = false;
-    running.value = false;
+    running.value = true;
     cameraService.dispose();
     propBuilderService.dispose();
     materialService.dispose();

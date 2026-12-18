@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kidai/core/theme/configs/theme_colors_config.dart';
-import 'package:kidai/game/world/configs/world_palette_config.dart';
+import 'package:skooland/core/theme/configs/theme_colors_config.dart';
+import 'package:skooland/game/world/configs/world_palette_config.dart';
 
 void main() {
   int opaque(int rgb) {

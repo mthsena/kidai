@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../configs/theme_colors_config.dart';
 import '../configs/theme_sizes_config.dart';
 import '../models/theme_button_variant_model.dart';
+import 'theme_glossy_widget.dart';
 
 class ThemeIconButtonWidget extends StatelessWidget {
   final IconData icon;
@@ -26,23 +26,14 @@ class ThemeIconButtonWidget extends StatelessWidget {
         button: true,
         label: semanticLabel,
         excludeSemantics: true,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: ThemeColorsConfig.outline,
-                offset: Offset(0, ThemeSizesConfig.buttonDepth),
-              ),
-            ],
-          ),
+        child: ThemeGlossyWidget(
+          color: variant.backgroundOf(enabled: true),
+          radius: ThemeSizesConfig.touchTarget,
+          depth: ThemeSizesConfig.buttonDepth,
           child: Material(
-            color: variant.backgroundOf(enabled: true),
-            clipBehavior: Clip.antiAlias,
-            shape: const CircleBorder(
-              side: BorderSide(color: ThemeColorsConfig.outline, width: ThemeSizesConfig.borderWidth),
-            ),
+            type: MaterialType.transparency,
             child: InkWell(
+              customBorder: const CircleBorder(),
               onTap: onPressed,
               child: SizedBox.square(
                 dimension: ThemeSizesConfig.touchTarget,

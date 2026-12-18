@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kidai/game/world/configs/world_avatar_config.dart';
-import 'package:kidai/game/world/models/world_point_model.dart';
-import 'package:kidai/game/world/services/world_avatar_motion_service.dart';
+import 'package:skooland/game/world/configs/world_avatar_config.dart';
+import 'package:skooland/game/world/models/world_point_model.dart';
+import 'package:skooland/game/world/services/world_avatar_motion_service.dart';
 
 void main() {
   late WorldAvatarMotionService service;
@@ -101,21 +101,6 @@ void main() {
   test('parado, o pulo não dá impulso', () {
     service.jumpBoost();
     expect(service.speed, 0);
-  });
-
-  test('chega ao destino tocado virando no caminho, desacelera e para', () {
-    service.setTarget(x: 3, z: 9);
-    drive(frames: 360);
-    expect(service.x, closeTo(3, WorldAvatarConfig.arriveDistance));
-    expect(service.z, closeTo(9, WorldAvatarConfig.arriveDistance));
-    expect(service.hasTarget, isFalse);
-    expect(service.heading, greaterThan(0));
-  });
-
-  test('qualquer comando cancela o destino tocado', () {
-    service.setTarget(x: 5, z: 8);
-    drive(frames: 1, turn: 1);
-    expect(service.hasTarget, isFalse);
   });
 
   test('ignora entrada dentro da zona morta', () {

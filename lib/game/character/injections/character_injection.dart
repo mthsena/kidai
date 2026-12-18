@@ -6,10 +6,14 @@ import '../../../core/render/services/render_material_service.dart';
 import '../../../core/render/services/render_orbit_camera_service.dart';
 import '../../../core/render/services/render_toon_gradient_service.dart';
 import '../services/character_animation_service.dart';
+import '../services/character_model_cache_service.dart';
 import '../services/character_model_service.dart';
 import '../services/character_preview_service.dart';
 
 void loadCharacterInjections() {
+  injection.registerSingleton<CharacterModelCacheService>(() {
+    return CharacterModelCacheService(preloadService: injection.get<PreloadAssetService>());
+  });
   injection.registerDependency<CharacterPreviewService>(() {
     final RenderMaterialService materialService = RenderMaterialService(
       gradientService: RenderToonGradientService(),
@@ -21,7 +25,7 @@ void loadCharacterInjections() {
       cameraService: RenderOrbitCameraService(),
       modelService: CharacterModelService(
         materialService: materialService,
-        preloadService: injection.get<PreloadAssetService>(),
+        cacheService: injection.get<CharacterModelCacheService>(),
       ),
       animationService: CharacterAnimationService(),
     );

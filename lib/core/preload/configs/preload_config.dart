@@ -4,4 +4,5 @@ abstract final class PreloadConfig {
   static const double barWidth = 360;
   static const double barHeight = 28;
   static const double titleSpacing = 28;
+  static const Duration messageInterval = Duration(milliseconds: 3500);
 }

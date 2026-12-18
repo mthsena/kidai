@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kidai/core/theme/configs/theme_colors_config.dart';
-import 'package:kidai/core/theme/services/theme_contrast_service.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skooland/core/theme/configs/theme_colors_config.dart';
+import 'package:skooland/core/theme/services/theme_contrast_service.dart';
 
 void main() {
   final ThemeContrastService service = ThemeContrastService();

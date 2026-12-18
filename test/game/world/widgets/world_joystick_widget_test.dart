@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kidai/game/world/widgets/world_joystick_widget.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skooland/game/world/widgets/world_joystick_widget.dart';
 
 void main() {
   testWidgets('envia a direção ao arrastar e zera ao soltar', (WidgetTester tester) async {

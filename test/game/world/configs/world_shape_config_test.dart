@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kidai/game/world/configs/world_shape_config.dart';
-import 'package:kidai/game/world/models/world_prop_model.dart';
-import 'package:kidai/game/world/models/world_shape_part_model.dart';
+import 'package:skooland/game/world/configs/world_shape_config.dart';
+import 'package:skooland/game/world/models/world_prop_model.dart';
+import 'package:skooland/game/world/models/world_shape_part_model.dart';
 
 void main() {
   test('define peças com escala positiva para todos os tipos de objeto', () {

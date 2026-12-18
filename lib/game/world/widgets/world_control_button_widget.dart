@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/configs/theme_colors_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
+import '../../../core/theme/widgets/theme_glossy_widget.dart';
 
 class WorldControlButtonWidget extends StatelessWidget {
   final IconData icon;
@@ -30,23 +31,14 @@ class WorldControlButtonWidget extends StatelessWidget {
         toggled: active,
         label: semanticLabel,
         excludeSemantics: true,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: ThemeColorsConfig.outline,
-                offset: Offset(0, ThemeSizesConfig.buttonDepth),
-              ),
-            ],
-          ),
+        child: ThemeGlossyWidget(
+          color: active ? ThemeColorsConfig.secondary : ThemeColorsConfig.surface,
+          radius: size,
+          depth: ThemeSizesConfig.buttonDepth,
           child: Material(
-            color: active ? ThemeColorsConfig.secondary : ThemeColorsConfig.surfaceTranslucent,
-            clipBehavior: Clip.antiAlias,
-            shape: const CircleBorder(
-              side: BorderSide(color: ThemeColorsConfig.outline, width: ThemeSizesConfig.borderWidth),
-            ),
+            type: MaterialType.transparency,
             child: InkWell(
+              customBorder: const CircleBorder(),
               onTap: onPressed,
               child: SizedBox.square(
                 dimension: size,

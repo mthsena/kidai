@@ -660,7 +660,7 @@ def export_mixamo_upload(skin_id):
     lines = [f"map_Kd {skin_id}_basecolor.png" if line.startswith("map_Kd") else line for line in lines]
     with open(material_path, "w") as handle:
         handle.write("\n".join(lines) + "\n")
-    archive = skin_path(RAW_DIR, skin_id, "_mixamo_upload.zip")
+    archive = os.path.join(skin_path(MIXAMO_DIR, skin_id), "upload.zip")
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
         for name in sorted(os.listdir(folder)):
             bundle.write(os.path.join(folder, name), name)

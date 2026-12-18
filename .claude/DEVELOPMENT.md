@@ -120,5 +120,5 @@ lib/
 - Pequenas animações suaves e sutis são bem vindas.
 - Padrões visuais obrigatórios:
   - Inputs com labels e ícones prefixados.
-  - Botões modernos.
+  - Botões modernos, em formulários só com labels, e botões de ação só com ícones.
   - Utilizar `skeletonizer` para loading, não usar spinner simples.

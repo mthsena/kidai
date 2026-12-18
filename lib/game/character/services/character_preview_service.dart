@@ -22,8 +22,13 @@ class CharacterPreviewService {
   final CharacterAnimationService animationService;
   final Map<CharacterSkin, three.Object3D> _models = {};
   final Map<CharacterSkin, CharacterAnimatorModel> _animators = {};
-  CharacterSkin _visibleSkin = CharacterSkin.values.first;
   final List<three.BufferGeometry> _geometries = [];
+  CharacterSkin _visibleSkin = CharacterSkin.values.first;
+  bool _hasVisible = false;
+  double _horizontalShift = 0;
+  double _viewWidth = 0;
+  double _viewHeight = 0;
+  double _appliedShift = 0;
 
   CharacterPreviewService({
     required this.logService,
@@ -40,7 +45,7 @@ class CharacterPreviewService {
 
   Future<void> setup({
     required three.ThreeJS threeJs,
-    required CharacterSkin initialSkin,
+    required List<CharacterSkin> skins,
     required bool reducedMotion,
   }) async {
     final Stopwatch stopwatch = Stopwatch()..start();
@@ -52,19 +57,29 @@ class CharacterPreviewService {
     threeJs.scene = scene;
     threeJs.camera = camera;
     try {
-      lightingService.addSky(
-        scene: scene,
-        fogColor: CharacterPreviewConfig.fogColor,
-        fogNear: CharacterPreviewConfig.fogNear,
-        fogFar: CharacterPreviewConfig.fogFar,
-      );
+      scene.background = three.Color.fromHex32(CharacterPreviewConfig.backgroundColor);
       lightingService.addLights(scene: scene, shadowExtent: CharacterPreviewConfig.shadowExtent);
-      scene.add(_buildGround());
-      for (final CharacterSkin skin in CharacterSkin.values) {
+      scene.add(
+        _pedestalPart(
+          radius: CharacterPreviewConfig.pedestalBaseRadius,
+          height: CharacterPreviewConfig.pedestalBaseHeight,
+          color: CharacterPreviewConfig.pedestalBaseColor,
+          top: -CharacterPreviewConfig.pedestalTopHeight,
+        ),
+      );
+      scene.add(
+        _pedestalPart(
+          radius: CharacterPreviewConfig.pedestalTopRadius,
+          height: CharacterPreviewConfig.pedestalTopHeight,
+          color: CharacterPreviewConfig.pedestalTopColor,
+          top: 0,
+        ),
+      );
+      for (final CharacterSkin skin in skins) {
         final CharacterLoadedModel loaded = await modelService.load(skin: skin);
         final three.Object3D model = loaded.scene;
         model.rotation.y = CharacterPreviewConfig.modelRotationY;
-        model.visible = skin == initialSkin;
+        model.visible = false;
         _models[skin] = model;
         _animators[skin] = animationService.prepare(loaded: loaded);
         scene.add(model);
@@ -75,20 +90,27 @@ class CharacterPreviewService {
         listenableKey: threeJs.globalKey,
         reducedMotion: reducedMotion,
       );
-      _visibleSkin = initialSkin;
-      play(animation: CharacterAnimation.idle);
       threeJs.addAnimationEvent((double delta) {
+        _applyShift(threeJs: threeJs, camera: camera);
         cameraService.update(delta: delta);
-        _animators[_visibleSkin]?.mixer.update(delta);
+        if (_hasVisible) {
+          _animators[_visibleSkin]?.mixer.update(delta);
+        }
       });
       logService.send(
         'character_preview_ready models=${_models.length} meshes=${modelService.meshCount} '
-        'skin=${initialSkin.skinId} reduced_motion=$reducedMotion setup_ms=${stopwatch.elapsedMilliseconds}',
+        'reduced_motion=$reducedMotion setup_ms=${stopwatch.elapsedMilliseconds}',
       );
     } catch (error, stackTrace) {
       logService.send('character_preview_setup_failed setup_ms=${stopwatch.elapsedMilliseconds} error=$error');
       throw NotifierFailure(error.toString(), stackTrace);
     }
+  }
+
+  void setHorizontalShift({
+    required double pixels,
+  }) {
+    _horizontalShift = pixels;
   }
 
   void show({
@@ -97,64 +119,79 @@ class CharacterPreviewService {
     for (final MapEntry<CharacterSkin, three.Object3D> entry in _models.entries) {
       entry.value.visible = entry.key == skin;
     }
+    final bool changed = !_hasVisible || _visibleSkin != skin;
     _visibleSkin = skin;
-    logService.send('character_preview_skin_changed skin=${skin.skinId}');
-  }
-
-  bool hasAnimations({
-    required CharacterSkin skin,
-  }) {
-    return _animators[skin]?.hasAnimations ?? false;
+    _hasVisible = _models.containsKey(skin);
+    if (changed) {
+      logService.send('character_preview_skin_changed skin=${skin.skinId}');
+    }
   }
 
   void play({
     required CharacterAnimation animation,
   }) {
     final CharacterAnimatorModel? animator = _animators[_visibleSkin];
-    if (animator == null) {
+    if (!_hasVisible || animator == null) {
       return;
     }
-    final bool played = animationService.play(
+    animationService.play(
       animator: animator,
       animation: animation,
       fadeSeconds: CharacterPreviewConfig.animationFadeSeconds,
       timeScale: 1,
       startRatio: 0,
     );
-    if (!played) {
-      return;
-    }
-    logService.send('character_preview_animation skin=${_visibleSkin.skinId} animation=${animation.clipName}');
   }
 
   void dispose() {
     cameraService.dispose();
-    for (final three.BufferGeometry geometry in _geometries) {
-      geometry.dispose();
+    for (final three.Object3D model in _models.values) {
+      model.removeFromParent();
     }
-    _geometries.clear();
     _models.clear();
     for (final CharacterAnimatorModel animator in _animators.values) {
       animationService.stop(animator: animator);
     }
     _animators.clear();
+    _hasVisible = false;
+    for (final three.BufferGeometry geometry in _geometries) {
+      geometry.dispose();
+    }
+    _geometries.clear();
     materialService.dispose();
   }
 
-  three.Mesh _buildGround() {
+  three.Mesh _pedestalPart({
+    required double radius,
+    required double height,
+    required int color,
+    required double top,
+  }) {
     final three.BufferGeometry geometry = three.CylinderGeometry(
-      CharacterPreviewConfig.groundRadius,
-      CharacterPreviewConfig.groundRadius,
-      CharacterPreviewConfig.groundHeight,
-      CharacterPreviewConfig.groundSegments,
+      radius,
+      radius,
+      height,
+      CharacterPreviewConfig.pedestalSegments,
     );
     _geometries.add(geometry);
-    final three.Mesh ground = three.Mesh(
-      geometry,
-      materialService.toon(color: CharacterPreviewConfig.groundColor),
-    );
-    ground.position.y = -CharacterPreviewConfig.groundHeight / 2;
-    ground.receiveShadow = true;
-    return ground;
+    final three.Mesh mesh = three.Mesh(geometry, materialService.toon(color: color));
+    mesh.position.y = top - height / 2;
+    mesh.receiveShadow = true;
+    return mesh;
+  }
+
+  void _applyShift({
+    required three.ThreeJS threeJs,
+    required three.PerspectiveCamera camera,
+  }) {
+    final double width = threeJs.width;
+    final double height = threeJs.height;
+    if (width == _viewWidth && height == _viewHeight && _horizontalShift == _appliedShift) {
+      return;
+    }
+    _viewWidth = width;
+    _viewHeight = height;
+    _appliedShift = _horizontalShift;
+    camera.setViewOffset(width, height, -_horizontalShift, 0, width, height);
   }
 }

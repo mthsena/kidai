@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kidai/game/character/models/character_animation_model.dart';
-import 'package:kidai/game/world/configs/world_texts_config.dart';
-import 'package:kidai/game/world/widgets/world_hud_widget.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skooland/game/character/models/character_animation_model.dart';
+import 'package:skooland/game/world/configs/world_texts_config.dart';
+import 'package:skooland/game/world/widgets/world_hud_widget.dart';
 
 void main() {
   Future<List<String>> pumpHud({
@@ -36,7 +36,9 @@ void main() {
               events.add(action.clipName);
             },
             onOpenStyleGuide: () {},
-            onOpenCharacterPreview: () {},
+            onExitToSelection: () {
+              events.add('exit');
+            },
           ),
         ),
       ),
@@ -64,5 +66,12 @@ void main() {
     }
     await tester.tap(wave);
     expect(events, ['wave']);
+  });
+
+  testWidgets('não mostra nome no topo e volta para a seleção de personagens', (WidgetTester tester) async {
+    final List<String> events = await pumpHud(tester: tester, isEmoteMenuOpen: false);
+    expect(find.text('Raposa_Azul'), findsNothing);
+    await tester.tap(find.bySemanticsLabel(WorldTextsConfig.backToSelection));
+    expect(events, ['exit']);
   });
 }

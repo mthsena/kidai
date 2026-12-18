@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/configs/theme_colors_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
+import '../../../core/theme/widgets/theme_glossy_widget.dart';
 import '../configs/world_hud_config.dart';
 import '../configs/world_texts_config.dart';
 
@@ -71,25 +72,26 @@ class _WorldJoystickWidgetState extends State<WorldJoystickWidget> {
               Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: ThemeColorsConfig.surfaceTranslucent,
-                  border: Border.all(color: ThemeColorsConfig.outline, width: ThemeSizesConfig.borderWidth),
+                  color: ThemeColorsConfig.glass,
+                  border: Border.all(color: ThemeColorsConfig.glassBorder, width: ThemeSizesConfig.borderWidth),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: ThemeColorsConfig.shadow,
+                      blurRadius: ThemeSizesConfig.shadowBlur,
+                      offset: Offset(0, ThemeSizesConfig.shadowOffset),
+                    ),
+                  ],
                 ),
               ),
               Transform.translate(
                 offset: _knob,
-                child: Container(
-                  width: WorldHudConfig.joystickKnobSize,
-                  height: WorldHudConfig.joystickKnobSize,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
+                child: const SizedBox.square(
+                  dimension: WorldHudConfig.joystickKnobSize,
+                  child: ThemeGlossyWidget(
                     color: ThemeColorsConfig.secondary,
-                    border: Border.all(color: ThemeColorsConfig.outline, width: ThemeSizesConfig.borderWidth),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: ThemeColorsConfig.outline,
-                        offset: Offset(0, ThemeSizesConfig.buttonDepth),
-                      ),
-                    ],
+                    radius: WorldHudConfig.joystickKnobSize,
+                    depth: ThemeSizesConfig.buttonDepth,
+                    child: SizedBox.expand(),
                   ),
                 ),
               ),

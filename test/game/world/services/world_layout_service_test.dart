@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kidai/game/world/configs/world_layout_config.dart';
-import 'package:kidai/game/world/configs/world_scene_config.dart';
-import 'package:kidai/game/world/models/world_prop_model.dart';
-import 'package:kidai/game/world/services/world_layout_service.dart';
+import 'package:skooland/game/world/configs/world_layout_config.dart';
+import 'package:skooland/game/world/configs/world_scene_config.dart';
+import 'package:skooland/game/world/models/world_prop_model.dart';
+import 'package:skooland/game/world/services/world_layout_service.dart';
 
 void main() {
   final WorldLayoutService service = WorldLayoutService();

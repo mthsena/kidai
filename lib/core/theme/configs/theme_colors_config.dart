@@ -19,6 +19,14 @@ abstract final class ThemeColorsConfig {
   static const Color lilac = Color(opaqueAlpha | ThemePaletteConfig.lilac);
   static const Color disabled = Color(opaqueAlpha | ThemePaletteConfig.disabled);
   static const Color onDisabled = Color(opaqueAlpha | ThemePaletteConfig.onDisabled);
-  static const Color outline = ink;
+  static const Color outline = Color(opaqueAlpha | ThemePaletteConfig.beige);
+  static const Color rim = outline;
+  static const Color shadow = Color(0x2E1B2A4E);
+  static const Color glass = Color(0xB8FFFFFF);
+  static const Color glassBorder = Color(0xE6FFFFFF);
+  static const Color highlight = Color(0x66FFFFFF);
+  static const Color highlightClear = Color(0x00FFFFFF);
+  static const Color white = Color(opaqueAlpha | ThemePaletteConfig.white);
+  static const Color nameplateShadow = Color(0xE6000000);
   static const Color sceneLoading = Color(opaqueAlpha | ThemePaletteConfig.sky);
 }

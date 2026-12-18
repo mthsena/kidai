@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kidai/game/world/configs/world_avatar_config.dart';
-import 'package:kidai/game/world/configs/world_tour_config.dart';
-import 'package:kidai/game/world/services/world_avatar_motion_service.dart';
-import 'package:kidai/game/world/services/world_avatar_tour_service.dart';
+import 'package:skooland/game/world/configs/world_avatar_config.dart';
+import 'package:skooland/game/world/configs/world_tour_config.dart';
+import 'package:skooland/game/world/services/world_avatar_motion_service.dart';
+import 'package:skooland/game/world/services/world_avatar_tour_service.dart';
 
 void main() {
   test('percorre as oito direções andando e correndo, com curvas, sem sair da área', () {

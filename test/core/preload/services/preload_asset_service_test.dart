@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kidai/core/preload/services/preload_asset_service.dart';
-import 'package:kidai/game/character/models/character_skin_model.dart';
+import 'package:skooland/core/preload/services/preload_asset_service.dart';
+import 'package:skooland/game/character/models/character_skin_model.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

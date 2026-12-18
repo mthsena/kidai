@@ -24,7 +24,7 @@ O botão do guia visual só aparece no ambiente **stag**.
   - Componentes: botão com ícone e rótulo (principal, secundário, neutro e desabilitado), botão redondo de ícone e painel translúcido. Todos com contorno escuro e sombra sólida, no mesmo traço dos objetos 3D.
 - **Interface sobre a cena 3D:**
   - Botão **Andar/Correr** no canto inferior direito. Por enquanto só troca o estado visual; a movimentação vem na etapa 04.
-  - Botão de paleta no canto superior direito, que abre o **Guia visual do KidLand** com cores, tipografia, botões e escala sobre a cena.
+  - Botão de paleta no canto superior direito, que abre o **Guia visual do SkooLand** com cores, tipografia, botões e escala sobre a cena.
 - **Acessibilidade:** rótulos para leitores de tela nos botões, dica (tooltip) nos botões de ícone e contraste WCAG verificado por testes. Com a redução de movimento ativada, o painel abre sem animação.
 - **Logs:** `world_hud_pace_changed`, `style_guide_opened`, `style_guide_closed` e `style_guide_sample_pressed`.
 

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:three_js/three_js.dart' as three;
 
 import '../../../core/render/services/render_material_service.dart';
-import '../configs/world_avatar_config.dart';
 import '../configs/world_palette_config.dart';
 import '../configs/world_scene_config.dart';
 import '../configs/world_shape_config.dart';
@@ -96,20 +95,6 @@ class WorldPropBuilderService {
       scale: prop.scale,
       rotationY: prop.rotationY,
     );
-  }
-
-  three.Mesh buildTapMarker() {
-    final three.Mesh marker = _flat(
-      geometry: three.RingGeometry(
-        WorldAvatarConfig.markerInnerRadius,
-        WorldAvatarConfig.markerOuterRadius,
-        WorldSceneConfig.groundSegments,
-      ),
-      color: WorldPaletteConfig.tapMarker,
-      height: WorldAvatarConfig.markerHeight,
-    );
-    marker.visible = false;
-    return marker;
   }
 
   void dispose() {

@@ -1,0 +1,348 @@
+import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/env/configs/env_config.dart';
+import '../../../core/injection/configs/injection_config.dart';
+import '../../../core/log/services/log_service.dart';
+import '../../../core/notifier/models/notifier_state.dart';
+import '../../../core/notifier/widgets/notifier_listener.dart';
+import '../../../core/preload/configs/preload_config.dart';
+import '../../../core/theme/configs/theme_colors_config.dart';
+import '../../../core/theme/configs/theme_sizes_config.dart';
+import '../../../game/character/models/character_sex_model.dart';
+import '../../skin_select/screens/skin_select_screen.dart';
+import '../configs/auth_config.dart';
+import '../configs/auth_texts_config.dart';
+import '../cubits/auth_confirm_cubit.dart';
+import '../cubits/auth_resend_code_cubit.dart';
+import '../cubits/auth_sign_in_cubit.dart';
+import '../cubits/auth_sign_up_cubit.dart';
+import '../models/auth_account_model.dart';
+import '../models/auth_mode_model.dart';
+import '../models/auth_pending_model.dart';
+import '../services/auth_field_service.dart';
+import '../widgets/auth_confirm_form_widget.dart';
+import '../widgets/auth_form_widget.dart';
+import '../widgets/auth_sign_in_form_widget.dart';
+import '../widgets/auth_sign_up_form_widget.dart';
+
+class AuthLoginScreen extends StatefulWidget {
+  const AuthLoginScreen({
+    super.key,
+  });
+
+  @override
+  State<AuthLoginScreen> createState() {
+    return _AuthLoginScreenState();
+  }
+}
+
+class _AuthLoginScreenState extends State<AuthLoginScreen> {
+  final LogService _logService = injection.get<LogService>();
+  final AuthFieldService _fieldService = injection.get<AuthFieldService>();
+  final AuthSignInCubit _signInCubit = injection.get<AuthSignInCubit>();
+  final AuthSignUpCubit _signUpCubit = injection.get<AuthSignUpCubit>();
+  final AuthResendCodeCubit _resendCubit = injection.get<AuthResendCodeCubit>();
+  final AuthConfirmCubit _confirmCubit = injection.get<AuthConfirmCubit>();
+  final TextEditingController _nicknameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _codeController = TextEditingController();
+  AuthMode _mode = AuthMode.signIn;
+  CharacterSex _sex = CharacterSex.boy;
+  AuthPendingModel _pending = AuthPendingModel.empty();
+  String _nicknameError = '';
+  String _emailError = '';
+  String _passwordError = '';
+  String _codeError = '';
+  String _message = '';
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _logService.send('auth_login_opened');
+    if (EnvConfig.appEnv == EnvMode.stag) {
+      _emailController.text = AuthConfig.testBoyEmail;
+      _passwordController.text = AuthConfig.testBoyPassword;
+    }
+  }
+
+  @override
+  void dispose() {
+    _nicknameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _codeController.dispose();
+    _signInCubit.close();
+    _signUpCubit.close();
+    _resendCubit.close();
+    _confirmCubit.close();
+    super.dispose();
+  }
+
+  void _changeMode(AuthMode mode) {
+    setState(() {
+      _mode = mode;
+      _message = '';
+      _nicknameError = '';
+      _emailError = '';
+      _passwordError = '';
+      _codeError = '';
+    });
+  }
+
+  void _changeSex(CharacterSex sex) {
+    setState(() {
+      _sex = sex;
+    });
+  }
+
+  void _clearMessage(String value) {
+    if (_message.isEmpty) {
+      return;
+    }
+    setState(() {
+      _message = '';
+    });
+  }
+
+  void _changeNickname(String value) {
+    setState(() {
+      _nicknameError = value.isEmpty ? '' : _fieldService.nicknameError(nickname: value);
+      _message = '';
+    });
+  }
+
+  void _changeEmail(String value) {
+    setState(() {
+      _emailError = value.isEmpty ? '' : _fieldService.emailError(email: value);
+      _message = '';
+    });
+  }
+
+  void _changePassword(String value) {
+    setState(() {
+      _passwordError = value.isEmpty ? '' : _fieldService.passwordError(password: value);
+      _message = '';
+    });
+  }
+
+  void _changeCode(String value) {
+    setState(() {
+      _codeError = value.isEmpty ? '' : _fieldService.codeError(code: value);
+      _message = '';
+    });
+  }
+
+  void _startBusy() {
+    setState(() {
+      _busy = true;
+      _message = '';
+    });
+  }
+
+  void _signIn() {
+    if (_busy) {
+      return;
+    }
+    _startBusy();
+    _signInCubit.signIn(email: _emailController.text, password: _passwordController.text);
+  }
+
+  void _signUp() {
+    if (_busy) {
+      return;
+    }
+    _startBusy();
+    _signUpCubit.signUp(
+      nickname: _nicknameController.text,
+      email: _emailController.text,
+      password: _passwordController.text,
+      sex: _sex,
+    );
+  }
+
+  void _confirm() {
+    if (_busy) {
+      return;
+    }
+    _startBusy();
+    _confirmCubit.confirm(email: _pending.email, code: _codeController.text);
+  }
+
+  void _resend() {
+    if (_busy) {
+      return;
+    }
+    _startBusy();
+    _resendCubit.resend(email: _pending.email);
+  }
+
+  Future<void> _closeGame() async {
+    _logService.send('app_close_requested');
+    if (_isDesktop()) {
+      await ServicesBinding.instance.exitApplication(AppExitType.required);
+      return;
+    }
+    await SystemNavigator.pop();
+  }
+
+  bool _isDesktop() {
+    return defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.linux;
+  }
+
+  void _backToSignUp() {
+    _codeController.clear();
+    _changeMode(AuthMode.signUp);
+  }
+
+  void _onSignedIn(BuildContext context, NotifierState<AuthAccountModel> state) {
+    if (state.status.isPending) {
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _message = state.status.isFailure ? state.message : '';
+    });
+    if (!state.status.isSuccess) {
+      return;
+    }
+    _openSkinSelect(account: state.value);
+  }
+
+  void _onCodeSent(BuildContext context, NotifierState<AuthPendingModel> state) {
+    if (state.status.isPending) {
+      return;
+    }
+    final bool resent = _mode == AuthMode.confirm;
+    setState(() {
+      _busy = false;
+      _message = state.status.isFailure ? state.message : '';
+    });
+    if (!state.status.isSuccess) {
+      return;
+    }
+    _codeController.clear();
+    setState(() {
+      _pending = state.value;
+      _mode = AuthMode.confirm;
+      _codeError = '';
+      _message = resent ? AuthTextsConfig.codeResent : '';
+    });
+  }
+
+  Future<void> _openSkinSelect({
+    required AuthAccountModel account,
+  }) async {
+    await Navigator.of(context).pushReplacement(
+      PageRouteBuilder<void>(
+        pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
+          return SkinSelectScreen(account: account);
+        },
+        transitionDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : PreloadConfig.fadeOut,
+        transitionsBuilder: _buildFade,
+      ),
+    );
+  }
+
+  Widget _buildFade(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return FadeTransition(opacity: animation, child: child);
+  }
+
+  Widget _buildModeForm() {
+    switch (_mode) {
+      case AuthMode.signIn:
+        return AuthSignInFormWidget(
+          emailController: _emailController,
+          passwordController: _passwordController,
+          message: _message,
+          busy: _busy,
+          onChanged: _clearMessage,
+          onSubmit: _signIn,
+        );
+      case AuthMode.signUp:
+        return AuthSignUpFormWidget(
+          nicknameController: _nicknameController,
+          emailController: _emailController,
+          passwordController: _passwordController,
+          nicknameError: _nicknameError,
+          emailError: _emailError,
+          passwordError: _passwordError,
+          sex: _sex,
+          message: _message,
+          busy: _busy,
+          onNicknameChanged: _changeNickname,
+          onEmailChanged: _changeEmail,
+          onPasswordChanged: _changePassword,
+          onSexChanged: _changeSex,
+          onSubmit: _signUp,
+        );
+      case AuthMode.confirm:
+        return AuthConfirmFormWidget(
+          email: _pending.email,
+          demoCode: _pending.code,
+          codeController: _codeController,
+          codeError: _codeError,
+          message: _message,
+          busy: _busy,
+          onCodeChanged: _changeCode,
+          onConfirm: _confirm,
+          onResend: _resend,
+          onBack: _backToSignUp,
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NotifierListener<AuthAccountModel>(
+      notifier: _signInCubit,
+      listener: _onSignedIn,
+      child: NotifierListener<AuthAccountModel>(
+        notifier: _confirmCubit,
+        listener: _onSignedIn,
+        child: NotifierListener<AuthPendingModel>(
+          notifier: _signUpCubit,
+          listener: _onCodeSent,
+          child: NotifierListener<AuthPendingModel>(
+            notifier: _resendCubit,
+            listener: _onCodeSent,
+            child: Scaffold(
+              backgroundColor: ThemeColorsConfig.sky,
+              body: SafeArea(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: ThemeSizesConfig.panelMaxWidth),
+                      child: AuthFormWidget(
+                        title: EnvConfig.appTitle,
+                        mode: _mode,
+                        showTestAccounts: EnvConfig.appEnv == EnvMode.stag,
+                        onModeChanged: _changeMode,
+                        showCloseGame: defaultTargetPlatform != TargetPlatform.iOS,
+                        onCloseGame: _closeGame,
+                        child: _buildModeForm(),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

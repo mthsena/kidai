@@ -72,28 +72,24 @@ class StyleGuidePanelWidget extends StatelessWidget {
                 children: [
                   ThemeButtonWidget(
                     label: StyleGuideTextsConfig.primaryButton,
-                    icon: Icons.play_arrow_rounded,
                     variant: ThemeButtonVariant.primary,
                     enabled: true,
                     onPressed: onSamplePressed,
                   ),
                   ThemeButtonWidget(
                     label: StyleGuideTextsConfig.secondaryButton,
-                    icon: Icons.explore_rounded,
                     variant: ThemeButtonVariant.secondary,
                     enabled: true,
                     onPressed: onSamplePressed,
                   ),
                   ThemeButtonWidget(
                     label: StyleGuideTextsConfig.neutralButton,
-                    icon: Icons.arrow_back_rounded,
                     variant: ThemeButtonVariant.neutral,
                     enabled: true,
                     onPressed: onSamplePressed,
                   ),
                   ThemeButtonWidget(
                     label: StyleGuideTextsConfig.disabledButton,
-                    icon: Icons.lock_rounded,
                     variant: ThemeButtonVariant.primary,
                     enabled: false,
                     onPressed: onSamplePressed,

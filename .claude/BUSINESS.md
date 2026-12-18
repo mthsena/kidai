@@ -1,10 +1,10 @@
-# KidAI — Documento Master
+# SkooLand — Documento Master
 
-**Versão 1.0.0 \| Mundo: KidLand \| Brasil · pt-BR \| Android e iOS**
+**Versão 1.0.0 \| Mundo: SkooLand \| Brasil · pt-BR \| Android e iOS**
 
 ## 1. Visão e princípios
 
-KidAI é um jogo educativo e social multiplayer 3D. KidLand é uma cidade acolhedora onde crianças exploram, escolhem seu personagem, convivem e aprendem jogando. Não é uma plataforma de cursos. Público-alvo principal de 9 a 15 anos, podendo alcançar idades próximas, com conteúdo e proteção adequados à idade. A arte, os textos e a interface falam com essa faixa: maduros o bastante para pré-adolescentes, sem visual de primeira infância.
+SkooLand é um jogo educativo e social multiplayer 3D. O jogo e a cidade onde ele se passa têm o mesmo nome: SkooLand é uma cidade acolhedora onde crianças exploram, escolhem seu personagem, convivem e aprendem jogando. Não é uma plataforma de cursos. Público-alvo principal de 9 a 15 anos, podendo alcançar idades próximas, com conteúdo e proteção adequados à idade. A arte, os textos e a interface falam com essa faixa: maduros o bastante para pré-adolescentes, sem visual de primeira infância.
 
 **Quality First. Content Later.** Priorizar arte, personagens, fluidez, acessibilidade, diversão e estabilidade antes de volume de conteúdo. Segurança e privacidade são requisitos desde o início. O MVP deve ser pequeno, consistente e expansível. Não prometer ausência absoluta de latência ou travamentos: medir e corrigir.
 
@@ -25,16 +25,26 @@ Não há laboratório separado: atividades práticas e experimentos pertencem ao
 
 ## 3. Personagens e skins
 
-Pilar prioritário. O jogador escolhe um personagem predefinido, chamado skin. A skin é um modelo completo, com corpo, rosto, cabelo, roupa e calçados já definidos; não se montam peças nem se trocam cores. A troca de skin é livre e pode ser feita a qualquer momento, com prévia imediata. A escolha fica salva e é sincronizada com os outros jogadores.
+Pilar prioritário. O jogador escolhe um personagem predefinido, chamado skin. A skin é um modelo completo, com corpo, rosto, cabelo, roupa e calçados já definidos; não se montam peças nem se trocam cores. A skin é escolhida na tela "Escolha seu personagem", com prévia imediata, sempre antes de entrar no mapa; dentro do jogo não se muda a aparência. A escolha fica salva e é sincronizada com os outros jogadores.
 
-Por enquanto todas as skins são gratuitas. As skins pagas virão depois, numa etapa própria (etapa 11). Antes de implementá-las, aprovar:
+**Conta e personagem.** A conta é o personagem: não há criação nem exclusão de personagem à parte. O cadastro pede apelido (o nickname), e-mail, senha e o sexo, escolhido só pelos botões Menino e Menina, sem rótulo nem explicação. Ao cadastrar, o jogo envia ao e-mail um código de 6 dígitos; o cadastro só é concluído quando o jogador digita o código certo, e sem confirmação a conta não existe. O login é com e-mail e senha. O e-mail é único. O sexo não muda depois, e a conta só vê e usa as skins do mesmo sexo (`boy_*` ou `girl_*`). A conta nunca é apagada pelo jogo. O fluxo é: carregamento inicial → login ou criação da conta → Escolha seu personagem → Entrar em SkooLand → carregamento de cena → mapa.
 
-- preço e funcionamento da loja;
-- controle dos responsáveis sobre compras;
-- regras das lojas de apps para o público infantil;
+- **Escolha seu personagem** (layout em `.claude/DESIGN.md`, seção 06): é só a seleção de skin para entrar. À esquerda, a prévia 3D da skin escolhida sobre um pedestal, com fundo de céu liso por enquanto (o cenário da cidade entra depois da etapa 14); no canto superior esquerdo, o botão de voltar ao login e o logo SkooLand. À direita, o painel "Escolha seu personagem" com a grade de cartões das skins do sexo da conta, a última skin usada já marcada, e o botão "Entrar em SkooLand". Escolher um cartão atualiza a prévia; Entrar em SkooLand salva a skin e entra no jogo.
+- **Nomes das skins:** cada skin tem um nome genérico do seu estilo (por exemplo Gamer, Despojado, Rico, Nerd, Esportivo), sem nomes próprios; o nome aparece no cartão.
+- **Retratos:** cada cartão mostra o retrato da skin, uma imagem fornecida pelo responsável (não é gerada pelo Blender), em `assets/characters/<sexo>/<número>_portrait.png`, sobre um cartão na cor dominante da skin. Enquanto o retrato não chega, o cartão mostra só a cor e o nome.
+- **Nickname:** informado na criação da conta. De 3 a 16 caracteres, só letras sem acento (A–Z, a–z) e underscore (`_`), sem números, espaços ou outros símbolos. É único no servidor, sem diferenciar maiúsculas de minúsculas. Bloquear palavrões e termos ofensivos. No mundo, o nickname aparece acima da cabeça do personagem, preso ao topo da cabeça do esqueleto para acompanhar a animação, em branco com sombra preta para se destacar sobre qualquer fundo; o nome da skin não aparece no mundo. Só pode ser trocado por conta VIP, no máximo uma vez a cada 3 meses (etapa 11); o nickname antigo fica livre.
+- **Campos do cadastro e do login:** não mostram requisitos nem contadores de caracteres antes da hora. A mensagem de erro aparece abaixo do campo só quando o que foi digitado está errado (tamanho mínimo, formato, símbolos, já em uso etc.).
+- Até o login real (etapa 18), o login é uma tela visual sem servidor: nenhum e-mail é enviado, a tela de confirmação mostra o código de demonstração, e a unicidade do nickname e do e-mail vale só no aparelho. Na etapa 18, o código passa a ser enviado de verdade pelo Supabase Auth. No ambiente stag existem as contas de teste `menino@menino.com` (senha `menino`, apelido Menino) e `menina@menina.com` (senha `menina`, apelido Menina), e o login abre com a conta do menino já preenchida.
+- **Saída do jogo:** no mapa, o botão de escolher personagem volta para Escolha seu personagem; nela, o botão de voltar leva ao login; no login, o botão Fechar encerra o app. No iOS o sistema não permite que o app se feche, então lá o botão Fechar não aparece.
+
+**Skins grátis, skins VIP e assinatura VIP.** Há skins grátis e skins VIP. Qualquer conta escolhe livremente entre as skins grátis do seu sexo a cada entrada. As skins VIP e a troca de nickname só ficam liberadas com a assinatura VIP, de R$ 29,90 por mês com renovação automática; sem VIP ativo, as skins VIP aparecem bloqueadas e a conta volta para uma skin grátis. Por enquanto todas as skins do catálogo são grátis; a assinatura VIP, as skins VIP e a troca de nickname entram numa etapa própria (etapa 11). Antes de implementá-las, aprovar:
+
+- funcionamento da assinatura, do cancelamento e da perda do VIP;
+- controle dos responsáveis sobre a assinatura;
+- regras das lojas de apps para o público infantil e para assinaturas;
 - revisão legal (seção 8).
 
-Skins pagas são só visuais: nunca dão vantagem em aprendizado, XP ou duelos.
+Skins VIP são só visuais: nunca dão vantagem em aprendizado, XP ou duelos.
 
 O catálogo inicial gratuito tem 10 skins: 5 meninos (`boy_01` a `boy_05`) e 5 meninas (`girl_01` a `girl_05`), com aparências diversas. Cada gênero varia:
 
@@ -43,7 +53,7 @@ O catálogo inicial gratuito tem 10 skins: 5 meninos (`boy_01` a `boy_05`) e 5 m
 - **Rosto e altura**, sempre com aparência de 12 anos (todas as skins têm a mesma idade; o público continua de 9 a 15 anos).
 - **Estilo e cor:** cada skin tem um estilo de roupa próprio e atual (casual, esportivo, skatista, gamer, explorador, artístico, urbano, estudioso etc.) e uma cor dominante própria. No catálogo, duas skins não repetem a mesma cor dominante nem o mesmo estilo dentro do mesmo gênero, para cobrir a roda de cores e vários gostos.
 
-No mesmo gênero, duas skins nunca repetem a mesma combinação de tom de pele e tipo de cabelo. Todas as aparências são representadas com o mesmo cuidado, sem estereótipos, e seguem as proporções da seção 4.2. O catálogo, com a descrição de cada skin, fica em `.claude/artifacts/catalogo_skins.md`. As skins gratuitas são padrão: só roupa simples do dia a dia (camiseta, moletom ou jaqueta; bermuda, shorts, calça ou saia-short; meias e tênis), sem acessórios (óculos, fones, bonés, faixas, bijuterias, mochilas) e sem estampas além de um detalhe pequeno e simples. Acessórios, roupas especiais e outros extras ficam exclusivos das skins pagas, que serão implementadas no futuro (etapa 11).
+No mesmo gênero, duas skins nunca repetem a mesma combinação de tom de pele e tipo de cabelo. Todas as aparências são representadas com o mesmo cuidado, sem estereótipos, e seguem as proporções da seção 4.2. O catálogo, com a descrição de cada skin, fica em `.claude/artifacts/catalogo_skins.md`. As skins gratuitas são padrão: só roupa simples do dia a dia (camiseta, moletom ou jaqueta; bermuda, shorts, calça ou saia-short; meias e tênis), sem acessórios (óculos, fones, bonés, faixas, bijuterias, mochilas) e sem estampas além de um detalhe pequeno e simples. Acessórios, roupas especiais e outros extras ficam exclusivos das skins VIP, que serão implementadas no futuro (etapa 11).
 
 ### 3.1 Personagem, câmera e movimentação em tempo real
 
@@ -51,26 +61,24 @@ A câmera livre em terceira pessoa acompanha o avatar em perspectiva. Permitir g
 
 O zoom tem limites moderados: aproxima o suficiente para ver o personagem de perto, sem atravessá-lo, e afasta só o bastante para ver o entorno próximo, sem virar visão aérea. A partir da distância inicial, a faixa de aproximar e a de afastar seguem a proporção 60/40. O zoom é rápido e fluido: a distância desliza suavemente até o valor pedido.
 
-**Controles:** o jogo tem controles completos para celular (toque) e para PC (teclado e mouse), ativos ao mesmo tempo.
+**Controles:** o jogo tem controles completos para celular (toque) e para PC (teclado e mouse), ativos ao mesmo tempo. O avatar só se move pelos direcionais (analógico na tela ou teclado); tocar ou clicar no chão não move o personagem.
 
 - **Celular:**
   - **Direcional:** analógico no canto inferior esquerdo; para cima anda para frente, para baixo dá meia-volta e anda, e para os lados gira o personagem.
   - **Câmera:** segurar e arrastar em qualquer área livre da tela gira a câmera livremente; dois dedos abrindo aproximam e dois dedos fechando afastam.
-  - **Ações:** três botões com ícone no canto inferior direito: correr (um toque liga, outro toque desliga, sem precisar segurar), pular, ao lado do de correr, e emotes, que abre as opções (acenar, dançar, sim, não); tocar numa opção faz o emote e fecha a lista.
-  - **Toque no chão:** um toque rápido em área livre leva o avatar ao ponto escolhido, com um marcador no destino.
+  - **Ações:** três botões com ícone no canto inferior direito: correr (vem ligado por padrão, porque o público gosta de agilidade; um toque desliga para andar devagar e desfilar, outro toque liga de novo, sem precisar segurar), pular, ao lado do de correr, e emotes, que abre as opções (acenar, dançar, sim, não); tocar numa opção faz o emote e fecha a lista.
   - **Transparência:** um botão deixa os controles na tela transparentes, para ver melhor o mundo, sem desativá-los.
 - **PC:**
   - **Movimento:** W anda para frente, S dá meia-volta e anda, A e D giram o personagem (as setas também funcionam); segurar Shift corre.
   - **Ações:** Espaço pula; as teclas numéricas 1, 2, 3, 4… fazem os emotes na ordem da lista (acenar, dançar, sim, não), e novos emotes recebem as teclas seguintes.
   - **Câmera:** arrastar com o mouse (botão esquerdo ou direito) gira só a câmera; a rodinha ou a pinça do trackpad aproximam e afastam.
-  - **Clique no chão:** leva o avatar ao ponto escolhido.
   - **Dicas:** o balão de cada botão na tela mostra a tecla equivalente.
 
 A movimentação e a câmera seguem o estilo World of Warcraft, relativas ao personagem. Para frente anda para onde o personagem olha; para trás o personagem dá meia-volta rápida (cerca de 0,17 s) e anda na nova direção, sem girar a câmera, de modo que, com a câmera mostrando o rosto, ele vem andando em direção a ela; os lados giram o personagem, e a câmera gira junto. A câmera é só o ponto de vista, de cima e por trás, mirando à altura dos ombros e sem inércia: para de girar assim que o jogador solta o arrasto. girá-la, incliná-la ou aproximá-la nunca muda a direção nem o movimento do personagem; quem move e vira o personagem é o direcional ou o teclado. Enquanto o jogador segura e arrasta, a câmera fica onde ele a deixar (por exemplo, mostrando o rosto); ao soltar, ela volta suavemente (cerca de 0,4 s) à posição padrão, atrás do personagem e com a inclinação original, mantendo o zoom escolhido. O toque ou clique no chão leva o avatar ao ponto escolhido, virando-o no caminho. Andar de lado (strafe) fica para quando houver animações laterais. Testar trajetórias curvas, diagonais e ângulos intermediários. Manter a velocidade independente da direção. O passeio automático em oito direções serve para comparar movimentos. No controle manual, o avatar pode assumir qualquer orientação.
 
 Todas as skins usam o mesmo esqueleto humanoide, para que qualquer animação sirva em qualquer skin. Cabelo e roupa fazem parte da malha da skin e acompanham o movimento pelos pesos do esqueleto. Validar ombros, mangas, cotovelos, punhos, joelhos e pés de todos os ângulos, inclusive no zoom máximo. Evitar frestas e interseções entre corpo e roupa.
 
-Iniciar andando. Alternar caminhada e corrida por botão ou correr temporariamente com Shift. Aplicar ambos os ritmos ao teclado, toque e passeio automático. Interpolar poses, preservar a fase da passada nas curvas e mudanças de ritmo e sincronizar os pés com a distância percorrida. Alternar braços e pernas em oposição e flexionar mais os cotovelos na corrida. Ao parar, preservar a última orientação e apoiar ambos os pés. A redução de movimento desativa a respiração no repouso e atenua movimentos da câmera.
+Iniciar correndo: o botão de correr vem ligado. Alternar caminhada e corrida pelo botão; com o botão desligado, segurar Shift corre temporariamente. Aplicar ambos os ritmos ao teclado, toque e passeio automático. Interpolar poses, preservar a fase da passada nas curvas e mudanças de ritmo e sincronizar os pés com a distância percorrida. Alternar braços e pernas em oposição e flexionar mais os cotovelos na corrida. Ao parar, preservar a última orientação e apoiar ambos os pés. A redução de movimento desativa a respiração no repouso e atenua movimentos da câmera.
 
 O conjunto de animações é: repouso, andar, correr, pular, acenar, dançar, sim e não. O repouso é a animação do personagem parado. Pular funciona parado e em movimento, com impulso e aterrissagem. Parado, pula só para cima. Em movimento, o pulo preserva o embalo da caminhada ou da corrida e ganha um impulso para frente, com pouco controle no ar. No chão, acelerar, desacelerar e parar são rápidos (cerca de 0,1 s), como no World of Warcraft: respondem na hora, sem deslizar e sem cortes secos. O embalo longo vale só no ar, durante o pulo. Os gestos locais são Acenar, Dançar, Sim e Não:
 
@@ -82,7 +90,7 @@ Durante o gesto, o avatar mantém a posição e a orientação atuais, sem virar
 **Origem das animações:**
 
 - O esqueleto e as animações vêm do Mixamo (Adobe, gratuito, de uso livre de royalties em jogos). Foi comparado no `boy_01` com o esqueleto e os presets do Tripo, e o Mixamo deu o movimento mais natural.
-- Para cada skin, o responsável envia ao Mixamo o ZIP gerado pelo script (`resources/tripo/characters/<sexo>/<número>_mixamo_upload.zip`, com OBJ, material e textura; o FBX exportado pelo Blender é recusado pelo Mixamo) e marca queixo, pulsos, cotovelos, joelhos e virilha, com o esqueleto padrão de 65 ossos.
+- Para cada skin, o responsável envia ao Mixamo o ZIP gerado pelo script (`resources/mixamo/characters/<sexo>/<número>/upload.zip`, com OBJ, material e textura; o FBX exportado pelo Blender é recusado pelo Mixamo) e marca queixo, pulsos, cotovelos, joelhos e virilha, com o esqueleto padrão de 65 ossos.
 - A skin de referência de cada sexo (`boy_01` para os meninos e `girl_01` para as meninas; quando o conjunto padrão das meninas for definido, a `girl_01` baixa de novo os clipes que mudarem) tem as oito animações baixadas do Mixamo, com a malha (FBX Binary, With Skin, 30 FPS, sem redução de keyframes; In Place em andar e correr), guardadas em `resources/mixamo/characters/<sexo>/<número>/<animacao>.fbx` com os nomes `idle`, `walk`, `run`, `jump`, `wave`, `dance`, `yes` e `no`.
 - Só as skins de referência guardam as oito animações em `resources/mixamo/characters/`. Nas demais skins, o responsável baixa só o `idle` com a malha, que traz o esqueleto e os pesos daquele personagem. O script copia as outras sete animações da skin de referência do mesmo sexo: reproduz a orientação de cada osso e ajusta o deslocamento do quadril pela altura do personagem. No teste com o `boy_02`, a cópia ficou praticamente igual aos clipes baixados do Mixamo. Se um clipe copiado causar interseção de mãos, braços ou roupa num personagem, o responsável baixa só esse clipe no Mixamo para aquela skin, e o arquivo próprio passa a valer no lugar da cópia.
 - As skins gratuitas usam os mesmos clipes do Mixamo, um conjunto para meninos e outro para meninas. O catálogo de skins (`.claude/artifacts/catalogo_skins.md`) lista, para cada animação e sexo, o termo de busca, a posição no resultado (linha e coluna, a partir do canto superior esquerdo) e o nome do clipe. Se os arquivos vierem com o nome do Mixamo (por exemplo `Breathing Idle.fbx`), o agente os renomeia para os nomes curtos.
@@ -98,9 +106,9 @@ Novas animações entram no conjunto só com autorização.
 
 ### 4.1 Referências visuais obrigatórias
 
-Desde a etapa 01, avaliar a fidelidade do KidLand às três referências em conjunto. Cada uma orienta aspectos específicos da experiência.
+Desde a etapa 01, avaliar a fidelidade do SkooLand às três referências em conjunto. Cada uma orienta aspectos específicos da experiência.
 
-| Referência | O que aplicar no KidLand | Como avaliar |
+| Referência | O que aplicar no SkooLand | Como avaliar |
 | --- | --- | --- |
 | PK XD | Cores vivas, formas arredondadas, avatares expressivos, personalização e espaços sociais acolhedores | Distinguir o avatar, a roupa e os pontos de encontro à distância normal de jogo |
 | Pokémon Violet | Exploração livre em terceira pessoa, natureza estilizada e sensação de espaço | Percorrer trilhas, girar a câmera e reconhecer caminhos entre árvores e áreas abertas |
@@ -112,8 +120,9 @@ A pasta `.claude/artifacts/` reúne as referências do projeto, geralmente image
 | --- | --- |
 | `.claude/artifacts/turnaround_menino.png` e `.claude/artifacts/turnaround_menina.png` | Estilo e proporções dos personagens: frente, perfil e costas na mesma escala, acabamento do rosto, cabelo e roupa. Geradas pelo responsável a partir de prompt; análise em `.claude/artifacts/analise_referencia_corpos_base.md` |
 | `.claude/artifacts/characters/<sexo>/<número>.png` | Imagem de referência de cada skin, usada para gerar o modelo no Tripo e para comparar o resultado final |
+| `.claude/artifacts/characters/retratos.png` | Folha de retratos das skins fornecida pelo responsável: meninos 01 a 05 em cima, meninas 01 a 05 embaixo; cada cartão é recortado para `assets/characters/<sexo>/<número>_portrait.png` |
 
-Criar personagens, mapas, edifícios, símbolos e interface originais do KidLand. Usar as referências para orientar proporções, cores, iluminação e movimento. Preservar a identidade própria do jogo e os direitos de terceiros.
+Criar personagens, mapas, edifícios, símbolos e interface originais do SkooLand. Usar as referências para orientar proporções, cores, iluminação e movimento. Preservar a identidade própria do jogo e os direitos de terceiros.
 
 ### 4.2 Acabamento e validação
 
@@ -123,7 +132,7 @@ Criar no Blender cenários estilizados e preparar as skins para o jogo. Manter a
 
 - Tudo que é de personagem se organiza por sexo e número: pasta `boy` ou `girl`, e dentro dela um arquivo ou pasta por personagem, em ordem (`01`, `02`, `03`...). O ID da skin continua `<sexo>_<número>` (por exemplo `boy_01`), usado no código, na rede e nos comandos do script; os arquivos ficam em `<sexo>/<número>`.
 - `assets/` guarda só os arquivos prontos usados pelo app. As skins finais ficam em `assets/characters/<sexo>/<número>.glb`, um arquivo por skin.
-- `resources/` guarda os arquivos de projeto, primeiro por ferramenta e depois por tipo (`resources/<ferramenta>/characters/<sexo>/...`): fontes do Blender em `resources/blender/characters/<sexo>/<número>.blend`, modelos brutos do Tripo e ZIPs para o Mixamo em `resources/tripo/characters/<sexo>/<número>.fbx` e `<número>_mixamo_upload.zip`, e animações baixadas do Mixamo em `resources/mixamo/characters/<sexo>/<número>/`. A pasta `resources/` inteira fica fora do git por causa do tamanho; guardar uma cópia de segurança dela fora do repositório.
+- `resources/` guarda os arquivos de projeto, primeiro por ferramenta e depois por tipo (`resources/<ferramenta>/characters/<sexo>/...`): fontes do Blender em `resources/blender/characters/<sexo>/<número>.blend`, modelos brutos do Tripo em `resources/tripo/characters/<sexo>/<número>.fbx`, e o ZIP de envio ao Mixamo (`upload.zip`) e as animações baixadas de lá em `resources/mixamo/characters/<sexo>/<número>/`. A pasta `resources/` inteira fica fora do git por causa do tamanho; guardar uma cópia de segurança dela fora do repositório.
 
 As skins são geradas pelo Tripo a partir de uma imagem, neste fluxo:
 
@@ -138,7 +147,7 @@ As skins são geradas pelo Tripo a partir de uma imagem, neste fluxo:
 
    O resultado é exportado do Tripo em FBX (com textura embutida, preset Blender) e guardado bruto em `resources/tripo/characters/<sexo>/<número>.fbx`. O FBX é o formato de entrada porque o Mixamo só aceita FBX e o Blender não lê o GLB comprimido (meshopt) do Tripo. Cada geração consome créditos da conta do responsável: gerar de novo só quando o resultado não servir, e informar o motivo.
 4. O agente gera o ZIP para o Mixamo (`build_skin.py -- --mixamo-upload <skin_id>`). O responsável faz o esqueleto no Mixamo e baixa o `idle` com a malha; o script completa as outras animações a partir da skin de referência, conforme a seção 3.1.
-5. O agente monta a skin final com o script versionado `scripts/art/build_skin.py -- --animated <skin_id>`, executado com `blender --background`. O script gera `assets/characters/<sexo>/<número>.glb` e a fonte `resources/blender/characters/<sexo>/<número>.blend`.
+5. O agente monta a skin final com o script versionado `scripts/art/build_skin.py -- --animated <skin_id>`, executado com `blender --background`. O script gera `assets/characters/<sexo>/<número>.glb` e a fonte `resources/blender/characters/<sexo>/<número>.blend`. O retrato da skin é fornecido pelo responsável e salvo em `assets/characters/<sexo>/<número>_portrait.png`.
 
 Todo o processamento é gratuito e feito no Blender:
 
@@ -179,9 +188,9 @@ Duelos de conhecimento na praça com convite, perguntas, respostas, resultado e 
 
 Somente chat global moderado. Não há DM, chat privado, chat de dupla, voz ou vídeo. Canais técnicos de atividades não são canais de conversa. Mural público na praça com cartões, nickname, conquistas e frases positivas. Expressões emocionais opcionais, sem exposição sensível; proposta de usar mensagens predefinidas inicialmente. Moderar antes da distribuição, impedir dados de contato, assédio, discriminação e conteúdo impróprio; denúncias, bloqueio/mute, limites de frequência e revisão humana. Não depender exclusivamente de filtro de palavras.
 
-### 6.1 Identidade sonora de KidLand
+### 6.1 Identidade sonora de SkooLand
 
-A sonorização deve tornar KidLand um lugar cativante e aconchegante, que dê vontade de explorar e ao qual seja gostoso voltar. Música, sons do ambiente e efeitos das ações devem trabalhar juntos para criar uma experiência imersiva. O clima muda com a atividade, mantendo uma identidade musical reconhecível em toda a cidade.
+A sonorização deve tornar SkooLand um lugar cativante e aconchegante, que dê vontade de explorar e ao qual seja gostoso voltar. Música, sons do ambiente e efeitos das ações devem trabalhar juntos para criar uma experiência imersiva. O clima muda com a atividade, mantendo uma identidade musical reconhecível em toda a cidade.
 
 - **Exploração e descanso.** Usar melodias alegres e leves ao explorar e arranjos mais calmos nos espaços de descanso. Deixar pausas para ouvir o ambiente. Na praça, por exemplo, a água do lago ganha presença à medida que a criança se aproxima e se mistura ao som das folhas e dos pássaros.
 - **Movimento e interação.** Sincronizar os passos com o contato dos pés no chão. Variar o ritmo entre caminhada e corrida e o timbre conforme a superfície. Tocar um botão, trocar uma peça de roupa ou concluir um gesto deve produzir uma resposta curta, agradável e satisfatória.
@@ -203,7 +212,7 @@ Estrutura obrigatória do projeto. Dentro de cada módulo de `lib/core/`, `lib/g
     lib/game/world/           # mapa, câmera, colisões
     lib/game/character/       # rig, attachments, animações, compositor
     lib/game/multiplayer/     # conexão e sincronização
-    lib/features/             # auth, skins, institutes, challenges,
+    lib/features/             # auth, skin_select, institutes, challenges,
                               # progression, duels, chat, mural, music, settings
     assets/                   # arquivos prontos usados pelo app (characters/boy|girl/NN.glb, fontes, áudio)
     resources/                # arquivos de projeto por ferramenta: blender/, tripo/, mixamo/ (fora do pacote)
@@ -222,11 +231,13 @@ A pasta `.claude/` guarda o conhecimento do projeto fora do código:
                               # e catálogo de assets
     .claude/skills/           # skills de ferramentas (Blender, three.js etc.), abaixo da business
 
-A interface usa o pacote `material_ui`, substituto do `package:flutter/material.dart` descontinuado no Flutter 3.50, personalizado pelo tema do KidLand em `lib/core/theme/`. A tipografia é a Nunito, fonte variável embutida em `assets/fonts/` com licença OFL, sem download em tempo de execução. Os pesos são definidos no tema pelo eixo `wght`. A paleta é única para a interface e para a cena 3D: os tons-base ficam em `lib/core/theme/configs/theme_palette_config.dart`, e as cores da interface e do mundo derivam deles. A cena só define à parte os tons próprios do cenário, como troncos, folhagens, pedras e pele.
+A interface usa o pacote `material_ui`, substituto do `package:flutter/material.dart` descontinuado no Flutter 3.50, personalizado pelo tema do SkooLand em `lib/core/theme/`. A tipografia é a Nunito, fonte variável embutida em `assets/fonts/` com licença OFL, sem download em tempo de execução. Os pesos são definidos no tema pelo eixo `wght`. A paleta é única para a interface e para a cena 3D: os tons-base ficam em `lib/core/theme/configs/theme_palette_config.dart`, e as cores da interface e do mundo derivam deles. A cena só define à parte os tons próprios do cenário, como troncos, folhagens, pedras e pele.
+
+A interface tem cara de jogo, não de aplicativo: alegre, com cores vivas e muito branco, sem ser exageradamente infantil, com botões e ícones com volume e painéis de vidro. O design completo (direção, cores, tipografia, geometria, componentes, telas, estados, fluxos, roteiro de implementação e aceite) está em `.claude/DESIGN.md`; os valores ficam no código, em `lib/core/theme/`. Todas as telas usam os componentes do tema, para que o estilo seja um só.
 
 O three_js e outras APIs externas que exigem tipos nullable são a única exceção à regra de evitar null da development. Isolar esse uso nos services que adaptam essas APIs e expor somente tipos não nulos ao restante do código.
 
-Modelo de dados proposto: profiles (nickname e skin escolhida), private_accounts (dados restritos), guardian_consents, skins (catálogo, gratuita ou paga), player_skins (skins liberadas por jogador), institutes, challenge_definitions, challenge_sessions, challenge_participants, xp_ledger, progression, duels, chat_messages, mural_posts, reports, moderation_actions. Separar dados públicos e privados. Versionar migrations e catálogo. Usar transações e chaves de idempotência para XP; nunca aceitar resultado ou recompensa arbitrária do cliente. RLS com testes de acesso indevido, credenciais privilegiadas somente no backend. Dados pessoais e consentimento conforme revisão legal.
+Modelo de dados proposto: profiles (conta, que é o personagem: sexo e nickname definidos na criação, nickname único, skin atual, situação VIP e data da última troca de nickname), private_accounts (dados restritos), guardian_consents, skins (catálogo, grátis ou VIP), player_skins (skins liberadas por jogador), institutes, challenge_definitions, challenge_sessions, challenge_participants, xp_ledger, progression, duels, chat_messages, mural_posts, reports, moderation_actions. Separar dados públicos e privados. Versionar migrations e catálogo. Usar transações e chaves de idempotência para XP; nunca aceitar resultado ou recompensa arbitrária do cliente. RLS com testes de acesso indevido, credenciais privilegiadas somente no backend. Dados pessoais e consentimento conforme revisão legal.
 
 ### 7.1 Multiplayer
 
@@ -236,13 +247,13 @@ Proposta inicial: 5–10 atualizações/s por jogador ativo, envio por mudança,
 
 ## 8. Qualidade e segurança
 
-Há dois carregamentos, para que o uso depois não tenha travamentos. O carregamento inicial abre o app e pré-carrega o jogo como um todo (arquivos de todas as skins e, depois, sons e demais recursos globais) antes de mostrar qualquer mapa. O carregamento de cena acontece a cada entrada num mapa ou fase (clareira, praça, institutos): monta o cenário, o avatar e as animações, pré-compila os shaders e espera os primeiros quadros. As duas telas são intuitivas: mostram uma barra que enche de forma contínua conforme o progresso real, com a porcentagem e o passo atual, e somem suavemente ao terminar. Meta 60 FPS em dispositivos compatíveis, frame budget aproximado 16,67 ms; medir em profile/release em aparelhos reais, inclusive de entrada. Cache, atlas, culling, carregamento antecipado, pooling apenas quando necessário, evitar alocações e I/O no update/render, limitar animações fora da câmera. Medir frame times, memória, consumo de rede e estabilidade em sessões prolongadas. No ambiente stag, um painel de desempenho mostra FPS, tempo de quadro (médio, 95% e pior), chamadas de desenho, triângulos, geometrias e texturas, e o passeio automático percorre as oito direções andando e correndo, com curvas e paradas, para comparar movimentos e medir sob carga. Meta de chamadas de desenho abaixo de 100 por quadro. Testar perda de conexão e retorno do background. Orientação horizontal é proposta a confirmar. Interface com áreas de toque amplas, texto legível, contraste, instruções simples, feedback imediato, redução de movimento, controles de áudio e alternativas a sinais apenas sonoros ou cromáticos. Usar semântica Flutter nas interfaces e alternativas acessíveis para interações do mundo.
+Há dois carregamentos, para que o uso depois não tenha travamentos. O carregamento inicial abre o app e prepara o jogo como um todo antes do login, a cada abertura do app: lê os arquivos e monta os modelos 3D de todas as skins dos dois sexos, com esqueleto, animações e texturas, além dos retratos e, depois, sons e demais recursos globais. A abertura fica mais demorada, mas depois do login tudo é imediato: a tela Escolha seu personagem e o carregamento de cena usam cópias dos modelos já montados, que compartilham as texturas, sem montar de novo. O carregamento de cena acontece a cada entrada num mapa ou fase (clareira, praça, institutos): monta o cenário, o avatar e as animações, pré-compila os shaders e espera os primeiros quadros. As duas telas são intuitivas: mostram uma barra que enche de forma contínua conforme o progresso real, com a porcentagem e o passo atual, e somem suavemente ao terminar. Enquanto carregam, mostram frases curtas que se alternam (por enquanto "Que bom que você chegou! Estávamos te esperando..." e "Aqui você aprende enquanto joga.", fixas no app; depois as frases passam a vir do banco de dados para variar) e, no canto inferior direito, pequena, a versão do jogo lida da compilação (pacote `package_info_plus`). Meta 60 FPS em dispositivos compatíveis, frame budget aproximado 16,67 ms; medir em profile/release em aparelhos reais, inclusive de entrada. Cache, atlas, culling, carregamento antecipado, pooling apenas quando necessário, evitar alocações e I/O no update/render, limitar animações fora da câmera. Medir frame times, memória, consumo de rede e estabilidade em sessões prolongadas. No ambiente stag, um painel de desempenho mostra FPS, tempo de quadro (médio, 95% e pior), chamadas de desenho, triângulos, geometrias e texturas, e o passeio automático percorre as oito direções andando e correndo, com curvas e paradas, para comparar movimentos e medir sob carga. Meta de chamadas de desenho abaixo de 100 por quadro. Testar perda de conexão e retorno do background. O jogo é só horizontal, sem modo vertical: o app força a orientação paisagem (e os builds Android e iOS da etapa 35 travam a paisagem no manifesto e no Info.plist). As telas são otimizadas para 16:9. No macOS, a janela abre em 1280×720 e mantém a proporção 16:9 ao redimensionar, com mínimo de 960×540. Interface com áreas de toque amplas, texto legível, contraste, instruções simples, feedback imediato, redução de movimento, controles de áudio e alternativas a sinais apenas sonoros ou cromáticos. Usar semântica Flutter nas interfaces e alternativas acessíveis para interações do mundo.
 
 Proteção infantil desde a fundação: LGPD, ECA e demais normas aplicáveis; revisão jurídica antes do lançamento. Melhor interesse da criança, minimização de dados, participação dos responsáveis e consentimento quando exigido, faixas etárias adequadas, exclusão e retenção limitada, controle de acesso, moderação e resposta a incidentes. Sem publicidade comportamental ou coleta desnecessária. Testes sociais iniciais somente com contas de teste/adultos autorizados; não liberar para crianças antes de validar proteções. Sem exposição pública de idade, localização ou contatos. Não registrar conteúdo sensível desnecessariamente em logs.
 
 ## 9. Protocolo obrigatório de desenvolvimento
 
-Cada etapa tem escopo pequeno, entrega executável e validação manual. Estados: PENDING, IN_PROGRESS, AWAITING_VALIDATION, CHANGES_REQUESTED, APPROVED. Somente o usuário autoriza APPROVED após rodar e testar. Agente implementa apenas etapa atual, executa format/analyze/test e testes pertinentes, informa comandos para rodar, alterações, limitações, decisões e roteiro manual. Não alegar execução que não ocorreu. Registrar feedback, corrigir e repetir; não avançar automaticamente. Mudanças em etapas aprovadas exigem autorização. Sem dependências ou expansão de escopo sem aprovação. Seguir obrigatoriamente as skills de `.claude/skills/` aplicáveis a cada tarefa (Blender, three.js e demais): carregá-las antes de começar, aplicar suas orientações e checklists e informar na entrega quais foram usadas. Quando uma skill contrariar a business, vale a business e o conflito é informado ao usuário.
+Cada etapa tem escopo pequeno, entrega executável e validação manual. Estados: PENDING, IN_PROGRESS, AWAITING_VALIDATION, CHANGES_REQUESTED, BLOCKED, APPROVED. BLOCKED marca uma etapa parada por dependência externa (por exemplo, créditos), com o motivo entre parênteses. Somente o usuário autoriza APPROVED após rodar e testar. Agente implementa apenas etapa atual, executa format/analyze/test e testes pertinentes, informa comandos para rodar, alterações, limitações, decisões e roteiro manual. Não alegar execução que não ocorreu. Registrar feedback, corrigir e repetir; não avançar automaticamente. Mudanças em etapas aprovadas exigem autorização. Sem dependências ou expansão de escopo sem aprovação. Seguir obrigatoriamente as skills de `.claude/skills/` aplicáveis a cada tarefa (Blender, three.js e demais): carregá-las antes de começar, aplicar suas orientações e checklists e informar na entrega quais foram usadas. Quando uma skill contrariar a business, vale a business e o conflito é informado ao usuário.
 
 ## 10. Roadmap executável
 
@@ -254,7 +265,7 @@ Guardar os artefatos, como relatórios de validação, histórico de entregas e 
 
 Plataforma de testes: durante o desenvolvimento, executar e validar somente no macOS (`fvm flutter run -d macos --dart-define-from-file=envs/stag.json`). As medições de desempenho e os testes multiplayer das etapas anteriores à 35 usam o macOS como referência, inclusive com duas instâncias do app. Os builds Android e iOS ficam para a preparação de produção, na etapa 35, quando as medições em aparelhos reais da seção 8 passam a valer.
 
-### Primeiro marco — demonstração local de KidLand
+### Primeiro marco — demonstração local de SkooLand
 
 Priorizar uma partida curta e completa antes da infraestrutura online. Começar pela etapa 01 e antecipar apenas o necessário das etapas abaixo. A numeração da tabela permanece como referência para o MVP completo.
 
@@ -277,20 +288,20 @@ Após a validação manual da demonstração, retomar as entregas pendentes da t
 | 05 | Animações esqueléticas: repouso, andar, correr, pular, acenar, dançar, sim e não | Conferir apoio dos pés, balanço dos braços, pulo, gestos e transições naturais | APPROVED |
 | 06 | Movimentação em 360° e validação da área piloto | Testar curvas, ângulos intermediários e mudanças de ritmo. Comparar com as três referências e medir a meta de 60 FPS em aparelhos compatíveis | APPROVED |
 | 07 | Catálogo de skins gratuitas: 5 meninos | Ver as cinco skins animadas e aprovar diversidade, fidelidade e deformação | APPROVED |
-| 08 | Catálogo de skins gratuitas: 5 meninas | Ver as cinco skins animadas e aprovar diversidade, fidelidade e deformação | PENDING |
-| 09 | Tela de escolha de skin com prévia | Escolher e trocar skins, conferir prévia e facilidade | PENDING |
-| 10 | Persistência local da skin escolhida | Reabrir o app e conferir a skin | PENDING |
-| 11 | Skins pagas e loja | Aprovar regras da seção 3 antes de codificar; testar compra de teste e controle dos responsáveis | PENDING |
+| 08 | Catálogo de skins gratuitas: 5 meninas | Ver as cinco skins animadas e aprovar diversidade, fidelidade e deformação | BLOCKED (incompleta, aguardando créditos do Tripo) |
+| 09 | Login visual (sem servidor) com cadastro por apelido, e-mail, senha e sexo, confirmação do e-mail por código e tela Escolha seu personagem: grade de skins, prévia e Entrar em SkooLand | Criar a conta com nickname, escolher a skin, entrar e voltar; conferir o filtro de skins pelo sexo da conta, as regras do nickname e a semelhança com o `DESIGN.md` | APPROVED |
+| 10 | Persistência local da conta | Reabrir o app e conferir nickname e última skin | PENDING |
+| 11 | Assinatura VIP (R$ 29,90/mês), skins VIP e troca de nickname a cada 3 meses | Aprovar regras da seção 3 antes de codificar; testar assinatura de teste, bloqueio das skins VIP sem VIP, troca de nickname e controle dos responsáveis | PENDING |
 | 12 | Revisão das animações em todas as skins | Rodar as oito animações em cada skin e conferir deformação de cabelo, roupa e mãos | PENDING |
 | 13 | Benchmark de personagens | Visualizar várias skins animadas, avaliar FPS e memória | PENDING |
 | 14 | Conjunto de modelos 3D para a cidade | Comparar terreno, vegetação, fachadas e objetos com a área aprovada | PENDING |
 | 15 | Praça central jogável | Explorar lago, jardim, caminhos e mural físico | PENDING |
 | 16 | Câmera urbana, colisões e interação | Virar esquinas, testar obstáculos, visibilidade do avatar, interação e limites | PENDING |
 | 17 | Ambientação viva e transições | Avaliar água, vegetação, suavidade e conforto | PENDING |
-| 18 | Ambiente Supabase de desenvolvimento, Auth, perfil e acesso | Usar contas de teste, validar permissões e fluxo etário | PENDING |
-| 19 | Persistência Supabase da skin | Trocar dispositivo e recuperar a skin escolhida | PENDING |
+| 18 | Ambiente Supabase de desenvolvimento, Auth com e-mail e senha, envio real do código de confirmação do e-mail, perfil e acesso, com o sexo definido na criação da conta | Usar contas de teste, receber e confirmar o código por e-mail, validar permissões, fluxo etário e o sexo da conta | PENDING |
+| 19 | Persistência Supabase da conta e nickname único no servidor | Trocar de dispositivo e recuperar nickname e skin; tentar um nickname já usado | PENDING |
 | 20 | Presença multiplayer | Entrar com dois dispositivos e ver entrada/saída | PENDING |
-| 21 | Movimento e skin remotos | Caminhar e trocar de skin, conferir atualização em ambos | PENDING |
+| 21 | Movimento e skin remotos | Caminhar, voltar à seleção, entrar com outra skin e conferir a atualização em ambos | PENDING |
 | 22 | Reconexão e carga progressiva | Desligar rede, voltar, medir estabilidade e fanout | PENDING |
 | 23 | Exteriores dos seis institutos | Explorar cidade e aprovar identidade de cada prédio | PENDING |
 | 24 | Interiores e entrada/saída | Visitar os seis, testar transições e escala | PENDING |
@@ -310,8 +321,8 @@ Ao registrar uma validação em `.claude/artifacts/`, incluir o identificador da
 
 ## 11. Critério de MVP completo
 
-Criar conta protegida, escolher skin, explorar praça e seis institutos, ver outros jogadores, concluir desafios solo/dupla, receber XP, duelar conforme regra aprovada, usar chat global e mural moderados, experimentar a ambientação sonora da seção 6.1 e retornar com progresso preservado. Sem falhas críticas conhecidas, com desempenho medido, proteção infantil validada e aprovação manual de todas as etapas. Conteúdo adicional, novas cidades, economia complexa e demais funcionalidades ficam fora do MVP. Não há laboratório independente, trios ou comunicação privada.
+Criar conta protegida, criar conta com nickname, escolher a skin, explorar praça e seis institutos, ver outros jogadores, concluir desafios solo/dupla, receber XP, duelar conforme regra aprovada, usar chat global e mural moderados, experimentar a ambientação sonora da seção 6.1 e retornar com progresso preservado. Sem falhas críticas conhecidas, com desempenho medido, proteção infantil validada e aprovação manual de todas as etapas. Conteúdo adicional, novas cidades, economia complexa e demais funcionalidades ficam fora do MVP. Não há laboratório independente, trios ou comunicação privada.
 
 ## 12. Decisões pendentes e limites
 
-Confirmar orientação, faixas etárias e fluxo legal de responsáveis, regra de duelo, progressão geral versus por instituto, valores de XP, escala de assets, regras das skins pagas, licença comercial do plano do Tripo,  e capacidade/custo Realtime. Avaliar se o Flutter com three_js atinge a qualidade visual das skins ou se a engine deve mudar (Unity ou Godot); a decisão é do responsável e altera a seção 7. As escolhas de dimensões, estrutura de dados e ordem detalhada do roadmap são propostas técnicas a validar. A qualidade do rig automático e a consistência das skins geradas por IA ainda não foram demonstradas; o protótipo executável é o gate antes de produzir em escala. Nenhum código ou teste do jogo foi executado na elaboração deste documento.
+Confirmar orientação, faixas etárias e fluxo legal de responsáveis, regra de duelo, progressão geral versus por instituto, valores de XP, escala de assets, regras da assinatura VIP e das skins VIP, revisão legal do sexo da conta, do nickname e da coleta de e-mail de menores (consentimento dos responsáveis), licença comercial do plano do Tripo,  e capacidade/custo Realtime. Avaliar se o Flutter com three_js atinge a qualidade visual das skins ou se a engine deve mudar (Unity ou Godot); a decisão é do responsável e altera a seção 7. As escolhas de dimensões, estrutura de dados e ordem detalhada do roadmap são propostas técnicas a validar. A qualidade do rig automático e a consistência das skins geradas por IA ainda não foram demonstradas; o protótipo executável é o gate antes de produzir em escala. Nenhum código ou teste do jogo foi executado na elaboração deste documento.

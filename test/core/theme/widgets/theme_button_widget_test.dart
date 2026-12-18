@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kidai/core/theme/models/theme_button_variant_model.dart';
-import 'package:kidai/core/theme/widgets/theme_button_widget.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skooland/core/theme/models/theme_button_variant_model.dart';
+import 'package:skooland/core/theme/widgets/theme_button_widget.dart';
 
 void main() {
   Future<void> pumpButton(
@@ -15,7 +15,6 @@ void main() {
           body: Center(
             child: ThemeButtonWidget(
               label: 'Jogar',
-              icon: Icons.play_arrow_rounded,
               variant: ThemeButtonVariant.primary,
               enabled: enabled,
               onPressed: onPressed,

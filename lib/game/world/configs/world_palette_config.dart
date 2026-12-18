@@ -23,7 +23,6 @@ abstract final class WorldPaletteConfig {
   static const int wood = 0xB97A4A;
   static const int lampMetal = ThemePaletteConfig.lagoon;
   static const int lampGlow = 0xFFF1B8;
-  static const int tapMarker = ThemePaletteConfig.cream;
   static const List<int> roundTreeLeaves = [
     leafGreen,
     leafLime,

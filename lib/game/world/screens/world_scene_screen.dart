@@ -6,21 +6,29 @@ import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
 import '../../../core/preload/configs/preload_config.dart';
 import '../../../core/preload/models/preload_progress_model.dart';
+import '../../../core/preload/services/preload_message_service.dart';
+import '../../../core/preload/services/preload_version_service.dart';
 import '../../../core/preload/widgets/preload_screen_widget.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../features/style_guide/widgets/style_guide_panel_widget.dart';
 import '../../character/models/character_animation_model.dart';
-import '../../character/screens/character_preview_screen.dart';
-import '../configs/world_avatar_config.dart';
+import '../../character/models/character_skin_model.dart';
 import '../configs/world_texts_config.dart';
+import '../models/world_nameplate_model.dart';
 import '../models/world_performance_model.dart';
 import '../services/world_scene_service.dart';
 import '../widgets/world_hud_widget.dart';
+import '../widgets/world_nameplate_widget.dart';
 import '../widgets/world_performance_panel_widget.dart';
 import '../widgets/world_scene_loading_widget.dart';
 
 class WorldSceneScreen extends StatefulWidget {
+  final CharacterSkin skin;
+  final String nickname;
+
   const WorldSceneScreen({
+    required this.skin,
+    required this.nickname,
     super.key,
   });
 
@@ -33,18 +41,18 @@ class WorldSceneScreen extends StatefulWidget {
 class _WorldSceneScreenState extends State<WorldSceneScreen> {
   final WorldSceneService _sceneService = injection.get<WorldSceneService>();
   final LogService _logService = injection.get<LogService>();
+  final PreloadMessageService _messageService = injection.get<PreloadMessageService>();
+  final PreloadVersionService _versionService = injection.get<PreloadVersionService>();
   late final three.ThreeJS _threeJs;
   bool _isTransparent = false;
   bool _isEmoteMenuOpen = false;
   final Set<int> _pointers = {};
-  Offset _tapStart = Offset.zero;
-  bool _tapValid = false;
-  final Stopwatch _tapClock = Stopwatch();
   bool _isStyleGuideOpen = false;
 
   @override
   void initState() {
     super.initState();
+    _messageService.start();
     _threeJs = three.ThreeJS(
       settings: _sceneService.settings(),
       setup: _setupScene,
@@ -55,14 +63,16 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
 
   @override
   void dispose() {
-    _threeJs.dispose();
+    _messageService.dispose();
     _sceneService.dispose();
+    _threeJs.dispose();
     super.dispose();
   }
 
   Future<void> _setupScene() async {
     await _sceneService.setup(
       threeJs: _threeJs,
+      skin: widget.skin,
       reducedMotion: MediaQuery.disableAnimationsOf(context),
     );
   }
@@ -94,7 +104,8 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     });
   }
 
-  Widget _buildPreload(BuildContext context, PreloadProgressModel progress, Widget? child) {
+  Widget _buildPreload(BuildContext context, Widget? child) {
+    final PreloadProgressModel progress = _sceneService.progress.value;
     return IgnorePointer(
       ignoring: progress.isComplete,
       child: AnimatedOpacity(
@@ -103,6 +114,8 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
         child: PreloadScreenWidget(
           title: WorldTextsConfig.sceneTitle,
           progress: progress,
+          message: _messageService.message.value,
+          version: _versionService.version.value,
         ),
       ),
     );
@@ -127,10 +140,14 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
           onStickChanged: _changeStick,
           onAction: _requestAction,
           onOpenStyleGuide: _openStyleGuide,
-          onOpenCharacterPreview: _openCharacterPreview,
+          onExitToSelection: _exitToSelection,
         );
       },
     );
+  }
+
+  Widget _buildNameplate(BuildContext context, WorldNameplateModel nameplate, Widget? child) {
+    return WorldNameplateWidget(nickname: widget.nickname, nameplate: nameplate);
   }
 
   void _togglePerformance() {
@@ -168,17 +185,6 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   void _pointerDown(PointerDownEvent event) {
     _pointers.add(event.pointer);
     _sceneService.setCameraHeld(held: true);
-    _tapValid = _pointers.length == 1;
-    _tapStart = event.localPosition;
-    _tapClock
-      ..reset()
-      ..start();
-  }
-
-  void _pointerMove(PointerMoveEvent event) {
-    if ((event.localPosition - _tapStart).distance > WorldAvatarConfig.tapMaxTravel) {
-      _tapValid = false;
-    }
   }
 
   void _releaseCamera() {
@@ -191,24 +197,11 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   void _pointerUp(PointerUpEvent event) {
     _pointers.remove(event.pointer);
     _releaseCamera();
-    final bool quick = _tapClock.elapsedMilliseconds <= WorldAvatarConfig.tapMaxMilliseconds;
-    if (!_tapValid || !quick || _pointers.isNotEmpty || !_sceneService.isReady) {
-      _tapValid = false;
-      return;
-    }
-    _tapValid = false;
-    _sceneService.tapAt(
-      screenX: event.localPosition.dx,
-      screenY: event.localPosition.dy,
-      width: _threeJs.width,
-      height: _threeJs.height,
-    );
   }
 
   void _pointerCancel(PointerCancelEvent event) {
     _pointers.remove(event.pointer);
     _releaseCamera();
-    _tapValid = false;
   }
 
   void _openStyleGuide() {
@@ -225,25 +218,9 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     _logService.send('style_guide_closed');
   }
 
-  Future<void> _openCharacterPreview() async {
-    _logService.send('character_preview_opened');
-    setState(() {
-      _threeJs.visible = false;
-    });
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: _buildCharacterPreview),
-    );
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _threeJs.visible = true;
-    });
-    _logService.send('character_preview_closed');
-  }
-
-  Widget _buildCharacterPreview(BuildContext context) {
-    return const CharacterPreviewScreen();
+  void _exitToSelection() {
+    _logService.send('world_exit_to_selection');
+    Navigator.of(context).pop();
   }
 
   void _pressStyleGuideSample() {
@@ -258,10 +235,15 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
           Positioned.fill(
             child: Listener(
               onPointerDown: _pointerDown,
-              onPointerMove: _pointerMove,
               onPointerUp: _pointerUp,
               onPointerCancel: _pointerCancel,
               child: _threeJs.build(),
+            ),
+          ),
+          Positioned.fill(
+            child: ValueListenableBuilder<WorldNameplateModel>(
+              valueListenable: _sceneService.nameplate,
+              builder: _buildNameplate,
             ),
           ),
           ValueListenableBuilder<bool>(
@@ -288,8 +270,8 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
             valueListenable: _sceneService.performance,
             builder: _buildPerformance,
           ),
-          ValueListenableBuilder<PreloadProgressModel>(
-            valueListenable: _sceneService.progress,
+          ListenableBuilder(
+            listenable: Listenable.merge([_sceneService.progress, _messageService.message]),
             builder: _buildPreload,
           ),
         ],
