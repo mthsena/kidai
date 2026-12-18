@@ -34,7 +34,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
-    - assets/characters/skins/
+    - assets/characters/boy/
+    - assets/characters/girl/
   fonts:
     - family: Nunito
       fonts:

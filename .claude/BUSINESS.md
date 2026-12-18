@@ -82,8 +82,10 @@ Durante o gesto, o avatar mantém a posição e a orientação atuais, sem virar
 **Origem das animações:**
 
 - O esqueleto e as animações vêm do Mixamo (Adobe, gratuito, de uso livre de royalties em jogos). Foi comparado no `boy_01` com o esqueleto e os presets do Tripo, e o Mixamo deu o movimento mais natural.
-- Para cada skin, o responsável envia ao Mixamo o ZIP gerado pelo script (`resources/characters/tripo/<skin_id>_mixamo_upload.zip`, com OBJ, material e textura; o FBX exportado pelo Blender é recusado pelo Mixamo) e marca queixo, pulsos, cotovelos, joelhos e virilha, com o esqueleto padrão de 65 ossos.
-- Depois baixa as oito animações com a malha (FBX Binary, With Skin, 30 FPS, sem redução de keyframes; In Place em andar e correr) e as guarda em `resources/characters/mixamo/<skin_id>/<animacao>.fbx`, com os nomes `idle`, `walk`, `run`, `jump`, `wave`, `dance`, `yes` e `no`.
+- Para cada skin, o responsável envia ao Mixamo o ZIP gerado pelo script (`resources/tripo/characters/<sexo>/<número>_mixamo_upload.zip`, com OBJ, material e textura; o FBX exportado pelo Blender é recusado pelo Mixamo) e marca queixo, pulsos, cotovelos, joelhos e virilha, com o esqueleto padrão de 65 ossos.
+- A skin de referência de cada sexo (`boy_01` para os meninos e `girl_01` para as meninas; quando o conjunto padrão das meninas for definido, a `girl_01` baixa de novo os clipes que mudarem) tem as oito animações baixadas do Mixamo, com a malha (FBX Binary, With Skin, 30 FPS, sem redução de keyframes; In Place em andar e correr), guardadas em `resources/mixamo/characters/<sexo>/<número>/<animacao>.fbx` com os nomes `idle`, `walk`, `run`, `jump`, `wave`, `dance`, `yes` e `no`.
+- Só as skins de referência guardam as oito animações em `resources/mixamo/characters/`. Nas demais skins, o responsável baixa só o `idle` com a malha, que traz o esqueleto e os pesos daquele personagem. O script copia as outras sete animações da skin de referência do mesmo sexo: reproduz a orientação de cada osso e ajusta o deslocamento do quadril pela altura do personagem. No teste com o `boy_02`, a cópia ficou praticamente igual aos clipes baixados do Mixamo. Se um clipe copiado causar interseção de mãos, braços ou roupa num personagem, o responsável baixa só esse clipe no Mixamo para aquela skin, e o arquivo próprio passa a valer no lugar da cópia.
+- As skins gratuitas usam os mesmos clipes do Mixamo, um conjunto para meninos e outro para meninas. O catálogo de skins (`.claude/artifacts/catalogo_skins.md`) lista, para cada animação e sexo, o termo de busca, a posição no resultado (linha e coluna, a partir do canto superior esquerdo) e o nome do clipe. Se os arquivos vierem com o nome do Mixamo (por exemplo `Breathing Idle.fbx`), o agente os renomeia para os nomes curtos.
 - O script junta as animações num único GLB por skin, mantém andar, correr e pular no lugar e descarta transformações de objeto gravadas nas animações. Elas não são distribuídas como arquivos soltos.
 - O esqueleto segue a hierarquia e os nomes do padrão Mixamo (`mixamorig:*`), igual em todas as skins.
 - A velocidade de andar e correr é a mesma para todas as skins. Para os pés não deslizarem, o script mede a passada de cada skin (`--measure`), e o app ajusta o ritmo dos clipes de andar e correr à velocidade real a partir desse valor, registrado no enum da skin.
@@ -109,7 +111,7 @@ A pasta `.claude/artifacts/` reúne as referências do projeto, geralmente image
 | Arquivo | O que orienta |
 | --- | --- |
 | `.claude/artifacts/turnaround_menino.png` e `.claude/artifacts/turnaround_menina.png` | Estilo e proporções dos personagens: frente, perfil e costas na mesma escala, acabamento do rosto, cabelo e roupa. Geradas pelo responsável a partir de prompt; análise em `.claude/artifacts/analise_referencia_corpos_base.md` |
-| `.claude/artifacts/skins/<skin_id>.png` | Imagem de referência de cada skin, usada para gerar o modelo no Tripo e para comparar o resultado final |
+| `.claude/artifacts/characters/<sexo>/<número>.png` | Imagem de referência de cada skin, usada para gerar o modelo no Tripo e para comparar o resultado final |
 
 Criar personagens, mapas, edifícios, símbolos e interface originais do KidLand. Usar as referências para orientar proporções, cores, iluminação e movimento. Preservar a identidade própria do jogo e os direitos de terceiros.
 
@@ -119,13 +121,14 @@ Adotar cartoon 3D em tempo real, cores vivas e harmoniosas, silhuetas claras e v
 
 Criar no Blender cenários estilizados e preparar as skins para o jogo. Manter as fontes editáveis, a escala comum e o pivô dos pés no chão. Exportar malhas, materiais, esqueleto e animações para renderização em tempo real. Separar as pastas:
 
-- `assets/` guarda só os arquivos prontos usados pelo app. As skins finais ficam em `assets/characters/skins/<skin_id>.glb`, um arquivo por skin.
-- `resources/` guarda os arquivos de projeto: fontes do Blender em `resources/characters/blender/<skin_id>.blend`, modelos brutos do Tripo e ZIPs para o Mixamo em `resources/characters/tripo/` e animações baixadas do Mixamo em `resources/characters/mixamo/<skin_id>/`. A pasta `resources/` inteira fica fora do git por causa do tamanho; guardar uma cópia de segurança dela fora do repositório.
+- Tudo que é de personagem se organiza por sexo e número: pasta `boy` ou `girl`, e dentro dela um arquivo ou pasta por personagem, em ordem (`01`, `02`, `03`...). O ID da skin continua `<sexo>_<número>` (por exemplo `boy_01`), usado no código, na rede e nos comandos do script; os arquivos ficam em `<sexo>/<número>`.
+- `assets/` guarda só os arquivos prontos usados pelo app. As skins finais ficam em `assets/characters/<sexo>/<número>.glb`, um arquivo por skin.
+- `resources/` guarda os arquivos de projeto, primeiro por ferramenta e depois por tipo (`resources/<ferramenta>/characters/<sexo>/...`): fontes do Blender em `resources/blender/characters/<sexo>/<número>.blend`, modelos brutos do Tripo e ZIPs para o Mixamo em `resources/tripo/characters/<sexo>/<número>.fbx` e `<número>_mixamo_upload.zip`, e animações baixadas do Mixamo em `resources/mixamo/characters/<sexo>/<número>/`. A pasta `resources/` inteira fica fora do git por causa do tamanho; guardar uma cópia de segurança dela fora do repositório.
 
 As skins são geradas pelo Tripo a partir de uma imagem, neste fluxo:
 
 1. O agente escreve o prompt da imagem de referência da skin a partir do prompt-base de `.claude/artifacts/catalogo_skins.md`, trocando só aparência e roupa. O responsável anexa ao gerador a imagem de `boy_01` ou `girl_01` como referência de estilo, para todas as skins manterem o mesmo visual.
-2. O responsável gera a imagem da frente, com um personagem só, e a guarda em `.claude/artifacts/skins/<skin_id>.png`.
+2. O responsável gera a imagem da frente, com um personagem só, e a guarda em `.claude/artifacts/characters/<sexo>/<número>.png`.
 3. O agente gera o modelo no Tripo pelo MCP `tripo` (escopo de usuário, `https://msapi.tripo3d.ai/mcp`, conta do responsável), a partir dessa imagem, sempre com as mesmas configurações:
    - modo imagem para 3D, modelo P2.0, uma geração por pedido;
    - malha Smart (para jogos), topologia quad nova, 5.000 polígonos (padrão);
@@ -133,9 +136,9 @@ As skins são geradas pelo Tripo a partir de uma imagem, neste fluxo:
    - textura ativada, qualidade 2K, com iluminação;
    - PBR ativado.
 
-   O resultado é exportado do Tripo em FBX (com textura embutida, preset Blender) e guardado bruto em `resources/characters/tripo/<skin_id>.fbx`. O FBX é o formato de entrada porque o Mixamo só aceita FBX e o Blender não lê o GLB comprimido (meshopt) do Tripo. Cada geração consome créditos da conta do responsável: gerar de novo só quando o resultado não servir, e informar o motivo.
-4. O agente gera o ZIP para o Mixamo (`build_skin.py -- --mixamo-upload <skin_id>`). O responsável faz o esqueleto e baixa as animações no Mixamo, conforme a seção 3.1.
-5. O agente monta a skin final com o script versionado `scripts/art/build_skin.py -- --animated <skin_id>`, executado com `blender --background`. O script gera `assets/characters/skins/<skin_id>.glb` e a fonte `resources/characters/blender/<skin_id>.blend`.
+   O resultado é exportado do Tripo em FBX (com textura embutida, preset Blender) e guardado bruto em `resources/tripo/characters/<sexo>/<número>.fbx`. O FBX é o formato de entrada porque o Mixamo só aceita FBX e o Blender não lê o GLB comprimido (meshopt) do Tripo. Cada geração consome créditos da conta do responsável: gerar de novo só quando o resultado não servir, e informar o motivo.
+4. O agente gera o ZIP para o Mixamo (`build_skin.py -- --mixamo-upload <skin_id>`). O responsável faz o esqueleto no Mixamo e baixa o `idle` com a malha; o script completa as outras animações a partir da skin de referência, conforme a seção 3.1.
+5. O agente monta a skin final com o script versionado `scripts/art/build_skin.py -- --animated <skin_id>`, executado com `blender --background`. O script gera `assets/characters/<sexo>/<número>.glb` e a fonte `resources/blender/characters/<sexo>/<número>.blend`.
 
 Todo o processamento é gratuito e feito no Blender:
 
@@ -202,8 +205,8 @@ Estrutura obrigatória do projeto. Dentro de cada módulo de `lib/core/`, `lib/g
     lib/game/multiplayer/     # conexão e sincronização
     lib/features/             # auth, skins, institutes, challenges,
                               # progression, duels, chat, mural, music, settings
-    assets/                   # arquivos prontos usados pelo app (skins GLB, fontes, áudio)
-    resources/                # arquivos de projeto: Blender, Tripo e Mixamo (fora do pacote)
+    assets/                   # arquivos prontos usados pelo app (characters/boy|girl/NN.glb, fontes, áudio)
+    resources/                # arquivos de projeto por ferramenta: blender/, tripo/, mixamo/ (fora do pacote)
     supabase/migrations/      # schema, RLS, RPC
     supabase/functions/       # operações privilegiadas
     scripts/art/              # exportação local
@@ -273,7 +276,7 @@ Após a validação manual da demonstração, retomar as entregas pendentes da t
 | 04 | Clareira jogável com avatar 3D, controles na tela e câmera livre em terceira pessoa | Explorar com direcional, toque e teclado; girar, inclinar, aproximar com pinça e conferir o destino dos toques e a transparência dos controles | APPROVED |
 | 05 | Animações esqueléticas: repouso, andar, correr, pular, acenar, dançar, sim e não | Conferir apoio dos pés, balanço dos braços, pulo, gestos e transições naturais | APPROVED |
 | 06 | Movimentação em 360° e validação da área piloto | Testar curvas, ângulos intermediários e mudanças de ritmo. Comparar com as três referências e medir a meta de 60 FPS em aparelhos compatíveis | APPROVED |
-| 07 | Catálogo de skins gratuitas: 5 meninos | Ver as cinco skins animadas e aprovar diversidade, fidelidade e deformação | PENDING |
+| 07 | Catálogo de skins gratuitas: 5 meninos | Ver as cinco skins animadas e aprovar diversidade, fidelidade e deformação | APPROVED |
 | 08 | Catálogo de skins gratuitas: 5 meninas | Ver as cinco skins animadas e aprovar diversidade, fidelidade e deformação | PENDING |
 | 09 | Tela de escolha de skin com prévia | Escolher e trocar skins, conferir prévia e facilidade | PENDING |
 | 10 | Persistência local da skin escolhida | Reabrir o app e conferir a skin | PENDING |

@@ -10,11 +10,11 @@ from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-RESOURCES_DIR = os.path.join(ROOT, "resources", "characters")
-RAW_DIR = os.path.join(RESOURCES_DIR, "tripo")
-SKIN_DIR = os.path.join(ROOT, "assets", "characters", "skins")
-BLEND_DIR = os.path.join(RESOURCES_DIR, "blender")
-MIXAMO_DIR = os.path.join(RESOURCES_DIR, "mixamo")
+RESOURCES_DIR = os.path.join(ROOT, "resources")
+RAW_DIR = os.path.join(RESOURCES_DIR, "tripo", "characters")
+SKIN_DIR = os.path.join(ROOT, "assets", "characters")
+BLEND_DIR = os.path.join(RESOURCES_DIR, "blender", "characters")
+MIXAMO_DIR = os.path.join(RESOURCES_DIR, "mixamo", "characters")
 
 MAX_TRIANGLES = 40000
 TEXTURE_SIZE = 2048
@@ -22,6 +22,8 @@ VOXEL_SIZE = 0.0035
 MAX_INFLUENCES = 4
 RUN_FLIGHT_FACTOR = 1.3
 ANIMATIONS = ("idle", "walk", "run", "jump", "wave", "dance", "yes", "no")
+REFERENCE_SKINS = {"boy": "boy_01", "girl": "girl_01"}
+ROOT_BONE = "mixamorig:Hips"
 
 SKINS = {
     "boy_01": {"height": 1.55},
@@ -35,6 +37,13 @@ SKINS = {
     "girl_04": {"height": 1.58},
     "girl_05": {"height": 1.52},
 }
+
+
+def skin_path(base, skin_id, suffix=""):
+    sex, number = skin_id.split("_")
+    path = os.path.join(base, sex, f"{number}{suffix}")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    return path
 
 
 def log(event, **fields):
@@ -65,11 +74,11 @@ def base_color_image(material):
 
 
 def load_raw(skin_id, spec):
-    fbx = os.path.join(RAW_DIR, f"{skin_id}.fbx")
+    fbx = skin_path(RAW_DIR, skin_id, ".fbx")
     if os.path.exists(fbx):
         bpy.ops.import_scene.fbx(filepath=fbx)
     else:
-        bpy.ops.import_scene.gltf(filepath=os.path.join(RAW_DIR, f"{skin_id}.glb"))
+        bpy.ops.import_scene.gltf(filepath=skin_path(RAW_DIR, skin_id, ".glb"))
     bpy.context.view_layer.update()
     meshes = [obj for obj in bpy.data.objects if obj.type == "MESH"]
     for obj in meshes:
@@ -411,9 +420,9 @@ def organize(skin_id, body, armature):
 def export(skin_id):
     os.makedirs(SKIN_DIR, exist_ok=True)
     os.makedirs(BLEND_DIR, exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BLEND_DIR, f"{skin_id}.blend"), compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=skin_path(BLEND_DIR, skin_id, ".blend"), compress=True)
     bpy.ops.export_scene.gltf(
-        filepath=os.path.join(SKIN_DIR, f"{skin_id}.glb"),
+        filepath=skin_path(SKIN_DIR, skin_id, ".glb"),
         export_format="GLB",
         export_yup=True,
         export_apply=False,
@@ -474,22 +483,100 @@ def import_action(path, name):
     return set(bpy.data.objects) - before_objects
 
 
-def import_mixamo_actions(skin_id):
-    folder = os.path.join(MIXAMO_DIR, skin_id)
+def bone_order(armature):
+    ordered = []
+    pending = [bone for bone in armature.data.bones if bone.parent is None]
+    while pending:
+        bone = pending.pop(0)
+        ordered.append(bone.name)
+        pending.extend(bone.children)
+    return ordered
+
+
+def retarget_frame(source, target, names, ratio):
+    posed = {}
+    rotations = {}
+    for name in names:
+        source_bone = source.data.bones[name]
+        target_bone = target.data.bones[name]
+        target_rest = target_bone.matrix_local.to_quaternion()
+        pose = source.pose.bones[name].matrix.to_quaternion() @ source_bone.matrix_local.to_quaternion().inverted() @ target_rest
+        posed[name] = pose
+        if target_bone.parent is None:
+            rotations[name] = target_rest.inverted() @ pose
+            continue
+        parent = target_bone.parent
+        rotations[name] = target_rest.inverted() @ parent.matrix_local.to_quaternion() @ posed[parent.name].inverted() @ pose
+    displacement = (source.pose.bones[ROOT_BONE].head - source.data.bones[ROOT_BONE].head_local) * ratio
+    location = target.data.bones[ROOT_BONE].matrix_local.to_quaternion().inverted() @ displacement
+    return rotations, location
+
+
+def retarget_action(path, name, target):
+    created = import_action(path, f"{name}_source")
+    source = next(obj for obj in created if obj.type == "ARMATURE")
+    for obj in created:
+        if obj is not source:
+            bpy.data.objects.remove(obj)
+    source_action = source.animation_data.action
+    names = [bone for bone in bone_order(target) if bone in source.data.bones]
+    ratio = target.data.bones[ROOT_BONE].head_local.length / source.data.bones[ROOT_BONE].head_local.length
+    action = bpy.data.actions.new(name)
+    action.use_fake_user = True
+    curves = {}
+    for bone in names:
+        path_rotation = f'pose.bones["{bone}"].rotation_quaternion'
+        curves[bone] = [action.fcurves.new(path_rotation, index=index, action_group=bone) for index in range(4)]
+    location_path = f'pose.bones["{ROOT_BONE}"].location'
+    location_curves = [action.fcurves.new(location_path, index=index, action_group=ROOT_BONE) for index in range(3)]
+    previous = {}
+    start, end = (int(value) for value in source_action.frame_range)
+    for frame in range(start, end + 1):
+        bpy.context.scene.frame_set(frame)
+        rotations, location = retarget_frame(source, target, names, ratio)
+        for bone, rotation in rotations.items():
+            if bone in previous and previous[bone].dot(rotation) < 0.0:
+                rotation.negate()
+            previous[bone] = rotation
+            for index in range(4):
+                curves[bone][index].keyframe_points.insert(frame, rotation[index], options={"FAST"})
+        for index in range(3):
+            location_curves[index].keyframe_points.insert(frame, location[index], options={"FAST"})
+    for curve in action.fcurves:
+        curve.update()
+    bpy.data.objects.remove(source)
+    bpy.data.actions.remove(source_action)
+    return action
+
+
+def reference_skin(skin_id):
+    return REFERENCE_SKINS.get(skin_id.split("_")[0], skin_id)
+
+
+def import_mixamo_actions(skin_id, target):
+    folder = skin_path(MIXAMO_DIR, skin_id)
+    reference = reference_skin(skin_id)
+    copied = []
     for name in ANIMATIONS:
         if name == "idle":
             continue
-        for obj in import_action(os.path.join(folder, f"{name}.fbx"), name):
-            bpy.data.objects.remove(obj)
+        own = os.path.join(folder, f"{name}.fbx")
+        if os.path.exists(own) or reference == skin_id:
+            for obj in import_action(own, name):
+                bpy.data.objects.remove(obj)
+            continue
+        retarget_action(os.path.join(skin_path(MIXAMO_DIR, reference), f"{name}.fbx"), name, target)
+        copied.append(name)
+    log("animations", skin=skin_id, reference=reference, copied=",".join(copied) or "none")
 
 
 def build_animated(skin_id):
     reset()
     spec = SKINS[skin_id]
-    import_action(os.path.join(MIXAMO_DIR, skin_id, "idle.fbx"), "idle")
-    import_mixamo_actions(skin_id)
-    bpy.context.view_layer.update()
+    import_action(os.path.join(skin_path(MIXAMO_DIR, skin_id), "idle.fbx"), "idle")
     armature = next(obj for obj in bpy.data.objects if obj.type == "ARMATURE")
+    import_mixamo_actions(skin_id, armature)
+    bpy.context.view_layer.update()
     body = next(obj for obj in bpy.data.objects if obj.type == "MESH")
     armature.animation_data_create()
     armature.animation_data.action = None
@@ -531,9 +618,9 @@ def build_animated(skin_id):
     output = skin_id
     bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
     os.makedirs(SKIN_DIR, exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BLEND_DIR, f"{output}.blend"), compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=skin_path(BLEND_DIR, output, ".blend"), compress=True)
     bpy.ops.export_scene.gltf(
-        filepath=os.path.join(SKIN_DIR, f"{output}.glb"),
+        filepath=skin_path(SKIN_DIR, output, ".glb"),
         export_format="GLB",
         export_yup=True,
         export_skins=True,
@@ -551,7 +638,7 @@ def export_mixamo_upload(skin_id):
     raw.name = f"Character_{skin_id}"
     activate(raw)
     bpy.ops.object.shade_smooth()
-    folder = os.path.join(RAW_DIR, f"{skin_id}_mixamo_obj")
+    folder = skin_path(RAW_DIR, skin_id, "_mixamo_obj")
     os.makedirs(folder, exist_ok=True)
     image = base_color_image(raw.data.materials[0])
     image.filepath_raw = os.path.join(folder, f"{skin_id}_basecolor.png")
@@ -573,7 +660,7 @@ def export_mixamo_upload(skin_id):
     lines = [f"map_Kd {skin_id}_basecolor.png" if line.startswith("map_Kd") else line for line in lines]
     with open(material_path, "w") as handle:
         handle.write("\n".join(lines) + "\n")
-    archive = os.path.join(RAW_DIR, f"{skin_id}_mixamo_upload.zip")
+    archive = skin_path(RAW_DIR, skin_id, "_mixamo_upload.zip")
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
         for name in sorted(os.listdir(folder)):
             bundle.write(os.path.join(folder, name), name)
@@ -600,7 +687,7 @@ def stride_range(armature, action):
 
 def measure_strides(skin_id):
     reset()
-    bpy.ops.wm.open_mainfile(filepath=os.path.join(BLEND_DIR, f"{skin_id}.blend"))
+    bpy.ops.wm.open_mainfile(filepath=skin_path(BLEND_DIR, skin_id, ".blend"))
     armature = next(obj for obj in bpy.data.objects if obj.type == "ARMATURE")
     walk = 2 * stride_range(armature, bpy.data.actions["walk"])
     run = 2 * stride_range(armature, bpy.data.actions["run"]) * RUN_FLIGHT_FACTOR
@@ -621,7 +708,7 @@ def main():
         for skin_id in arguments[1:]:
             build_animated(skin_id)
         return
-    targets = arguments or [skin_id for skin_id in SKINS if os.path.exists(os.path.join(RAW_DIR, f"{skin_id}.fbx"))]
+    targets = arguments or [skin_id for skin_id in SKINS if os.path.exists(skin_path(RAW_DIR, skin_id, ".fbx"))]
     for skin_id in targets:
         build(skin_id)
 

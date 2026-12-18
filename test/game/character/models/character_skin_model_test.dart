@@ -9,6 +9,7 @@ void main() {
   test('toda skin aponta para um glb existente', () {
     for (final CharacterSkin skin in CharacterSkin.values) {
       expect(File(skin.assetPath).existsSync(), isTrue);
+      expect(RegExp(r'^assets/characters/(boy|girl)/0[1-5]\.glb$').hasMatch(skin.assetPath), isTrue);
     }
   });
 

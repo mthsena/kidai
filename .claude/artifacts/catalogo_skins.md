@@ -7,10 +7,10 @@ Cada skin tem um estilo e uma cor dominante próprios. Juntas, as 10 cobrem a ro
 | Skin | Estilo | Cor dominante | Pele | Cabelo | Roupa | Situação |
 | --- | --- | --- | --- | --- | --- | --- |
 | `boy_01` | casual | verde-azulado | branca, clara | castanho ondulado com topete | camiseta verde-azulada com estrela, jeans dobrado, tênis coral | pronta, animada, no app |
-| `boy_02` | esportivo | amarelo | negra retinta | crespo curto, degradê nas laterais e volume no topo | jaqueta esportiva amarela com listras brancas sobre camiseta branca, bermuda preta, tênis cano alto branco e amarelo | aguardando imagem |
-| `boy_03` | despojado | vermelho | parda | cacheado médio, cachos soltos | camisa xadrez vermelha aberta sobre camiseta cinza, calça bege larga, tênis preto | aguardando imagem |
-| `boy_04` | gamer | roxo | morena, oliva | liso preto curto com franja lateral | moletom roxo com um pequeno coração pixelado, calça jogger preta, tênis roxo e branco | aguardando imagem |
-| `boy_05` | aventureiro | verde-oliva | morena acobreada, traços indígenas brasileiros | liso preto até o queixo | jaqueta leve verde-oliva aberta sobre camiseta laranja, bermuda cáqui, tênis marrom | aguardando imagem |
+| `boy_02` | esportivo | amarelo | negra retinta | crespo curto, degradê nas laterais e volume no topo | jaqueta esportiva amarela com listras brancas sobre camiseta branca, bermuda preta, tênis cano alto branco e amarelo | pronta, animada, no app |
+| `boy_03` | despojado | vermelho | parda | cacheado médio, cachos soltos | camisa xadrez vermelha aberta sobre camiseta cinza, calça bege larga, tênis preto | pronta, animada, no app |
+| `boy_04` | gamer | roxo | morena, oliva | liso preto curto com franja lateral | moletom roxo com um pequeno coração pixelado, calça jogger preta, tênis roxo e branco | pronta, animada, no app |
+| `boy_05` | aventureiro | verde-oliva | morena acobreada, traços indígenas brasileiros | liso preto até o queixo | jaqueta leve verde-oliva aberta sobre camiseta laranja, bermuda cáqui, tênis marrom | pronta, animada, no app |
 | `girl_01` | casual | coral e creme | morena | castanho ondulado em chanel com franja de lado | camiseta creme com estrela coral, shorts grafite dobrado, meias coral, tênis | pronta, animada, no app |
 | `girl_02` | artística | lilás | negra retinta | crespo volumoso (black power) | jardineira jeans curta sobre camiseta lilás, tênis branco | aguardando imagem |
 | `girl_03` | esportiva | azul-céu | branca com sardas | ruivo liso em rabo de cavalo alto | jaqueta esportiva azul-céu, shorts de corrida azul-marinho, meias brancas, tênis de corrida branco e azul | aguardando imagem |
@@ -19,9 +19,9 @@ Cada skin tem um estilo e uma cor dominante próprios. Juntas, as 10 cobrem a ro
 
 ## Prompt-base da imagem de referência
 
-O prompt-base descreve o estilo das imagens aprovadas de `boy_01` e `girl_01` (`.claude/artifacts/skins/`). Para criar uma skin nova, copie o prompt-base e troque só os três campos entre colchetes, usando a tabela abaixo. O resto não muda, para todas as skins ficarem com o mesmo visual. O prompt fica em inglês porque os geradores de imagem respondem melhor assim.
+O prompt-base descreve o estilo das imagens aprovadas de `boy_01` e `girl_01` (`.claude/artifacts/characters/`). Para criar uma skin nova, copie o prompt-base e troque só os três campos entre colchetes, usando a tabela abaixo. O resto não muda, para todas as skins ficarem com o mesmo visual. O prompt fica em inglês porque os geradores de imagem respondem melhor assim.
 
-Para ficar ainda mais parecido, anexe ao gerador a imagem `boy_01.png` (meninos) ou `girl_01.png` (meninas) como **referência de estilo**, se ele aceitar imagem de referência. Use-a só para o estilo, nunca para copiar rosto, cabelo ou roupa.
+Para ficar ainda mais parecido, anexe ao gerador a imagem `boy/01.png` (meninos) ou `girl/01.png` (meninas) como **referência de estilo**, se ele aceitar imagem de referência. Use-a só para o estilo, nunca para copiar rosto, cabelo ou roupa.
 
 ```
 Stylized 3D animated-movie character render, same art style as a modern family animated feature film:
@@ -67,8 +67,25 @@ Aparência e roupa em inglês, por skin:
 
 ## Geração e animação
 
-1. O responsável gera a imagem com o prompt-base e salva em `.claude/artifacts/skins/<skin_id>.png`.
+1. O responsável gera a imagem com o prompt-base e salva em `.claude/artifacts/characters/<sexo>/<número>.png`.
 2. O agente gera o modelo no Tripo pelo MCP `tripo` com as configurações fixas da seção 4.2 da business: imagem para 3D, modelo P2.0, uma geração, malha Smart com topologia quad nova e 5.000 polígonos, completar com IA, textura 2K com iluminação e PBR.
-3. O agente gera o ZIP para o Mixamo em `resources/characters/tripo/<skin_id>_mixamo_upload.zip`.
-4. O responsável sobe o ZIP no Mixamo, marca os pontos e baixa as 8 animações em `resources/characters/mixamo/<skin_id>/`.
-5. O agente monta `assets/characters/skins/<skin_id>.glb`.
+3. O agente gera o ZIP para o Mixamo em `resources/tripo/characters/<sexo>/<número>_mixamo_upload.zip`.
+4. O responsável sobe o ZIP no Mixamo, marca os pontos e baixa só o `idle` (Breathing Idle) com a malha em `resources/mixamo/characters/<sexo>/<número>/`. A skin de referência de cada sexo (`boy_01` nos meninos e `girl_01` nas meninas) tem as 8 animações baixadas. Na pasta do Mixamo, só as referências guardam as 8. As outras skins guardam só o `idle`. O script copia as outras 7 da referência. Um clipe que der interseção naquele personagem é baixado no Mixamo só para ele.
+5. O agente monta `assets/characters/<sexo>/<número>.glb`.
+
+## Animações padrão do Mixamo
+
+Todas as skins gratuitas do mesmo sexo usam os mesmos clipes. A skin de referência tem todos baixados. As demais baixam só o `idle`, e o script copia o resto. A posição conta a partir do canto superior esquerdo do resultado da busca. Conferir também o nome do clipe, porque a ordem dos resultados pode mudar.
+
+| Animação | Termo de busca | Meninos: linha, coluna | Meninos: clipe | Meninas: linha, coluna | Meninas: clipe |
+| --- | --- | --- | --- | --- | --- |
+| `idle` | breathing idle | 1, 1 | Breathing Idle | a definir | a definir |
+| `walk` | walk | 3, 2 | Walking | a definir | a definir |
+| `run` | run | 3, 2 | Running | a definir | a definir |
+| `jump` | jump | 3, 1 | Jump | a definir | a definir |
+| `wave` | wave | 1, 4 | Waving | a definir | a definir |
+| `dance` | dance | 7, 2 | House Dancing | a definir | a definir |
+| `yes` | yes | 1, 1 | Head Nod Yes | a definir | a definir |
+| `no` | no | 1, 2 | Shaking Head No | a definir | a definir |
+
+Opções de download: FBX Binary, With Skin, 30 FPS, sem redução de keyframes, In Place em `walk` e `run`.

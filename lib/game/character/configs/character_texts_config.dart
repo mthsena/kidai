@@ -1,5 +1,9 @@
 abstract final class CharacterTextsConfig {
   static const String boy01 = 'Menino 1';
+  static const String boy02 = 'Menino 2';
+  static const String boy03 = 'Menino 3';
+  static const String boy04 = 'Menino 4';
+  static const String boy05 = 'Menino 5';
   static const String girl01 = 'Menina 1';
   static const String idle = 'Parado';
   static const String walk = 'Andar';
