@@ -8,6 +8,7 @@ import '../../../game/character/models/character_skin_model.dart';
 import '../configs/auth_config.dart';
 import '../configs/auth_texts_config.dart';
 import '../models/auth_account_model.dart';
+import '../models/auth_document_model.dart';
 import '../models/auth_pending_model.dart';
 import '../models/auth_signup_model.dart';
 import '../models/auth_stored_account_model.dart';
@@ -78,11 +79,15 @@ class AuthAccountRepository {
   }
 
   Future<AuthPendingModel> signUp({
+    required Set<AuthDocument> accepted,
     required String nickname,
     required String email,
     required String password,
     required CharacterSex sex,
   }) async {
+    if (!accepted.containsAll(AuthDocument.values)) {
+      throw const NotifierFailure(AuthTextsConfig.documentsRequired);
+    }
     await _restored;
     final String trimmedNickname = nickname.trim();
     final String trimmedEmail = email.trim();

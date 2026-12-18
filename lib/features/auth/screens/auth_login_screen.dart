@@ -5,7 +5,8 @@ import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
 import '../../../core/notifier/models/notifier_state.dart';
 import '../../../core/notifier/widgets/notifier_listener.dart';
-import '../../../core/preload/configs/preload_config.dart';
+import '../../../core/preload/routes/preload_route.dart';
+import '../../../core/preload/screens/preload_screen.dart';
 import '../../../core/theme/configs/theme_background_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/widgets/theme_background_widget.dart';
@@ -18,6 +19,7 @@ import '../cubits/auth_resend_code_cubit.dart';
 import '../cubits/auth_sign_in_cubit.dart';
 import '../cubits/auth_sign_up_cubit.dart';
 import '../models/auth_account_model.dart';
+import '../models/auth_document_model.dart';
 import '../models/auth_mode_model.dart';
 import '../models/auth_pending_model.dart';
 import '../services/auth_field_service.dart';
@@ -25,6 +27,7 @@ import '../widgets/auth_confirm_form_widget.dart';
 import '../widgets/auth_form_widget.dart';
 import '../widgets/auth_sign_in_form_widget.dart';
 import '../widgets/auth_sign_up_form_widget.dart';
+import 'auth_document_screen.dart';
 
 class AuthLoginScreen extends StatefulWidget {
   const AuthLoginScreen({
@@ -57,6 +60,8 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
   String _codeError = '';
   String _message = '';
   bool _busy = false;
+  final Set<AuthDocument> _accepted = {};
+  int _documentVisit = 0;
 
   @override
   void initState() {
@@ -83,12 +88,40 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
 
   void _changeMode(AuthMode mode) {
     setState(() {
+      if (mode == AuthMode.signIn) {
+        _accepted.clear();
+      }
       _mode = mode;
       _message = '';
       _nicknameError = '';
       _emailError = '';
       _passwordError = '';
       _codeError = '';
+    });
+  }
+
+  Future<void> _readDocument(AuthDocument document) async {
+    if (_busy) {
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    final bool? agreed = await Navigator.of(context).push<bool>(
+      PreloadRoute<bool>(screen: AuthDocumentScreen(document: document), handlesPreload: true),
+    );
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _documentVisit++;
+      if (agreed == true) {
+        _accepted.add(document);
+      }
+    });
+  }
+
+  void _uncheck(AuthDocument document) {
+    setState(() {
+      _accepted.remove(document);
     });
   }
 
@@ -151,11 +184,12 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
   }
 
   void _signUp() {
-    if (_busy) {
+    if (_busy || !_accepted.containsAll(AuthDocument.values)) {
       return;
     }
     _startBusy();
     _signUpCubit.signUp(
+      accepted: Set.unmodifiable(_accepted),
       nickname: _nicknameController.text,
       email: _emailController.text,
       password: _passwordController.text,
@@ -223,23 +257,8 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
     required AuthAccountModel account,
   }) async {
     await Navigator.of(context).pushReplacement(
-      PageRouteBuilder<void>(
-        pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
-          return SkinSelectScreen(account: account);
-        },
-        transitionDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : PreloadConfig.fadeOut,
-        transitionsBuilder: _buildFade,
-      ),
+      PreloadRoute<void>(screen: SkinSelectScreen(account: account), handlesPreload: true),
     );
-  }
-
-  Widget _buildFade(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    return FadeTransition(opacity: animation, child: child);
   }
 
   Widget _buildModeForm() {
@@ -255,6 +274,9 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
         );
       case AuthMode.signUp:
         return AuthSignUpFormWidget(
+          accepted: _accepted,
+          onRead: _readDocument,
+          onUncheck: _uncheck,
           nicknameController: _nicknameController,
           emailController: _emailController,
           passwordController: _passwordController,
@@ -301,25 +323,31 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
             notifier: _resendCubit,
             listener: _onCodeSent,
             child: Scaffold(
-              body: ThemeBackgroundWidget(
-                asset: ThemeBackgroundConfig.login,
-                child: SafeArea(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: ThemeSizesConfig.panelMaxWidth),
-                        child: AuthFormWidget(
-                          title: EnvConfig.appTitle,
-                          mode: _mode,
-                          showTestAccounts: EnvConfig.appEnv == EnvMode.stag,
-                          onModeChanged: _changeMode,
-                          child: _buildModeForm(),
+              body: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ThemeBackgroundWidget(
+                    asset: ThemeBackgroundConfig.login,
+                    child: SafeArea(
+                      child: Center(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: ThemeSizesConfig.panelMaxWidth),
+                            child: AuthFormWidget(
+                              title: EnvConfig.appTitle,
+                              mode: _mode,
+                              showTestAccounts: EnvConfig.appEnv == EnvMode.stag,
+                              onModeChanged: _changeMode,
+                              child: _buildModeForm(),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                  if (_documentVisit > 0) PreloadScreen(key: ValueKey<int>(_documentVisit), ready: true),
+                ],
               ),
             ),
           ),

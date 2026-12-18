@@ -8,6 +8,7 @@ import 'package:skooland/core/notifier/failures/notifier_failure.dart';
 import 'package:skooland/features/auth/configs/auth_config.dart';
 import 'package:skooland/features/auth/configs/auth_texts_config.dart';
 import 'package:skooland/features/auth/models/auth_account_model.dart';
+import 'package:skooland/features/auth/models/auth_document_model.dart';
 import 'package:skooland/features/auth/models/auth_pending_model.dart';
 import 'package:skooland/features/auth/models/auth_test_account_model.dart';
 import 'package:skooland/features/auth/repositories/auth_account_repository.dart';
@@ -94,8 +95,24 @@ void main() {
     );
   });
 
+  test('não gera código sem aceitar os dois documentos', () async {
+    for (final AuthDocument document in AuthDocument.values) {
+      await expectLater(
+        repository.signUp(
+          accepted: {document},
+          nickname: 'Raposa',
+          email: 'raposa@exemplo.com',
+          password: 'segredo',
+          sex: CharacterSex.boy,
+        ),
+        failsWith(AuthTextsConfig.documentsRequired),
+      );
+    }
+  });
+
   test('o cadastro só existe depois de confirmar o código enviado ao e-mail', () async {
     final AuthPendingModel pending = await repository.signUp(
+      accepted: AuthDocument.values.toSet(),
       nickname: 'Raposa_Azul',
       email: 'raposa@exemplo.com',
       password: 'segredo',
@@ -115,6 +132,7 @@ void main() {
 
   test('recusa código errado e aceita o novo código reenviado', () async {
     final AuthPendingModel first = await repository.signUp(
+      accepted: AuthDocument.values.toSet(),
       nickname: 'Lobo',
       email: 'lobo@exemplo.com',
       password: 'segredo',
@@ -133,6 +151,7 @@ void main() {
   test('recusa e-mail e apelido já usados', () {
     expect(
       repository.signUp(
+        accepted: AuthDocument.values.toSet(),
         nickname: 'Outra',
         email: AuthConfig.testGirlEmail,
         password: 'segredo',
@@ -142,6 +161,7 @@ void main() {
     );
     expect(
       repository.signUp(
+        accepted: AuthDocument.values.toSet(),
         nickname: AuthConfig.testGirlNickname.toLowerCase(),
         email: 'nova@exemplo.com',
         password: 'segredo',
@@ -153,15 +173,33 @@ void main() {
 
   test('recusa campos inválidos', () {
     expect(
-      repository.signUp(nickname: 'ab', email: 'a@b.com', password: 'segredo', sex: CharacterSex.boy),
+      repository.signUp(
+        accepted: AuthDocument.values.toSet(),
+        nickname: 'ab',
+        email: 'a@b.com',
+        password: 'segredo',
+        sex: CharacterSex.boy,
+      ),
       failsWith(AuthTextsConfig.nicknameLength),
     );
     expect(
-      repository.signUp(nickname: 'Valido', email: 'sem-arroba', password: 'segredo', sex: CharacterSex.boy),
+      repository.signUp(
+        accepted: AuthDocument.values.toSet(),
+        nickname: 'Valido',
+        email: 'sem-arroba',
+        password: 'segredo',
+        sex: CharacterSex.boy,
+      ),
       failsWith(AuthTextsConfig.emailFormat),
     );
     expect(
-      repository.signUp(nickname: 'Valido', email: 'a@b.com', password: '123', sex: CharacterSex.boy),
+      repository.signUp(
+        accepted: AuthDocument.values.toSet(),
+        nickname: 'Valido',
+        email: 'a@b.com',
+        password: '123',
+        sex: CharacterSex.boy,
+      ),
       failsWith(AuthTextsConfig.passwordLength),
     );
   });
@@ -180,6 +218,7 @@ void main() {
 
   test('guarda a conta confirmada e a última skin, e restaura ao reabrir o app', () async {
     final AuthPendingModel pending = await repository.signUp(
+      accepted: AuthDocument.values.toSet(),
       nickname: 'Raposa_Azul',
       email: 'raposa@exemplo.com',
       password: 'segredo',
@@ -192,19 +231,27 @@ void main() {
     expect(account.nickname, 'Raposa_Azul');
     expect(account.skin, CharacterSkin.boy03);
     await expectLater(
-      reopened.signUp(nickname: 'raposa_azul', email: 'outro@exemplo.com', password: 'segredo', sex: CharacterSex.boy),
+      reopened.signUp(
+        accepted: AuthDocument.values.toSet(),
+        nickname: 'raposa_azul',
+        email: 'outro@exemplo.com',
+        password: 'segredo',
+        sex: CharacterSex.boy,
+      ),
       failsWith(AuthTextsConfig.nicknameTaken),
     );
   });
 
   test('nunca guarda a senha em texto nem cadastros sem confirmação', () async {
     await repository.signUp(
+      accepted: AuthDocument.values.toSet(),
       nickname: 'Pendente',
       email: 'pendente@exemplo.com',
       password: 'segredo',
       sex: CharacterSex.girl,
     );
     final AuthPendingModel pending = await repository.signUp(
+      accepted: AuthDocument.values.toSet(),
       nickname: 'Confirmada',
       email: 'confirmada@exemplo.com',
       password: 'senha_unica_123',
@@ -272,6 +319,7 @@ void main() {
       failsWith(AuthTextsConfig.nicknameCooldown),
     );
     final AuthPendingModel pending = await repository.signUp(
+      accepted: AuthDocument.values.toSet(),
       nickname: AuthConfig.testGirlNickname,
       email: 'nova@exemplo.com',
       password: 'segredo',

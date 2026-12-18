@@ -12,8 +12,8 @@ abstract final class WorldSceneConfig {
   static const String nameplateBone = 'mixamorigHeadTop_End';
   static const double nameplateGap = 0.18;
   static const double nameplateMinMove = 0.0005;
-  static const double cameraMinDistance = 2.2;
-  static const double cameraMaxDistance = 8.2;
+  static const double cameraMinDistance = 3.4;
+  static const double cameraMaxDistance = 7.4;
   static const double cameraMinPolarAngle = 0.35;
   static const double cameraMaxPolarAngle = 1.35;
   static const double cameraRotateSpeed = 0.9;

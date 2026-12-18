@@ -1,4 +1,11 @@
+import '../../theme/configs/theme_background_config.dart';
+
 abstract final class PreloadConfig {
+  static const List<String> backgrounds = [
+    ThemeBackgroundConfig.loading,
+    ThemeBackgroundConfig.login,
+    ThemeBackgroundConfig.character,
+  ];
   static const Duration fadeOut = Duration(milliseconds: 450);
   static const double barWidth = 360;
   static const double barHeight = 28;

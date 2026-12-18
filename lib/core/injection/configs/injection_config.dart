@@ -2,9 +2,8 @@ import 'package:injector/injector.dart';
 
 import '../../clock/services/clock_service.dart';
 import '../../log/services/log_service.dart';
-import '../../preload/configs/preload_texts_config.dart';
 import '../../preload/services/preload_asset_service.dart';
-import '../../preload/services/preload_message_service.dart';
+import '../../preload/services/preload_cycle_service.dart';
 import '../../preload/services/preload_version_service.dart';
 import '../../render/services/render_viewer_service.dart';
 
@@ -26,7 +25,7 @@ void loadInjections() {
   injection.registerSingleton<PreloadVersionService>(() {
     return PreloadVersionService();
   });
-  injection.registerDependency<PreloadMessageService>(() {
-    return PreloadMessageService(messages: PreloadTextsConfig.messages);
+  injection.registerSingleton<PreloadCycleService>(() {
+    return PreloadCycleService();
   });
 }

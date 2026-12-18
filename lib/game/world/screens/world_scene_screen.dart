@@ -4,23 +4,21 @@ import 'package:three_js/three_js.dart' as three;
 import '../../../core/env/configs/env_config.dart';
 import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
-import '../../../core/preload/configs/preload_config.dart';
 import '../../../core/preload/models/preload_progress_model.dart';
-import '../../../core/preload/services/preload_message_service.dart';
-import '../../../core/preload/services/preload_version_service.dart';
-import '../../../core/preload/widgets/preload_screen_widget.dart';
+import '../../../core/preload/screens/preload_screen.dart';
 import '../../../core/render/services/render_viewer_service.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../character/models/character_animation_model.dart';
 import '../../character/models/character_skin_model.dart';
-import '../configs/world_texts_config.dart';
 import '../models/world_nameplate_model.dart';
 import '../models/world_performance_model.dart';
+import '../services/world_exit_service.dart';
 import '../services/world_scene_service.dart';
+import '../widgets/world_exit_confirmation_widget.dart';
+import '../widgets/world_exit_widget.dart';
 import '../widgets/world_hud_widget.dart';
 import '../widgets/world_nameplate_widget.dart';
 import '../widgets/world_performance_panel_widget.dart';
-import '../widgets/world_scene_loading_widget.dart';
 
 class WorldSceneScreen extends StatefulWidget {
   final CharacterSkin skin;
@@ -39,11 +37,10 @@ class WorldSceneScreen extends StatefulWidget {
 }
 
 class _WorldSceneScreenState extends State<WorldSceneScreen> {
+  final WorldExitService _exitService = WorldExitService();
   final WorldSceneService _sceneService = injection.get<WorldSceneService>();
   final LogService _logService = injection.get<LogService>();
   final RenderViewerService _viewerService = injection.get<RenderViewerService>();
-  final PreloadMessageService _messageService = injection.get<PreloadMessageService>();
-  final PreloadVersionService _versionService = injection.get<PreloadVersionService>();
   late final three.ThreeJS _threeJs;
   bool _isTransparent = false;
   bool _isEmoteMenuOpen = false;
@@ -52,18 +49,17 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   @override
   void initState() {
     super.initState();
-    _messageService.start();
     _threeJs = three.ThreeJS(
       settings: _sceneService.settings(),
       setup: _setupScene,
       onSetupComplete: _onSetupComplete,
-      loadingWidget: const WorldSceneLoadingWidget(),
+      loadingWidget: const SizedBox.expand(),
     );
   }
 
   @override
   void dispose() {
-    _messageService.dispose();
+    _exitService.dispose();
     _sceneService.dispose();
     _viewerService.dispose(threeJs: _threeJs);
     super.dispose();
@@ -102,23 +98,6 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     setState(() {
       _isEmoteMenuOpen = !_isEmoteMenuOpen;
     });
-  }
-
-  Widget _buildPreload(BuildContext context, Widget? child) {
-    final PreloadProgressModel progress = _sceneService.progress.value;
-    return IgnorePointer(
-      ignoring: progress.isComplete,
-      child: AnimatedOpacity(
-        opacity: progress.isComplete ? 0 : 1,
-        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : PreloadConfig.fadeOut,
-        child: PreloadScreenWidget(
-          title: WorldTextsConfig.sceneTitle,
-          progress: progress,
-          message: _messageService.message.value,
-          version: _versionService.version.value,
-        ),
-      ),
-    );
   }
 
   Widget _buildHud(BuildContext context, bool isRunning, Widget? child) {
@@ -196,7 +175,25 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     _releaseCamera();
   }
 
-  void _exitToSelection() {
+  Future<void> _exitToSelection() async {
+    if (_exitService.remaining.value > 0 || ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return const WorldExitConfirmationWidget();
+      },
+    );
+    if (mounted && confirmed == true) {
+      _exitService.start(onComplete: _returnToSelection);
+    }
+  }
+
+  void _returnToSelection() {
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
     _logService.send('world_exit_to_selection');
     Navigator.of(context).pop();
   }
@@ -228,9 +225,17 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
             valueListenable: _sceneService.performance,
             builder: _buildPerformance,
           ),
-          ListenableBuilder(
-            listenable: Listenable.merge([_sceneService.progress, _messageService.message]),
-            builder: _buildPreload,
+          ValueListenableBuilder<int>(
+            valueListenable: _exitService.remaining,
+            builder: (BuildContext context, int seconds, Widget? child) {
+              return WorldExitWidget(seconds: seconds, onCancel: _exitService.cancel);
+            },
+          ),
+          ValueListenableBuilder<PreloadProgressModel>(
+            valueListenable: _sceneService.progress,
+            builder: (BuildContext context, PreloadProgressModel progress, Widget? child) {
+              return PreloadScreen(ready: progress.isComplete, progress: progress);
+            },
           ),
         ],
       ),

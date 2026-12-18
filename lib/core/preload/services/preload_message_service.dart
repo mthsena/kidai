@@ -8,11 +8,13 @@ class PreloadMessageService {
   final List<String> messages;
   final ValueNotifier<String> message;
   Timer _timer = Timer(Duration.zero, () {});
-  int _index = 0;
+  int _index;
 
   PreloadMessageService({
     required this.messages,
-  }) : message = ValueNotifier<String>(messages.first);
+    int initialIndex = 0,
+  }) : _index = initialIndex % messages.length,
+       message = ValueNotifier<String>(messages[initialIndex % messages.length]);
 
   void start() {
     _timer.cancel();
@@ -24,8 +26,12 @@ class PreloadMessageService {
     message.value = messages[_index];
   }
 
-  void dispose() {
+  void stop() {
     _timer.cancel();
+  }
+
+  void dispose() {
+    stop();
     message.dispose();
   }
 }

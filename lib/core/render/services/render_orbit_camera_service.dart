@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:three_js/three_js.dart' as three;
 
 import '../models/render_orbit_model.dart';
+import 'render_orbit_controls.dart';
 
 class RenderOrbitCameraService {
   late final three.OrbitControls _controls;
@@ -40,7 +41,7 @@ class RenderOrbitCameraService {
     required bool reducedMotion,
   }) {
     _camera = camera;
-    _controls = three.OrbitControls(camera, listenableKey);
+    _controls = RenderOrbitControls(camera: camera, listenableKey: listenableKey);
     _controls.target.setFrom(_target(orbit: orbit));
     _controls.enablePan = false;
     _controls.mouseButtons['right'] = three.Mouse.rotate;

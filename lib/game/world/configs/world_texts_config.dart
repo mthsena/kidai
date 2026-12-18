@@ -1,5 +1,9 @@
 abstract final class WorldTextsConfig {
   static const String backToSelection = 'Escolher personagem';
+  static const String exitQuestion = 'Deseja mesmo sair?';
+  static const String exitNo = 'Não';
+  static const String exitYes = 'Sim';
+  static const String cancelExit = 'Cancelar saída';
   static const String joystick = 'Direcional: arraste para mover o personagem';
   static const String makeControlsTransparent = 'Deixar controles transparentes';
   static const String makeControlsVisible = 'Deixar controles visíveis';
@@ -25,4 +29,8 @@ abstract final class WorldTextsConfig {
   static const String drawCalls = 'Chamadas de desenho';
   static const String triangles = 'Triângulos';
   static const String memory = 'Geometrias / texturas';
+
+  static String exiting({required int seconds}) {
+    return 'Saindo em ${seconds.toString().padLeft(2, '0')}...';
+  }
 }

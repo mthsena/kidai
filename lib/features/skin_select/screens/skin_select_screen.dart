@@ -6,7 +6,8 @@ import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
 import '../../../core/notifier/models/notifier_state.dart';
 import '../../../core/notifier/widgets/notifier_listener.dart';
-import '../../../core/preload/configs/preload_config.dart';
+import '../../../core/preload/routes/preload_route.dart';
+import '../../../core/preload/screens/preload_screen.dart';
 import '../../../core/render/services/render_viewer_service.dart';
 import '../../../core/theme/configs/theme_background_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
@@ -55,6 +56,7 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
   String _message = '';
   bool _busy = false;
   bool _previewReady = false;
+  int _visit = 0;
 
   @override
   void initState() {
@@ -157,18 +159,16 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
       _threeJs.visible = false;
     });
     await Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
-          return WorldSceneScreen(skin: account.skin, nickname: account.nickname);
-        },
-        transitionDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : PreloadConfig.fadeOut,
-        transitionsBuilder: _buildFade,
+      PreloadRoute<void>(
+        screen: WorldSceneScreen(skin: account.skin, nickname: account.nickname),
+        handlesPreload: true,
       ),
     );
     if (!mounted) {
       return;
     }
     setState(() {
+      _visit++;
       _threeJs.visible = true;
     });
     _refreshPreview();
@@ -190,18 +190,16 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
     required Widget screen,
   }) async {
     final AuthAccountModel? result = await Navigator.of(context).push<AuthAccountModel>(
-      PageRouteBuilder<AuthAccountModel>(
-        pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
-          return screen;
-        },
-        transitionDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : PreloadConfig.fadeOut,
-        transitionsBuilder: _buildFade,
-      ),
+      PreloadRoute<AuthAccountModel>(screen: screen),
     );
-    if (!mounted || result == null) {
+    if (!mounted) {
       return;
     }
     setState(() {
+      _visit++;
+      if (result == null) {
+        return;
+      }
       _account = result;
       _message = '';
       if (_lockedSkins().contains(_selectedSkin)) {
@@ -214,23 +212,8 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
   Future<void> _signOut() async {
     _logService.send('auth_signed_out');
     await Navigator.of(context).pushReplacement(
-      PageRouteBuilder<void>(
-        pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
-          return const AuthLoginScreen();
-        },
-        transitionDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : PreloadConfig.fadeOut,
-        transitionsBuilder: _buildFade,
-      ),
+      PreloadRoute<void>(screen: const AuthLoginScreen()),
     );
-  }
-
-  Widget _buildFade(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    return FadeTransition(opacity: animation, child: child);
   }
 
   @override
@@ -281,6 +264,7 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
                   ),
                 ),
               ),
+              PreloadScreen(key: ValueKey<int>(_visit), ready: _previewReady),
             ],
           ),
         ),

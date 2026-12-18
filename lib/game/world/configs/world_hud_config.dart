@@ -1,4 +1,5 @@
 abstract final class WorldHudConfig {
+  static const int exitSeconds = 10;
   static const double joystickSize = 136;
   static const double joystickKnobSize = 60;
   static const double transparentOpacity = 0.35;

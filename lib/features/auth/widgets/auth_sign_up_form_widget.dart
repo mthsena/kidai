@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/configs/theme_colors_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
@@ -8,6 +9,7 @@ import '../../../core/theme/widgets/theme_text_field_widget.dart';
 import '../../../game/character/models/character_sex_model.dart';
 import '../configs/auth_config.dart';
 import '../configs/auth_texts_config.dart';
+import '../models/auth_document_model.dart';
 
 class AuthSignUpFormWidget extends StatelessWidget {
   final TextEditingController nicknameController;
@@ -23,6 +25,9 @@ class AuthSignUpFormWidget extends StatelessWidget {
   final ValueChanged<String> onEmailChanged;
   final ValueChanged<String> onPasswordChanged;
   final ValueChanged<CharacterSex> onSexChanged;
+  final Set<AuthDocument> accepted;
+  final ValueChanged<AuthDocument> onRead;
+  final ValueChanged<AuthDocument> onUncheck;
   final VoidCallback onSubmit;
 
   const AuthSignUpFormWidget({
@@ -39,6 +44,9 @@ class AuthSignUpFormWidget extends StatelessWidget {
     required this.onEmailChanged,
     required this.onPasswordChanged,
     required this.onSexChanged,
+    required this.accepted,
+    required this.onRead,
+    required this.onUncheck,
     required this.onSubmit,
     super.key,
   });
@@ -49,6 +57,7 @@ class AuthSignUpFormWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool agreed = accepted.containsAll(AuthDocument.values);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -112,13 +121,68 @@ class AuthSignUpFormWidget extends StatelessWidget {
               ),
           ],
         ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!agreed) const Text(AuthTextsConfig.documentsRequired, style: ThemeTypographyConfig.body),
+            for (final AuthDocument document in AuthDocument.values)
+              Row(
+                children: [
+                  Checkbox(
+                    semanticLabel: document.title,
+                    value: accepted.contains(document),
+                    activeColor: ThemeColorsConfig.secondary,
+                    onChanged: busy
+                        ? null
+                        : (bool? checked) {
+                            if (checked == true) {
+                              onRead(document);
+                            } else {
+                              onUncheck(document);
+                            }
+                          },
+                  ),
+                  Expanded(
+                    child: InkWell(
+                      onTap: busy
+                          ? null
+                          : () {
+                              onRead(document);
+                            },
+                      borderRadius: BorderRadius.circular(ThemeSizesConfig.radiusSm),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: ThemeSizesConfig.touchTarget),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                document.title,
+                                style: ThemeTypographyConfig.label.copyWith(
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              color: ThemeColorsConfig.ink,
+                              size: ThemeSizesConfig.iconSize,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
         if (message.isNotEmpty) ...[
           Text(message, style: ThemeTypographyConfig.body, textAlign: TextAlign.center),
         ],
         ThemeButtonWidget(
           label: AuthTextsConfig.signUp,
           variant: ThemeButtonVariant.primary,
-          enabled: !busy,
+          enabled: !busy && agreed,
           onPressed: onSubmit,
         ),
       ],

@@ -1,6 +1,12 @@
 abstract final class AuthTextsConfig {
   static const String signInTab = 'Entrar';
   static const String signUpTab = 'Criar conta';
+  static const String terms = 'Termos de Uso';
+  static const String privacy = 'Política de Privacidade';
+  static const String documentsRequired = 'Leia e aceite os dois documentos para criar sua conta.';
+  static const String agree = 'Li e concordo';
+  static const String documentUnavailable = 'Não foi possível abrir o documento.';
+  static const String retry = 'Tentar novamente';
   static const String nickname = 'Apelido';
   static const String email = 'E-mail';
   static const String password = 'Senha';

@@ -12,6 +12,7 @@ import '../configs/preload_texts_config.dart';
 import '../models/preload_progress_model.dart';
 
 class PreloadScreenWidget extends StatelessWidget {
+  final String background;
   final String title;
   final PreloadProgressModel progress;
   final String message;
@@ -22,6 +23,7 @@ class PreloadScreenWidget extends StatelessWidget {
     required this.progress,
     required this.message,
     required this.version,
+    this.background = ThemeBackgroundConfig.loading,
     super.key,
   });
 
@@ -31,7 +33,7 @@ class PreloadScreenWidget extends StatelessWidget {
     final bool showShine = !reducedMotion && !progress.isComplete;
     final int percent = (progress.value.clamp(0, 1) * 100).round();
     return ThemeBackgroundWidget(
-      asset: ThemeBackgroundConfig.loading,
+      asset: background,
       child: SafeArea(
         child: Stack(
           children: [
@@ -47,7 +49,7 @@ class PreloadScreenWidget extends StatelessWidget {
                       children: [
                         Semantics(
                           label: '$title. ${progress.step}',
-                          value: '$percent%',
+                          value: percent > 0 ? '$percent%' : '',
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(ThemeSizesConfig.radiusMd),
                             child: SizedBox(

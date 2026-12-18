@@ -1,0 +1,11 @@
+Texto provisório para demonstração
+
+O cadastro de teste pede apelido, e-mail, senha e a opção Menino ou Menina. Use dados fictícios e peça ajuda a um adulto se tiver dúvidas.
+
+O e-mail identifica a conta. O código de confirmação aparece na tela durante a demonstração. O apelido aparece acima do personagem no mapa. A opção escolhida no cadastro define quais personagens você pode selecionar.
+
+O jogo guarda a conta no armazenamento seguro deste aparelho. Ele salva uma forma protegida da senha para conferir o acesso, além do personagem escolhido, da situação do VIP de teste e da data da última troca de apelido.
+
+A demonstração funciona com contas locais. Voltar ao login ou fechar o jogo mantém a conta no aparelho. Se outras pessoas usam o mesmo aparelho, volte ao login ao terminar de jogar.
+
+Ao escolher “Li e concordo”, você confirma que leu e aceita esta explicação sobre o uso dos dados na demonstração.
