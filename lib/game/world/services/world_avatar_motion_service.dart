@@ -54,13 +54,11 @@ class WorldAvatarMotionService {
   }
 
   void jumpBoost() {
-    final double current = speed;
-    if (current <= WorldAvatarConfig.movingSpeed) {
+    if (speed <= WorldAvatarConfig.movingSpeed) {
       return;
     }
-    final double boosted = (current + WorldAvatarConfig.jumpBoost) / current;
-    _velocityX *= boosted;
-    _velocityZ *= boosted;
+    _velocityX *= WorldAvatarConfig.jumpBoostRatio;
+    _velocityZ *= WorldAvatarConfig.jumpBoostRatio;
   }
 
   void beginFrame() {

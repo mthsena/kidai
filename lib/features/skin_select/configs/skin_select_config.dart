@@ -1,6 +1,8 @@
 abstract final class SkinSelectConfig {
   static const double panelWidthFactor = 0.5;
   static const int gridColumns = 5;
+  static const int minGridColumns = 3;
+  static const double minCardWidth = 72;
   static const double cardAspectRatio = 0.8;
   static const double cardRadius = 16;
   static const double selectedBorderWidth = 3.5;

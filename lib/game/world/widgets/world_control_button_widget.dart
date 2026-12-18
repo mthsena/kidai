@@ -8,19 +8,40 @@ class WorldControlButtonWidget extends StatelessWidget {
   final IconData icon;
   final String semanticLabel;
   final bool active;
+  final bool pressed;
   final double size;
   final double iconSize;
-  final VoidCallback onPressed;
+  final VoidCallback onPressStart;
+  final VoidCallback onPressEnd;
 
   const WorldControlButtonWidget({
     required this.icon,
     required this.semanticLabel,
     required this.active,
+    required this.pressed,
     required this.size,
     required this.iconSize,
-    required this.onPressed,
+    required this.onPressStart,
+    required this.onPressEnd,
     super.key,
   });
+
+  void _down(PointerDownEvent event) {
+    onPressStart();
+  }
+
+  void _up(PointerUpEvent event) {
+    onPressEnd();
+  }
+
+  void _cancel(PointerCancelEvent event) {
+    onPressEnd();
+  }
+
+  void _tap() {
+    onPressStart();
+    onPressEnd();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,21 +52,31 @@ class WorldControlButtonWidget extends StatelessWidget {
         toggled: active,
         label: semanticLabel,
         excludeSemantics: true,
-        child: ThemeGlossyWidget(
-          color: active ? ThemeColorsConfig.secondary : ThemeColorsConfig.surface,
-          radius: size,
-          depth: ThemeSizesConfig.buttonDepth,
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: onPressed,
-              child: SizedBox.square(
-                dimension: size,
-                child: Icon(
-                  icon,
-                  size: iconSize,
-                  color: active ? ThemeColorsConfig.onSecondary : ThemeColorsConfig.ink,
+        onTap: _tap,
+        child: Listener(
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: _down,
+          onPointerUp: _up,
+          onPointerCancel: _cancel,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: AnimatedScale(
+              scale: pressed ? ThemeSizesConfig.pressedScale : 1,
+              duration: ThemeSizesConfig.motionPress,
+              curve: Curves.easeOut,
+              child: ThemeGlossyWidget(
+                color: active ? ThemeColorsConfig.secondary : ThemeColorsConfig.surface,
+                radius: size,
+                depth: ThemeSizesConfig.buttonDepth,
+                pressed: pressed,
+                hovered: false,
+                child: SizedBox.square(
+                  dimension: size,
+                  child: Icon(
+                    icon,
+                    size: iconSize,
+                    color: active ? ThemeColorsConfig.onSecondary : ThemeColorsConfig.ink,
+                  ),
                 ),
               ),
             ),

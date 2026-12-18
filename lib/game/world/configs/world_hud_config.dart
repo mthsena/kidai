@@ -1,10 +1,16 @@
 abstract final class WorldHudConfig {
   static const int exitSeconds = 10;
-  static const double joystickSize = 136;
-  static const double joystickKnobSize = 60;
+  static const double joystickSize = 132;
+  static const double buttonSize = 45;
+  static const double buttonIconSize = 21;
   static const double transparentOpacity = 0.35;
-  static const double actionSize = 60;
-  static const double jumpSize = 76;
-  static const double actionIconSize = 28;
-  static const double jumpIconSize = 36;
+  static const double minimapSize = 148;
+  static const double compactMinimapSize = 104;
+  static const double minimapPlayerSize = 14;
+  static const double minimapTreeRadius = 2.6;
+  static const double minimapPropRadius = 1.6;
+  static const double cardWidth = 216;
+  static const double cardFaceSize = 44;
+  static const double xpBarHeight = 20;
+  static const double levelDotSize = 8;
 }

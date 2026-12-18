@@ -185,6 +185,18 @@ class AuthAccountRepository {
     return updated;
   }
 
+  Future<AuthAccountModel> saveMood({
+    required String email,
+    required String mood,
+    required int moodTone,
+  }) async {
+    final AuthAccountModel account = await _current(email: email);
+    final AuthAccountModel updated = account.withMood(mood: mood, moodTone: moodTone);
+    await _update(account: updated);
+    logService.send('auth_mood_saved has_mood=${mood.isNotEmpty} tone=$moodTone');
+    return updated;
+  }
+
   Future<AuthAccountModel> activateVip({
     required String email,
   }) async {

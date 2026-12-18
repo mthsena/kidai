@@ -16,4 +16,9 @@ abstract final class CharacterTextsConfig {
   static const String no = 'Não';
   static const String boy = 'Menino';
   static const String girl = 'Menina';
+  static const String loadStart = 'Abrindo a SkooLand';
+  static const String loadSkins = 'Carregando personagens';
+  static const String loadModels = 'Preparando personagens';
+  static const String loadPortraits = 'Preparando retratos';
+  static const String loadDone = 'Pronto!';
 }

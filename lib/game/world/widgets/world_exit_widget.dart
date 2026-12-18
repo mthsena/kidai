@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/configs/theme_colors_config.dart';
+import '../../../core/theme/configs/theme_icons_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
@@ -40,7 +41,7 @@ class WorldExitWidget extends StatelessWidget {
                     child: Text(WorldTextsConfig.exiting(seconds: seconds), style: ThemeTypographyConfig.subtitle),
                   ),
                   ThemeIconButtonWidget(
-                    icon: Icons.close_rounded,
+                    icon: ThemeIconsConfig.x,
                     semanticLabel: WorldTextsConfig.cancelExit,
                     variant: ThemeButtonVariant.neutral,
                     onPressed: onCancel,

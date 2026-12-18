@@ -1,40 +1,84 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/configs/theme_icons_config.dart';
+import '../../../core/theme/configs/theme_layout_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
-import '../../../core/theme/models/theme_button_variant_model.dart';
-import '../../../core/theme/widgets/theme_icon_button_widget.dart';
 import '../../character/models/character_animation_model.dart';
+import '../../character/models/character_skin_model.dart';
+import '../../mood/configs/mood_config.dart';
+import '../../mood/configs/mood_texts_config.dart';
 import '../configs/world_hud_config.dart';
 import '../configs/world_texts_config.dart';
+import '../models/world_level_model.dart';
+import '../models/world_minimap_model.dart';
+import '../models/world_prop_model.dart';
+import '../models/world_stick_model.dart';
+import 'world_action_button_widget.dart';
+import 'world_buff_widget.dart';
 import 'world_control_button_widget.dart';
 import 'world_joystick_widget.dart';
+import 'world_minimap_widget.dart';
+import 'world_player_card_widget.dart';
 
 class WorldHudWidget extends StatelessWidget {
+  final CharacterSkin skin;
+  final String nickname;
+  final String mood;
+  final bool isMoodPressed;
+  final ValueListenable<WorldMinimapModel> minimap;
+  final List<WorldPropModel> minimapProps;
   final bool isRunning;
+  final bool isActionPressed;
+  final Set<CharacterAnimation> pressedActions;
+  final ValueListenable<WorldStickModel> stick;
   final bool isTransparent;
   final bool showDevelopmentButtons;
-  final VoidCallback onToggleRun;
+  final VoidCallback onActionHold;
+  final VoidCallback onActionTap;
+  final VoidCallback onActionLongPress;
+  final VoidCallback onActionRelease;
   final VoidCallback onToggleTransparent;
   final bool isEmoteMenuOpen;
+  final bool isSystemMenuOpen;
+  final VoidCallback onToggleSystemMenu;
   final VoidCallback onToggleEmotes;
+  final VoidCallback onOpenMood;
   final bool isPerformanceVisible;
   final VoidCallback onTogglePerformance;
   final void Function(double x, double y) onStickChanged;
-  final void Function(CharacterAnimation action) onAction;
+  final void Function(CharacterAnimation action) onActionPressStart;
+  final void Function(CharacterAnimation action) onActionPressEnd;
   final VoidCallback onExitToSelection;
 
   const WorldHudWidget({
+    required this.skin,
+    required this.nickname,
+    required this.mood,
+    required this.isMoodPressed,
+    required this.minimap,
+    required this.minimapProps,
     required this.isRunning,
+    required this.isActionPressed,
+    required this.pressedActions,
+    required this.stick,
     required this.isTransparent,
     required this.showDevelopmentButtons,
-    required this.onToggleRun,
+    required this.onActionHold,
+    required this.onActionTap,
+    required this.onActionLongPress,
+    required this.onActionRelease,
     required this.onToggleTransparent,
     required this.isEmoteMenuOpen,
+    required this.isSystemMenuOpen,
+    required this.onToggleSystemMenu,
     required this.onToggleEmotes,
+    required this.onOpenMood,
     required this.isPerformanceVisible,
     required this.onTogglePerformance,
     required this.onStickChanged,
-    required this.onAction,
+    required this.onActionPressStart,
+    required this.onActionPressEnd,
     required this.onExitToSelection,
     super.key,
   });
@@ -44,37 +88,140 @@ class WorldHudWidget extends StatelessWidget {
     final double opacity = isTransparent ? WorldHudConfig.transparentOpacity : 1;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
+        padding: EdgeInsets.all(ThemeLayoutConfig.screenPadding(context)),
         child: Stack(
           children: [
             Align(
+              alignment: Alignment.topLeft,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: ThemeSizesConfig.spaceSm,
+                children: [
+                  WorldPlayerCardWidget(
+                    skin: skin,
+                    nickname: nickname,
+                    level: WorldLevel.beginner,
+                    experience: 0,
+                    progress: 0,
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: ThemeSizesConfig.spaceSm,
+                    children: [
+                      WorldBuffWidget(
+                        semanticLabel: WorldTextsConfig.runningBuff,
+                        visible: isRunning,
+                        child: const Icon(ThemeIconsConfig.personRunning),
+                      ),
+                      if (mood.isNotEmpty) ...[
+                        WorldBuffWidget(
+                          semanticLabel: '${MoodTextsConfig.current}: $mood',
+                          visible: true,
+                          child: Text(mood, style: const TextStyle(fontSize: MoodConfig.buffEmojiSize)),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Align(
               alignment: Alignment.topRight,
-              child: Wrap(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 spacing: ThemeSizesConfig.spaceMd,
                 children: [
-                  if (showDevelopmentButtons) ...[
-                    ThemeIconButtonWidget(
-                      icon: Icons.speed_rounded,
-                      semanticLabel: isPerformanceVisible
-                          ? WorldTextsConfig.hidePerformance
-                          : WorldTextsConfig.showPerformance,
-                      variant: isPerformanceVisible ? ThemeButtonVariant.primary : ThemeButtonVariant.neutral,
-                      onPressed: onTogglePerformance,
-                    ),
-                  ],
-                  ThemeIconButtonWidget(
-                    icon: Icons.people_alt_rounded,
-                    semanticLabel: WorldTextsConfig.backToSelection,
-                    variant: ThemeButtonVariant.neutral,
-                    onPressed: onExitToSelection,
+                  ValueListenableBuilder<WorldMinimapModel>(
+                    valueListenable: minimap,
+                    builder: (BuildContext context, WorldMinimapModel value, Widget? child) {
+                      return WorldMinimapWidget(
+                        props: minimapProps,
+                        player: value,
+                        size: ThemeLayoutConfig.isCompact(context)
+                            ? WorldHudConfig.compactMinimapSize
+                            : WorldHudConfig.minimapSize,
+                      );
+                    },
                   ),
-                  ThemeIconButtonWidget(
-                    icon: isTransparent ? Icons.visibility_rounded : Icons.visibility_off_rounded,
-                    semanticLabel: isTransparent
-                        ? WorldTextsConfig.makeControlsVisible
-                        : WorldTextsConfig.makeControlsTransparent,
-                    variant: ThemeButtonVariant.neutral,
-                    onPressed: onToggleTransparent,
+                  Opacity(
+                    opacity: opacity,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      spacing: ThemeSizesConfig.spaceMd,
+                      children: [
+                        _row(
+                          options: [
+                            if (isSystemMenuOpen) ...[
+                              _menuButton(
+                                icon: ThemeIconsConfig.users,
+                                semanticLabel: WorldTextsConfig.backToSelection,
+                                active: false,
+                                onPressed: onExitToSelection,
+                              ),
+                              _menuButton(
+                                icon: isTransparent ? ThemeIconsConfig.eye : ThemeIconsConfig.eyeOff,
+                                semanticLabel: isTransparent
+                                    ? WorldTextsConfig.makeControlsVisible
+                                    : WorldTextsConfig.makeControlsTransparent,
+                                active: isTransparent,
+                                onPressed: onToggleTransparent,
+                              ),
+                              if (showDevelopmentButtons) ...[
+                                _menuButton(
+                                  icon: ThemeIconsConfig.gauge,
+                                  semanticLabel: isPerformanceVisible
+                                      ? WorldTextsConfig.hidePerformance
+                                      : WorldTextsConfig.showPerformance,
+                                  active: isPerformanceVisible,
+                                  onPressed: onTogglePerformance,
+                                ),
+                              ],
+                            ],
+                          ],
+                          toggle: WorldControlButtonWidget(
+                            icon: isSystemMenuOpen ? ThemeIconsConfig.x : ThemeIconsConfig.menu,
+                            semanticLabel: isSystemMenuOpen ? WorldTextsConfig.closeMenu : WorldTextsConfig.menu,
+                            active: isSystemMenuOpen,
+                            pressed: false,
+                            size: WorldHudConfig.buttonSize,
+                            iconSize: WorldHudConfig.buttonIconSize,
+                            onPressStart: onToggleSystemMenu,
+                            onPressEnd: _noop,
+                          ),
+                        ),
+                        _row(
+                          options: [
+                            if (isEmoteMenuOpen) ...[
+                              WorldControlButtonWidget(
+                                icon: ThemeIconsConfig.smilePlus,
+                                semanticLabel: '${MoodTextsConfig.open} (1)',
+                                active: mood.isNotEmpty,
+                                pressed: isMoodPressed,
+                                size: WorldHudConfig.buttonSize,
+                                iconSize: WorldHudConfig.buttonIconSize,
+                                onPressStart: onOpenMood,
+                                onPressEnd: _noop,
+                              ),
+                              for (int index = 0; index < CharacterAnimation.emotes.length; index++)
+                                _emoteButton(index: index),
+                            ],
+                          ],
+                          toggle: WorldControlButtonWidget(
+                            icon: isEmoteMenuOpen ? ThemeIconsConfig.x : ThemeIconsConfig.smile,
+                            semanticLabel: isEmoteMenuOpen ? WorldTextsConfig.closeEmotes : WorldTextsConfig.emotes,
+                            active: isEmoteMenuOpen,
+                            pressed: !isEmoteMenuOpen && (isMoodPressed || pressedActions.any(_isEmote)),
+                            size: WorldHudConfig.buttonSize,
+                            iconSize: WorldHudConfig.buttonIconSize,
+                            onPressStart: onToggleEmotes,
+                            onPressEnd: _noop,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -83,53 +230,25 @@ class WorldHudWidget extends StatelessWidget {
               alignment: Alignment.bottomLeft,
               child: Opacity(
                 opacity: opacity,
-                child: WorldJoystickWidget(onChanged: onStickChanged),
+                child: ValueListenableBuilder<WorldStickModel>(
+                  valueListenable: stick,
+                  builder: (BuildContext context, WorldStickModel value, Widget? child) {
+                    return WorldJoystickWidget(stick: value, onChanged: onStickChanged);
+                  },
+                ),
               ),
             ),
             Align(
               alignment: Alignment.bottomRight,
               child: Opacity(
                 opacity: opacity,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  spacing: ThemeSizesConfig.spaceMd,
-                  children: [
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: ThemeSizesConfig.spaceMd,
-                      children: [
-                        if (isEmoteMenuOpen) ...[
-                          for (int index = CharacterAnimation.emotes.length - 1; index >= 0; index--)
-                            _emoteButton(index: index),
-                        ],
-                        WorldControlButtonWidget(
-                          icon: isEmoteMenuOpen ? Icons.close_rounded : Icons.emoji_emotions_rounded,
-                          semanticLabel: isEmoteMenuOpen ? WorldTextsConfig.closeEmotes : WorldTextsConfig.emotes,
-                          active: isEmoteMenuOpen,
-                          size: WorldHudConfig.actionSize,
-                          iconSize: WorldHudConfig.actionIconSize,
-                          onPressed: onToggleEmotes,
-                        ),
-                      ],
-                    ),
-                    WorldControlButtonWidget(
-                      icon: Icons.directions_run_rounded,
-                      semanticLabel: isRunning ? WorldTextsConfig.runOff : WorldTextsConfig.runOn,
-                      active: isRunning,
-                      size: WorldHudConfig.actionSize,
-                      iconSize: WorldHudConfig.actionIconSize,
-                      onPressed: onToggleRun,
-                    ),
-                    WorldControlButtonWidget(
-                      icon: Icons.arrow_upward_rounded,
-                      semanticLabel: WorldTextsConfig.jump,
-                      active: true,
-                      size: WorldHudConfig.jumpSize,
-                      iconSize: WorldHudConfig.jumpIconSize,
-                      onPressed: _jump,
-                    ),
-                  ],
+                child: WorldActionButtonWidget(
+                  running: isRunning,
+                  pressed: isActionPressed || pressedActions.contains(CharacterAnimation.jump),
+                  onHold: onActionHold,
+                  onTap: onActionTap,
+                  onLongPress: onActionLongPress,
+                  onRelease: onActionRelease,
                 ),
               ),
             ),
@@ -139,8 +258,42 @@ class WorldHudWidget extends StatelessWidget {
     );
   }
 
-  void _jump() {
-    onAction(CharacterAnimation.jump);
+  Widget _row({
+    required List<Widget> options,
+    required Widget toggle,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: ThemeSizesConfig.spaceMd,
+      children: [
+        ...options.reversed,
+        toggle,
+      ],
+    );
+  }
+
+  void _noop() {}
+
+  bool _isEmote(CharacterAnimation action) {
+    return action.isGesture;
+  }
+
+  Widget _menuButton({
+    required IconData icon,
+    required String semanticLabel,
+    required bool active,
+    required VoidCallback onPressed,
+  }) {
+    return WorldControlButtonWidget(
+      icon: icon,
+      semanticLabel: semanticLabel,
+      active: active,
+      pressed: false,
+      size: WorldHudConfig.buttonSize,
+      iconSize: WorldHudConfig.buttonIconSize,
+      onPressStart: onPressed,
+      onPressEnd: _noop,
+    );
   }
 
   Widget _emoteButton({
@@ -149,12 +302,16 @@ class WorldHudWidget extends StatelessWidget {
     final CharacterAnimation emote = CharacterAnimation.emotes[index];
     return WorldControlButtonWidget(
       icon: _iconOf(action: emote),
-      semanticLabel: '${emote.label} (${index + 1})',
+      semanticLabel: '${emote.label} (${index + 2})',
       active: false,
-      size: WorldHudConfig.actionSize,
-      iconSize: WorldHudConfig.actionIconSize,
-      onPressed: () {
-        onAction(emote);
+      pressed: pressedActions.contains(emote),
+      size: WorldHudConfig.buttonSize,
+      iconSize: WorldHudConfig.buttonIconSize,
+      onPressStart: () {
+        onActionPressStart(emote);
+      },
+      onPressEnd: () {
+        onActionPressEnd(emote);
       },
     );
   }
@@ -163,20 +320,20 @@ class WorldHudWidget extends StatelessWidget {
     required CharacterAnimation action,
   }) {
     switch (action) {
-      case CharacterAnimation.jump:
-        return Icons.arrow_upward_rounded;
       case CharacterAnimation.wave:
-        return Icons.waving_hand_rounded;
+        return ThemeIconsConfig.hand;
       case CharacterAnimation.dance:
-        return Icons.music_note_rounded;
+        return ThemeIconsConfig.music;
       case CharacterAnimation.yes:
-        return Icons.thumb_up_alt_rounded;
+        return ThemeIconsConfig.thumbsUp;
       case CharacterAnimation.no:
-        return Icons.thumb_down_alt_rounded;
+        return ThemeIconsConfig.thumbsDown;
+      case CharacterAnimation.jump:
+        return ThemeIconsConfig.arrowUp;
       case CharacterAnimation.idle:
       case CharacterAnimation.walk:
       case CharacterAnimation.run:
-        return Icons.circle_outlined;
+        return ThemeIconsConfig.circle;
     }
   }
 }

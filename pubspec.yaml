@@ -1,5 +1,5 @@
 name: skooland
-description: SkooLand
+description: skooland
 version: 1.0.0+1
 
 publish_to: none
@@ -48,6 +48,9 @@ flutter:
     - family: Nunito
       fonts:
         - asset: assets/fonts/Nunito-Variable.ttf
+    - family: Lucide
+      fonts:
+        - asset: assets/fonts/Lucide.ttf
 
 icons_launcher:
   platforms:

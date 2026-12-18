@@ -22,5 +22,13 @@ abstract final class ThemeSizesConfig {
   static const double iconSize = 22;
   static const double swatchSize = 56;
   static const double panelMaxWidth = 480;
+  static const double pressedDepth = 1;
+  static const double pressedScale = 0.94;
+  static const double hoverLighten = 0.05;
+  static const double focusRing = 3;
+  static const double panelRise = 16;
+  static const Duration motionPress = Duration(milliseconds: 90);
   static const Duration motionShort = Duration(milliseconds: 160);
+  static const Duration motionMedium = Duration(milliseconds: 240);
+  static const Duration motionLong = Duration(milliseconds: 450);
 }

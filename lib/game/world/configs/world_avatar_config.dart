@@ -10,10 +10,11 @@ abstract final class WorldAvatarConfig {
   static const double groundAcceleration = 30;
   static const double groundDeceleration = 24;
   static const double airAcceleration = 1.5;
-  static const double jumpBoost = 1.2;
+  static const double jumpBoostRatio = 1.4;
+  static const double jumpPeakMeters = 0.8;
+  static const double jumpAirSeconds = 0.6;
+  static const double jumpLean = 0.12;
   static const double movingSpeed = 0.25;
-  static const double movingJumpStartRatio = 0.34;
-  static const double jumpLandingRatio = 0.6;
   static const double minLocomotionTimeScale = 0.6;
   static const double stuckRatio = 0.1;
   static const double inputDeadZone = 0.15;

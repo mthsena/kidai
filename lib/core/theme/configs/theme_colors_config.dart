@@ -23,11 +23,12 @@ abstract final class ThemeColorsConfig {
   static const Color outline = Color(opaqueAlpha | ThemePaletteConfig.beige);
   static const Color rim = outline;
   static const Color shadow = Color(0x2E1B2A4E);
-  static const Color glass = Color(0xB8FFFFFF);
+  static const Color glass = Color(0x99FFFFFF);
   static const Color glassBorder = Color(0xE6FFFFFF);
   static const Color highlight = Color(0x66FFFFFF);
   static const Color highlightClear = Color(0x00FFFFFF);
   static const Color white = Color(opaqueAlpha | ThemePaletteConfig.white);
+  static const Color splash = Color(opaqueAlpha | ThemePaletteConfig.black);
   static const Color nameplateShadow = Color(0xE6000000);
   static const Color sceneLoading = Color(opaqueAlpha | ThemePaletteConfig.sky);
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skooland/game/world/models/world_stick_model.dart';
 import 'package:skooland/game/world/widgets/world_joystick_widget.dart';
 
 void main() {
@@ -9,6 +10,7 @@ void main() {
       MaterialApp(
         home: Center(
           child: WorldJoystickWidget(
+            stick: WorldStickModel.center,
             onChanged: (double x, double y) {
               values.add(Offset(x, y));
             },

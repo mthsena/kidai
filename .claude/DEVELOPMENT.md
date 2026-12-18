@@ -121,4 +121,4 @@ lib/
 - Padrões visuais obrigatórios:
   - Inputs com labels e ícones prefixados.
   - Botões modernos, em formulários só com labels, e botões de ação só com ícones.
-  - Utilizar `skeletonizer` para loading, não usar spinner simples.
+  - Utilizar `skeletonizer` para loading de conteúdo, listas ou textos, e spinner apenas para botões.

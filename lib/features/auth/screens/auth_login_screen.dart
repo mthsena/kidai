@@ -8,6 +8,7 @@ import '../../../core/notifier/widgets/notifier_listener.dart';
 import '../../../core/preload/routes/preload_route.dart';
 import '../../../core/preload/screens/preload_screen.dart';
 import '../../../core/theme/configs/theme_background_config.dart';
+import '../../../core/theme/configs/theme_layout_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/widgets/theme_background_widget.dart';
 import '../../../game/character/models/character_sex_model.dart';
@@ -116,6 +117,12 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
       if (agreed == true) {
         _accepted.add(document);
       }
+    });
+  }
+
+  void _check(AuthDocument document) {
+    setState(() {
+      _accepted.add(document);
     });
   }
 
@@ -276,6 +283,7 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
         return AuthSignUpFormWidget(
           accepted: _accepted,
           onRead: _readDocument,
+          onCheck: _check,
           onUncheck: _uncheck,
           nicknameController: _nicknameController,
           emailController: _emailController,
@@ -331,7 +339,7 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
                     child: SafeArea(
                       child: Center(
                         child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
+                          padding: EdgeInsets.all(ThemeLayoutConfig.screenPadding(context)),
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: ThemeSizesConfig.panelMaxWidth),
                             child: AuthFormWidget(

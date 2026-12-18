@@ -13,8 +13,8 @@ enum CharacterAnimation {
   static const List<CharacterAnimation> emotes = [
     wave,
     dance,
-    yes,
     no,
+    yes,
   ];
 
   final String clipName;

@@ -107,6 +107,7 @@ class CharacterPreviewService {
 
   void play({
     required CharacterAnimation animation,
+    required double timeScale,
   }) {
     final CharacterAnimatorModel? animator = _animators[_visibleSkin];
     if (!_hasVisible || animator == null) {
@@ -116,9 +117,19 @@ class CharacterPreviewService {
       animator: animator,
       animation: animation,
       fadeSeconds: CharacterPreviewConfig.animationFadeSeconds,
-      timeScale: 1,
+      timeScale: timeScale,
       startRatio: 0,
     );
+  }
+
+  void setTimeScale({
+    required double timeScale,
+  }) {
+    final CharacterAnimatorModel? animator = _animators[_visibleSkin];
+    if (!_hasVisible || animator == null) {
+      return;
+    }
+    animationService.setTimeScale(animator: animator, timeScale: timeScale);
   }
 
   void dispose() {

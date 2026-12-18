@@ -7,12 +7,16 @@ class ThemeGlossyWidget extends StatelessWidget {
   final Color color;
   final double radius;
   final double depth;
+  final bool pressed;
+  final bool hovered;
   final Widget child;
 
   const ThemeGlossyWidget({
     required this.color,
     required this.radius,
     required this.depth,
+    required this.pressed,
+    required this.hovered,
     required this.child,
     super.key,
   });
@@ -37,15 +41,23 @@ class ThemeGlossyWidget extends StatelessWidget {
           ),
         ],
       ),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: depth),
+      child: AnimatedPadding(
+        duration: ThemeSizesConfig.motionPress,
+        curve: Curves.easeOut,
+        padding: EdgeInsets.only(
+          top: pressed ? depth - ThemeSizesConfig.pressedDepth : 0,
+          bottom: pressed ? ThemeSizesConfig.pressedDepth : depth,
+        ),
         child: Container(
           decoration: BoxDecoration(
             borderRadius: borderRadius,
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [_shade(ThemeSizesConfig.glossLighten), color],
+              colors: [
+                _shade(ThemeSizesConfig.glossLighten + (hovered ? ThemeSizesConfig.hoverLighten : 0)),
+                _shade(hovered ? ThemeSizesConfig.hoverLighten : 0),
+              ],
             ),
           ),
           child: Stack(

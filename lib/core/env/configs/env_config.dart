@@ -16,6 +16,10 @@ enum EnvMode {
 
 abstract final class EnvConfig {
   static final appEnv = EnvMode.fromName(const String.fromEnvironment('APP_ENV'));
+  static bool get reviewAnimations {
+    return appEnv == EnvMode.stag && const bool.fromEnvironment('REVIEW_ANIMATIONS');
+  }
+
   static String get appTitle {
     return const String.fromEnvironment('APP_TITLE');
   }

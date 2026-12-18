@@ -22,6 +22,7 @@ VOXEL_SIZE = 0.0035
 MAX_INFLUENCES = 4
 RUN_FLIGHT_FACTOR = 1.3
 ANIMATIONS = ("idle", "walk", "run", "jump", "wave", "dance", "yes", "no")
+IN_PLACE = ("walk", "run", "jump")
 REFERENCE_SKINS = {"boy": "boy_01", "girl": "girl_01"}
 ROOT_BONE = "mixamorig:Hips"
 
@@ -465,6 +466,8 @@ def keep_in_place(action, vertical):
     for curve in list(action.fcurves):
         if not curve.data_path.startswith("pose.bones"):
             action.fcurves.remove(curve)
+            continue
+        if action.name not in IN_PLACE:
             continue
         if curve.data_path == 'pose.bones["mixamorig:Hips"].location' and curve.array_index != vertical:
             for point in curve.keyframe_points:

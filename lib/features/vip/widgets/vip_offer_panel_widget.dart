@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/configs/theme_colors_config.dart';
+import '../../../core/theme/configs/theme_icons_config.dart';
+import '../../../core/theme/configs/theme_layout_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
@@ -32,7 +34,7 @@ class VipOfferPanelWidget extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: ThemeSizesConfig.spaceLg,
+        spacing: ThemeLayoutConfig.gap(context),
         children: [
           const Text(VipTextsConfig.offerTitle, style: ThemeTypographyConfig.title, textAlign: TextAlign.center),
           const Text(VipTextsConfig.offerSubtitle, style: ThemeTypographyConfig.body, textAlign: TextAlign.center),
@@ -45,7 +47,7 @@ class VipOfferPanelWidget extends StatelessWidget {
                   spacing: ThemeSizesConfig.spaceSm,
                   children: [
                     const Icon(
-                      Icons.check_circle_rounded,
+                      ThemeIconsConfig.circleCheck,
                       size: ThemeSizesConfig.iconSize,
                       color: ThemeColorsConfig.secondary,
                     ),
@@ -70,12 +72,14 @@ class VipOfferPanelWidget extends StatelessWidget {
               label: VipTextsConfig.guardianConfirm,
               variant: ThemeButtonVariant.primary,
               enabled: !busy,
+              busy: busy,
               onPressed: onGuardianConfirm,
             ),
             ThemeButtonWidget(
               label: VipTextsConfig.guardianBack,
               variant: ThemeButtonVariant.neutral,
               enabled: !busy,
+              busy: false,
               onPressed: onGuardianBack,
             ),
           ] else ...[
@@ -83,6 +87,7 @@ class VipOfferPanelWidget extends StatelessWidget {
               label: VipTextsConfig.subscribe,
               variant: ThemeButtonVariant.primary,
               enabled: !busy,
+              busy: busy,
               onPressed: onSubscribe,
             ),
           ],

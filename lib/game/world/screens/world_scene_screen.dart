@@ -10,9 +10,11 @@ import '../../../core/render/services/render_viewer_service.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../character/models/character_animation_model.dart';
 import '../../character/models/character_skin_model.dart';
+import '../../mood/widgets/mood_picker_widget.dart';
 import '../models/world_nameplate_model.dart';
 import '../models/world_performance_model.dart';
 import '../services/world_exit_service.dart';
+import '../services/world_input_service.dart';
 import '../services/world_scene_service.dart';
 import '../widgets/world_exit_confirmation_widget.dart';
 import '../widgets/world_exit_widget.dart';
@@ -23,10 +25,16 @@ import '../widgets/world_performance_panel_widget.dart';
 class WorldSceneScreen extends StatefulWidget {
   final CharacterSkin skin;
   final String nickname;
+  final String mood;
+  final int moodTone;
+  final void Function(String mood, int moodTone) onMoodChanged;
 
   const WorldSceneScreen({
     required this.skin,
     required this.nickname,
+    required this.mood,
+    required this.moodTone,
+    required this.onMoodChanged,
     super.key,
   });
 
@@ -44,6 +52,10 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   late final three.ThreeJS _threeJs;
   bool _isTransparent = false;
   bool _isEmoteMenuOpen = false;
+  bool _isMoodOpen = false;
+  late String _mood = widget.mood;
+  late int _moodTone = widget.moodTone;
+  bool _isSystemMenuOpen = false;
   final Set<int> _pointers = {};
 
   @override
@@ -55,10 +67,17 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
       onSetupComplete: _onSetupComplete,
       loadingWidget: const SizedBox.expand(),
     );
+    _input.attachKeyboard();
+    _input.moodPressed.addListener(_onMoodKey);
+  }
+
+  WorldInputService get _input {
+    return _sceneService.inputService;
   }
 
   @override
   void dispose() {
+    _input.moodPressed.removeListener(_onMoodKey);
     _exitService.dispose();
     _sceneService.dispose();
     _viewerService.dispose(threeJs: _threeJs);
@@ -80,18 +99,83 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     setState(() {});
   }
 
-  void _toggleRun() {
-    _sceneService.toggleRunning();
+  void _actionHold() {
+    _input.holdActionButton();
   }
 
-  void _requestAction(CharacterAnimation action) {
-    _sceneService.requestAction(action: action);
+  void _actionTap() {
+    _input.tapActionButton();
+  }
+
+  void _actionLongPress() {
+    _input.longPressActionButton();
+    _logService.send('world_avatar_pace_changed running=${_input.running.value}');
+  }
+
+  void _actionRelease() {
+    _input.releaseActionButton();
+  }
+
+  void _actionPressStart(CharacterAnimation action) {
+    _input.pressAction(action: action);
     if (!action.isGesture || !_isEmoteMenuOpen) {
       return;
     }
+    _input.releaseAction(action: action);
     setState(() {
       _isEmoteMenuOpen = false;
     });
+  }
+
+  void _actionPressEnd(CharacterAnimation action) {
+    _input.releaseAction(action: action);
+  }
+
+  void _toggleSystemMenu() {
+    setState(() {
+      _isSystemMenuOpen = !_isSystemMenuOpen;
+    });
+  }
+
+  void _closeSystemMenu() {
+    _isSystemMenuOpen = false;
+  }
+
+  void _onMoodKey() {
+    if (!_input.moodPressed.value) {
+      return;
+    }
+    setState(() {
+      _isMoodOpen = !_isMoodOpen;
+      _isEmoteMenuOpen = false;
+    });
+  }
+
+  void _openMood() {
+    setState(() {
+      _isMoodOpen = true;
+      _isEmoteMenuOpen = false;
+    });
+  }
+
+  void _closeMood() {
+    setState(() {
+      _isMoodOpen = false;
+    });
+  }
+
+  void _changeMood(String mood, int tone) {
+    setState(() {
+      _mood = mood;
+      _moodTone = tone;
+      _isMoodOpen = false;
+    });
+    _logService.send('world_mood_changed has_mood=${mood.isNotEmpty} tone=$tone');
+    widget.onMoodChanged(mood, tone);
+  }
+
+  void _clearMood() {
+    _changeMood('', _moodTone);
   }
 
   void _toggleEmotes() {
@@ -100,29 +184,48 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     });
   }
 
-  Widget _buildHud(BuildContext context, bool isRunning, Widget? child) {
+  Widget _buildHud(BuildContext context, Widget? child) {
     return WorldHudWidget(
-      isRunning: isRunning,
+      skin: widget.skin,
+      nickname: widget.nickname,
+      mood: _mood,
+      isMoodPressed: _input.moodPressed.value,
+      minimap: _sceneService.minimap,
+      minimapProps: _sceneService.minimapProps,
+      isRunning: _input.running.value,
+      isActionPressed: _input.actionHeld.value || _input.runPressed.value,
+      pressedActions: _input.pressedActions.value,
+      stick: _input.stick,
       isTransparent: _isTransparent,
       showDevelopmentButtons: EnvConfig.appEnv == EnvMode.stag,
-      onToggleRun: _toggleRun,
+      onActionHold: _actionHold,
+      onActionTap: _actionTap,
+      onActionLongPress: _actionLongPress,
+      onActionRelease: _actionRelease,
       onToggleTransparent: _toggleTransparent,
       isEmoteMenuOpen: _isEmoteMenuOpen,
+      isSystemMenuOpen: _isSystemMenuOpen,
+      onToggleSystemMenu: _toggleSystemMenu,
       onToggleEmotes: _toggleEmotes,
+      onOpenMood: _openMood,
       isPerformanceVisible: _sceneService.performanceVisible,
       onTogglePerformance: _togglePerformance,
       onStickChanged: _changeStick,
-      onAction: _requestAction,
+      onActionPressStart: _actionPressStart,
+      onActionPressEnd: _actionPressEnd,
       onExitToSelection: _exitToSelection,
     );
   }
 
   Widget _buildNameplate(BuildContext context, WorldNameplateModel nameplate, Widget? child) {
-    return WorldNameplateWidget(nickname: widget.nickname, nameplate: nameplate);
+    return WorldNameplateWidget(nickname: widget.nickname, mood: _mood, nameplate: nameplate);
   }
 
   void _togglePerformance() {
-    setState(_sceneService.togglePerformance);
+    setState(() {
+      _closeSystemMenu();
+      _sceneService.togglePerformance();
+    });
   }
 
   Widget _buildPerformance(BuildContext context, WorldPerformanceModel performance, Widget? child) {
@@ -144,13 +247,14 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
 
   void _toggleTransparent() {
     setState(() {
+      _closeSystemMenu();
       _isTransparent = !_isTransparent;
     });
     _logService.send('world_hud_transparency_changed transparent=$_isTransparent');
   }
 
   void _changeStick(double x, double y) {
-    _sceneService.setStick(x: x, y: y);
+    _input.setTouchStick(x: x, y: y);
   }
 
   void _pointerDown(PointerDownEvent event) {
@@ -176,6 +280,9 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   }
 
   Future<void> _exitToSelection() async {
+    if (_isSystemMenuOpen) {
+      setState(_closeSystemMenu);
+    }
     if (_exitService.remaining.value > 0 || ModalRoute.of(context)?.isCurrent != true) {
       return;
     }
@@ -217,10 +324,27 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
               builder: _buildNameplate,
             ),
           ),
-          ValueListenableBuilder<bool>(
-            valueListenable: _sceneService.running,
+          ListenableBuilder(
+            listenable: Listenable.merge([
+              _input.running,
+              _input.runPressed,
+              _input.actionHeld,
+              _input.moodPressed,
+              _input.pressedActions,
+            ]),
             builder: _buildHud,
           ),
+          if (_isMoodOpen) ...[
+            Positioned.fill(
+              child: MoodPickerWidget(
+                mood: _mood,
+                tone: _moodTone,
+                onSelect: _changeMood,
+                onClear: _clearMood,
+                onClose: _closeMood,
+              ),
+            ),
+          ],
           ValueListenableBuilder<WorldPerformanceModel>(
             valueListenable: _sceneService.performance,
             builder: _buildPerformance,

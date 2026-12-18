@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/configs/theme_sizes_config.dart';
+import '../../../core/theme/configs/theme_icons_config.dart';
+import '../../../core/theme/configs/theme_layout_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
 import '../../../core/theme/widgets/theme_button_widget.dart';
@@ -39,7 +40,7 @@ class VipNicknamePanelWidget extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: ThemeSizesConfig.spaceLg,
+        spacing: ThemeLayoutConfig.gap(context),
         children: [
           const Text(VipTextsConfig.nicknameTitle, style: ThemeTypographyConfig.title, textAlign: TextAlign.center),
           Text(
@@ -52,7 +53,7 @@ class VipNicknamePanelWidget extends StatelessWidget {
             ThemeTextFieldWidget(
               controller: controller,
               label: VipTextsConfig.nicknameField,
-              icon: Icons.badge_rounded,
+              icon: ThemeIconsConfig.idCard,
               obscure: false,
               keyboardType: TextInputType.text,
               valid: controller.text.isNotEmpty && error.isEmpty,
@@ -72,6 +73,7 @@ class VipNicknamePanelWidget extends StatelessWidget {
               label: VipTextsConfig.nicknameSubmit,
               variant: ThemeButtonVariant.secondary,
               enabled: !busy,
+              busy: false,
               onPressed: onSubmit,
             ),
           ],

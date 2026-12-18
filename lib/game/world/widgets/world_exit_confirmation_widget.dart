@@ -37,6 +37,7 @@ class WorldExitConfirmationWidget extends StatelessWidget {
                           label: WorldTextsConfig.exitNo,
                           variant: ThemeButtonVariant.neutral,
                           enabled: true,
+                          busy: false,
                           onPressed: () {
                             Navigator.of(context).pop(false);
                           },
@@ -47,6 +48,7 @@ class WorldExitConfirmationWidget extends StatelessWidget {
                           label: WorldTextsConfig.exitYes,
                           variant: ThemeButtonVariant.primary,
                           enabled: true,
+                          busy: false,
                           onPressed: () {
                             Navigator.of(context).pop(true);
                           },

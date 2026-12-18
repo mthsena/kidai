@@ -5,10 +5,12 @@ import '../models/world_nameplate_model.dart';
 
 class WorldNameplateWidget extends StatelessWidget {
   final String nickname;
+  final String mood;
   final WorldNameplateModel nameplate;
 
   const WorldNameplateWidget({
     required this.nickname,
+    required this.mood,
     required this.nameplate,
     super.key,
   });
@@ -29,7 +31,11 @@ class WorldNameplateWidget extends StatelessWidget {
             top: nameplate.y * constraints.maxHeight,
             child: FractionalTranslation(
               translation: const Offset(-0.5, -1),
-              child: Text(nickname, maxLines: 1, style: ThemeTypographyConfig.nameplate),
+              child: Text(
+                mood.isEmpty ? nickname : '$nickname $mood',
+                maxLines: 1,
+                style: ThemeTypographyConfig.nameplate,
+              ),
             ),
           ),
         ],

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/configs/theme_colors_config.dart';
+import '../../../core/theme/configs/theme_icons_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/widgets/theme_glossy_widget.dart';
@@ -44,79 +45,87 @@ class SkinSelectCardWidget extends StatelessWidget {
         child: Column(
           spacing: ThemeSizesConfig.spaceXs,
           children: [
-            AspectRatio(
-              aspectRatio: 1,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  DecoratedBox(
-                    decoration: const BoxDecoration(
-                      borderRadius: radius,
-                      boxShadow: [
-                        BoxShadow(
-                          color: ThemeColorsConfig.shadow,
-                          blurRadius: ThemeSizesConfig.shadowBlur,
-                          offset: Offset(0, ThemeSizesConfig.shadowOffset),
+            Expanded(
+              child: Center(
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      DecoratedBox(
+                        decoration: const BoxDecoration(
+                          borderRadius: radius,
+                          boxShadow: [
+                            BoxShadow(
+                              color: ThemeColorsConfig.shadow,
+                              blurRadius: ThemeSizesConfig.shadowBlur,
+                              offset: Offset(0, ThemeSizesConfig.shadowOffset),
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: radius,
+                          child: Image.asset(skin.facePath, fit: BoxFit.cover),
+                        ),
+                      ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: radius,
+                          border: Border.all(
+                            color: selected ? ThemeColorsConfig.secondary : ThemeColorsConfig.glassBorder,
+                            width: selected ? SkinSelectConfig.selectedBorderWidth : ThemeSizesConfig.borderWidth,
+                          ),
+                        ),
+                      ),
+                      if (locked) ...[
+                        const Positioned(
+                          right: SkinSelectConfig.badgeInset,
+                          top: SkinSelectConfig.badgeInset,
+                          child: SizedBox.square(
+                            dimension: SkinSelectConfig.badgeSize,
+                            child: ThemeGlossyWidget(
+                              color: ThemeColorsConfig.primary,
+                              radius: SkinSelectConfig.badgeSize,
+                              depth: ThemeSizesConfig.spaceXs / 2,
+                              pressed: false,
+                              hovered: false,
+                              child: Center(
+                                child: Icon(
+                                  ThemeIconsConfig.lock,
+                                  size: SkinSelectConfig.badgeIconSize,
+                                  color: ThemeColorsConfig.ink,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: radius,
-                      child: Image.asset(skin.facePath, fit: BoxFit.cover),
-                    ),
-                  ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: radius,
-                      border: Border.all(
-                        color: selected ? ThemeColorsConfig.secondary : ThemeColorsConfig.glassBorder,
-                        width: selected ? SkinSelectConfig.selectedBorderWidth : ThemeSizesConfig.borderWidth,
-                      ),
-                    ),
-                  ),
-                  if (locked) ...[
-                    const Positioned(
-                      right: SkinSelectConfig.badgeInset,
-                      top: SkinSelectConfig.badgeInset,
-                      child: SizedBox.square(
-                        dimension: SkinSelectConfig.badgeSize,
-                        child: ThemeGlossyWidget(
-                          color: ThemeColorsConfig.primary,
-                          radius: SkinSelectConfig.badgeSize,
-                          depth: ThemeSizesConfig.spaceXs / 2,
-                          child: Center(
-                            child: Icon(
-                              Icons.lock_rounded,
-                              size: SkinSelectConfig.badgeIconSize,
-                              color: ThemeColorsConfig.ink,
+                      if (selected) ...[
+                        const Positioned(
+                          right: SkinSelectConfig.badgeInset,
+                          bottom: SkinSelectConfig.badgeInset,
+                          child: SizedBox.square(
+                            dimension: SkinSelectConfig.badgeSize,
+                            child: ThemeGlossyWidget(
+                              color: ThemeColorsConfig.grass,
+                              radius: SkinSelectConfig.badgeSize,
+                              depth: ThemeSizesConfig.spaceXs / 2,
+                              pressed: false,
+                              hovered: false,
+                              child: Center(
+                                child: Icon(
+                                  ThemeIconsConfig.check,
+                                  size: SkinSelectConfig.badgeIconSize,
+                                  color: ThemeColorsConfig.white,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                  ],
-                  if (selected) ...[
-                    const Positioned(
-                      right: SkinSelectConfig.badgeInset,
-                      bottom: SkinSelectConfig.badgeInset,
-                      child: SizedBox.square(
-                        dimension: SkinSelectConfig.badgeSize,
-                        child: ThemeGlossyWidget(
-                          color: ThemeColorsConfig.grass,
-                          radius: SkinSelectConfig.badgeSize,
-                          depth: ThemeSizesConfig.spaceXs / 2,
-                          child: Center(
-                            child: Icon(
-                              Icons.check_rounded,
-                              size: SkinSelectConfig.badgeIconSize,
-                              color: ThemeColorsConfig.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
             Text(

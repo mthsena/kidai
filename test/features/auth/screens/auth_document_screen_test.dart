@@ -64,6 +64,7 @@ void main() {
         child: const MaterialApp(home: AuthLoginScreen()),
       ),
     );
+    await tester.pumpAndSettle();
     Future<void> tap(Finder target) async {
       await tester.ensureVisible(target);
       await tester.pumpAndSettle();
@@ -88,7 +89,7 @@ void main() {
     await tap(find.text(AuthTextsConfig.back));
     expect(tester.widget<Checkbox>(find.byType(Checkbox).first).value, isFalse);
     await tap(find.byType(Checkbox).first);
-    await tap(find.text(AuthTextsConfig.agree));
+    expect(find.text(AuthTextsConfig.agree), findsNothing);
     expect(tester.widget<Checkbox>(find.byType(Checkbox).first).value, isTrue);
     expect(enabled(), isFalse);
     await tap(find.text(AuthTextsConfig.privacy));

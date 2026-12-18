@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/configs/theme_background_config.dart';
+import '../../../core/theme/configs/theme_icons_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
 import '../../../core/theme/widgets/theme_background_widget.dart';
@@ -38,7 +39,7 @@ class VipPageWidget extends StatelessWidget {
                 Align(
                   alignment: Alignment.topLeft,
                   child: ThemeIconButtonWidget(
-                    icon: Icons.arrow_back_rounded,
+                    icon: ThemeIconsConfig.arrowLeft,
                     semanticLabel: VipTextsConfig.back,
                     variant: ThemeButtonVariant.neutral,
                     onPressed: onBack,

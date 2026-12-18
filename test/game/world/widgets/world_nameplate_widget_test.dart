@@ -5,11 +5,11 @@ import 'package:skooland/game/world/models/world_nameplate_model.dart';
 import 'package:skooland/game/world/widgets/world_nameplate_widget.dart';
 
 void main() {
-  Future<void> pump(WidgetTester tester, WorldNameplateModel nameplate) async {
+  Future<void> pump(WidgetTester tester, WorldNameplateModel nameplate, {String mood = ''}) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: WorldNameplateWidget(nickname: 'Raposa_Azul', nameplate: nameplate),
+          body: WorldNameplateWidget(nickname: 'Raposa_Azul', mood: mood, nameplate: nameplate),
         ),
       ),
     );
@@ -28,5 +28,10 @@ void main() {
   testWidgets('some quando o ponto sai da tela', (WidgetTester tester) async {
     await pump(tester, WorldNameplateModel.hidden());
     expect(find.text('Raposa_Azul'), findsNothing);
+  });
+
+  testWidgets('o humor fica no fim do apelido', (WidgetTester tester) async {
+    await pump(tester, const WorldNameplateModel(x: 0.5, y: 0.5, visible: true), mood: '😎');
+    expect(find.text('Raposa_Azul 😎'), findsOneWidget);
   });
 }

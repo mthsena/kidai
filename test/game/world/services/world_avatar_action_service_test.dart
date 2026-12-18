@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skooland/game/character/models/character_animation_model.dart';
+import 'package:skooland/game/character/models/character_jump_model.dart';
 import 'package:skooland/game/world/configs/world_avatar_config.dart';
 import 'package:skooland/game/world/services/world_avatar_action_service.dart';
 
 void main() {
+  const CharacterJumpModel jump = CharacterJumpModel(peakMeters: 0.5, takeoffRatio: 0.4, landingRatio: 0.6);
   late WorldAvatarActionService service;
 
   setUp(() {
@@ -16,8 +18,13 @@ void main() {
         CharacterAnimation.yes: 2.5,
         CharacterAnimation.no: 1.8,
       },
+      jump: jump,
     );
   });
+
+  double clip(double from, double to) {
+    return (to - from) * 2 / WorldAvatarConfig.jumpTimeScale;
+  }
 
   void tick({
     required double seconds,
@@ -38,31 +45,52 @@ void main() {
     expect(service.animation, CharacterAnimation.idle);
   });
 
-  test('pulo parado começa do agachamento e volta ao repouso', () {
+  test('pulo parado agacha, voa, aterrissa e volta ao repouso', () {
     expect(service.request(action: CharacterAnimation.jump, moving: false), isTrue);
     expect(service.startRatio, 0);
     expect(service.isJumping, isTrue);
-    tick(seconds: 2 * WorldAvatarConfig.jumpExitRatio / WorldAvatarConfig.jumpTimeScale + 0.01);
+    expect(service.isAirborne, isFalse);
+    expect(service.consumeTakeoff(), isFalse);
+    tick(seconds: clip(0, jump.takeoffRatio) + 0.01);
+    expect(service.isAirborne, isTrue);
+    expect(service.consumeTakeoff(), isTrue);
+    expect(service.consumeTakeoff(), isFalse);
+    tick(seconds: WorldAvatarConfig.jumpAirSeconds);
+    expect(service.isAirborne, isFalse);
+    expect(service.animation, CharacterAnimation.jump);
+    tick(seconds: clip(jump.landingRatio, WorldAvatarConfig.jumpExitRatio));
     expect(service.animation, CharacterAnimation.idle);
   });
 
-  test('pulo em movimento começa na decolagem e volta a correr na aterrissagem', () {
+  test('pulo em movimento decola na hora e volta a correr na aterrissagem', () {
     service.request(action: CharacterAnimation.jump, moving: true);
-    expect(service.startRatio, WorldAvatarConfig.movingJumpStartRatio);
-    const double landing =
-        2 *
-        (WorldAvatarConfig.jumpLandingRatio - WorldAvatarConfig.movingJumpStartRatio) /
-        WorldAvatarConfig.jumpTimeScale;
-    tick(seconds: landing - 0.02, moving: true, steering: true, running: true);
+    expect(service.startRatio, jump.takeoffRatio);
+    expect(service.isAirborne, isTrue);
+    expect(service.consumeTakeoff(), isTrue);
+    tick(seconds: WorldAvatarConfig.jumpAirSeconds - 0.02, moving: true, steering: true, running: true);
     expect(service.animation, CharacterAnimation.jump);
     tick(seconds: 0.03, moving: true, steering: true, running: true);
     expect(service.animation, CharacterAnimation.run);
   });
 
+  test('os pés chegam à altura alvo no meio do voo e voltam ao chão', () {
+    service.request(action: CharacterAnimation.jump, moving: true);
+    expect(service.jumpHeight, 0);
+    tick(seconds: WorldAvatarConfig.jumpAirSeconds / 2, moving: true);
+    expect(service.jumpHeight + jump.peakMeters, closeTo(WorldAvatarConfig.jumpPeakMeters, 0.001));
+    tick(seconds: WorldAvatarConfig.jumpAirSeconds / 2 + 0.01, moving: true);
+    expect(service.jumpHeight, 0);
+  });
+
+  test('no ar o clipe é esticado para durar o voo inteiro', () {
+    service.request(action: CharacterAnimation.jump, moving: true);
+    final double airClip = (jump.landingRatio - jump.takeoffRatio) * 2;
+    expect(service.jumpTimeScale * WorldAvatarConfig.jumpAirSeconds, closeTo(airClip, 0.0001));
+  });
+
   test('pulo parado faz a recuperação completa, mas termina na aterrissagem se começar a andar', () {
     service.request(action: CharacterAnimation.jump, moving: false);
-    const double landing = 2 * WorldAvatarConfig.jumpLandingRatio / WorldAvatarConfig.jumpTimeScale;
-    tick(seconds: landing + 0.05);
+    tick(seconds: clip(0, jump.takeoffRatio) + WorldAvatarConfig.jumpAirSeconds + 0.05);
     expect(service.animation, CharacterAnimation.jump);
     tick(seconds: 0.01, moving: true, steering: true);
     expect(service.animation, CharacterAnimation.walk);

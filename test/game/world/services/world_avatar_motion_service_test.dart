@@ -94,7 +94,7 @@ void main() {
   test('no ar mantém o embalo e o impulso do pulo', () {
     drive(frames: 120, throttle: 1, running: true);
     service.jumpBoost();
-    expect(service.speed, closeTo(WorldAvatarConfig.runSpeed + WorldAvatarConfig.jumpBoost, 0.001));
+    expect(service.speed, closeTo(WorldAvatarConfig.runSpeed * WorldAvatarConfig.jumpBoostRatio, 0.001));
     drive(frames: 30, running: true, airborne: true);
     expect(service.speed, greaterThan(WorldAvatarConfig.runSpeed));
   });

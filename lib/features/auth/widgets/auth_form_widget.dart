@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/configs/theme_layout_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
@@ -30,7 +31,7 @@ class AuthFormWidget extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: ThemeSizesConfig.spaceLg,
+        spacing: ThemeLayoutConfig.gap(context),
         children: [
           Text(title, style: ThemeTypographyConfig.title, textAlign: TextAlign.center),
           if (mode != AuthMode.confirm) ...[
@@ -42,6 +43,7 @@ class AuthFormWidget extends StatelessWidget {
                     label: AuthTextsConfig.signInTab,
                     variant: mode == AuthMode.signIn ? ThemeButtonVariant.secondary : ThemeButtonVariant.neutral,
                     enabled: true,
+                    busy: false,
                     onPressed: () {
                       onModeChanged(AuthMode.signIn);
                     },
@@ -52,6 +54,7 @@ class AuthFormWidget extends StatelessWidget {
                     label: AuthTextsConfig.signUpTab,
                     variant: mode == AuthMode.signUp ? ThemeButtonVariant.secondary : ThemeButtonVariant.neutral,
                     enabled: true,
+                    busy: false,
                     onPressed: () {
                       onModeChanged(AuthMode.signUp);
                     },

@@ -1,6 +1,6 @@
 abstract final class AuthTextsConfig {
   static const String signInTab = 'Entrar';
-  static const String signUpTab = 'Criar conta';
+  static const String signUpTab = 'Cadastrar';
   static const String terms = 'Termos de Uso';
   static const String privacy = 'Política de Privacidade';
   static const String documentsRequired = 'Leia e aceite os dois documentos para criar sua conta.';
@@ -12,7 +12,7 @@ abstract final class AuthTextsConfig {
   static const String password = 'Senha';
   static const String code = 'Código';
   static const String signIn = 'Entrar';
-  static const String signUp = 'Criar conta';
+  static const String signUp = 'Cadastrar';
   static const String confirm = 'Confirmar';
   static const String resend = 'Reenviar código';
   static const String back = 'Voltar';

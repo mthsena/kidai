@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../configs/theme_colors_config.dart';
+import '../configs/theme_icons_config.dart';
 import '../configs/theme_sizes_config.dart';
+import '../configs/theme_texts_config.dart';
 import '../configs/theme_typography_config.dart';
 
-class ThemeTextFieldWidget extends StatelessWidget {
+class ThemeTextFieldWidget extends StatefulWidget {
   final TextEditingController controller;
   final String label;
   final IconData icon;
@@ -30,6 +32,21 @@ class ThemeTextFieldWidget extends StatelessWidget {
     super.key,
   });
 
+  @override
+  State<ThemeTextFieldWidget> createState() {
+    return _ThemeTextFieldWidgetState();
+  }
+}
+
+class _ThemeTextFieldWidgetState extends State<ThemeTextFieldWidget> {
+  bool _revealed = false;
+
+  void _toggleReveal() {
+    setState(() {
+      _revealed = !_revealed;
+    });
+  }
+
   OutlineInputBorder _border(Color color) {
     return OutlineInputBorder(
       borderRadius: const BorderRadius.all(Radius.circular(ThemeSizesConfig.radiusMd)),
@@ -37,31 +54,65 @@ class ThemeTextFieldWidget extends StatelessWidget {
     );
   }
 
+  Widget _status({
+    required bool hasError,
+  }) {
+    return Icon(
+      hasError ? ThemeIconsConfig.circleAlert : ThemeIconsConfig.circleCheck,
+      size: ThemeSizesConfig.iconSize,
+      color: hasError ? ThemeColorsConfig.coral : ThemeColorsConfig.grass,
+    );
+  }
+
+  Widget _suffix({
+    required bool hasError,
+  }) {
+    final bool showStatus = hasError || widget.valid;
+    return Padding(
+      padding: const EdgeInsets.only(right: ThemeSizesConfig.spaceXs),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (showStatus) ...[
+            _status(hasError: hasError),
+          ],
+          IconButton(
+            tooltip: _revealed ? ThemeTextsConfig.hidePassword : ThemeTextsConfig.showPassword,
+            onPressed: _toggleReveal,
+            icon: Icon(
+              _revealed ? ThemeIconsConfig.eyeOff : ThemeIconsConfig.eye,
+              size: ThemeSizesConfig.iconSize,
+              color: ThemeColorsConfig.ink,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final String errorText = widget.errorText;
+    final bool valid = widget.valid;
     final bool hasError = errorText.isNotEmpty;
     final Color restColor = valid ? ThemeColorsConfig.grass : ThemeColorsConfig.rim;
     return TextField(
-      controller: controller,
-      obscureText: obscure,
-      keyboardType: keyboardType,
-      maxLength: maxLength,
+      controller: widget.controller,
+      obscureText: widget.obscure && !_revealed,
+      keyboardType: widget.keyboardType,
+      maxLength: widget.maxLength,
       autocorrect: false,
       enableSuggestions: false,
       style: ThemeTypographyConfig.body,
-      onChanged: onChanged,
-      onSubmitted: onSubmitted,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
       decoration: InputDecoration(
-        labelText: label,
+        labelText: widget.label,
         labelStyle: ThemeTypographyConfig.caption,
-        prefixIcon: Icon(icon, size: ThemeSizesConfig.iconSize, color: ThemeColorsConfig.ink),
-        suffixIcon: hasError || valid
-            ? Icon(
-                hasError ? Icons.error_rounded : Icons.check_circle_rounded,
-                size: ThemeSizesConfig.iconSize,
-                color: hasError ? ThemeColorsConfig.coral : ThemeColorsConfig.grass,
-              )
-            : null,
+        prefixIcon: Icon(widget.icon, size: ThemeSizesConfig.iconSize, color: ThemeColorsConfig.ink),
+        suffixIcon: widget.obscure
+            ? _suffix(hasError: hasError)
+            : (hasError || valid ? _status(hasError: hasError) : null),
         errorText: hasError ? errorText : null,
         errorStyle: ThemeTypographyConfig.caption.copyWith(color: ThemeColorsConfig.ink),
         counterText: '',

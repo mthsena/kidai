@@ -9,6 +9,8 @@ class AuthAccountModel {
   final DateTime vipUntil;
   final bool vipRenews;
   final DateTime nicknameChangedAt;
+  final String mood;
+  final int moodTone;
 
   const AuthAccountModel({
     required this.email,
@@ -18,6 +20,8 @@ class AuthAccountModel {
     required this.vipUntil,
     required this.vipRenews,
     required this.nicknameChangedAt,
+    required this.mood,
+    required this.moodTone,
   });
 
   factory AuthAccountModel.created({
@@ -34,6 +38,8 @@ class AuthAccountModel {
       vipUntil: never(),
       vipRenews: false,
       nicknameChangedAt: never(),
+      mood: '',
+      moodTone: 0,
     );
   }
 
@@ -50,6 +56,8 @@ class AuthAccountModel {
       vipUntil: DateTime.fromMillisecondsSinceEpoch(map['vipUntil'] as int? ?? 0),
       vipRenews: map['vipRenews'] as bool? ?? false,
       nicknameChangedAt: DateTime.fromMillisecondsSinceEpoch(map['nicknameChangedAt'] as int? ?? 0),
+      mood: map['mood'] as String? ?? '',
+      moodTone: map['moodTone'] as int? ?? 0,
     );
   }
 
@@ -66,6 +74,8 @@ class AuthAccountModel {
       'vipUntil': vipUntil.millisecondsSinceEpoch,
       'vipRenews': vipRenews,
       'nicknameChangedAt': nicknameChangedAt.millisecondsSinceEpoch,
+      'mood': mood,
+      'moodTone': moodTone,
     };
   }
 
@@ -80,6 +90,8 @@ class AuthAccountModel {
       vipUntil: vipUntil,
       vipRenews: vipRenews,
       nicknameChangedAt: nicknameChangedAt,
+      mood: mood,
+      moodTone: moodTone,
     );
   }
 
@@ -95,6 +107,8 @@ class AuthAccountModel {
       vipUntil: vipUntil,
       vipRenews: vipRenews,
       nicknameChangedAt: nicknameChangedAt,
+      mood: mood,
+      moodTone: moodTone,
     );
   }
 
@@ -110,6 +124,25 @@ class AuthAccountModel {
       vipUntil: vipUntil,
       vipRenews: vipRenews,
       nicknameChangedAt: changedAt,
+      mood: mood,
+      moodTone: moodTone,
+    );
+  }
+
+  AuthAccountModel withMood({
+    required String mood,
+    required int moodTone,
+  }) {
+    return AuthAccountModel(
+      email: email,
+      sex: sex,
+      nickname: nickname,
+      skin: skin,
+      vipUntil: vipUntil,
+      vipRenews: vipRenews,
+      nicknameChangedAt: nicknameChangedAt,
+      mood: mood,
+      moodTone: moodTone,
     );
   }
 

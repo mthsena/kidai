@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skooland/core/theme/configs/theme_icons_config.dart';
 import 'package:skooland/game/world/services/world_exit_service.dart';
 import 'package:skooland/game/world/widgets/world_exit_confirmation_widget.dart';
 import 'package:skooland/game/world/widgets/world_exit_widget.dart';
@@ -82,7 +83,7 @@ void main() {
     exit.start(onComplete: finish);
     await tester.pump(const Duration(seconds: 7));
     expect(find.text('Saindo em 03...'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.tap(find.byIcon(ThemeIconsConfig.x));
     await tester.pump();
     expect(find.textContaining('Saindo em'), findsNothing);
     await tester.pump(const Duration(seconds: 10));

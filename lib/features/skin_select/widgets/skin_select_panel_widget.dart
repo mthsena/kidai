@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/configs/theme_layout_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
@@ -30,35 +31,46 @@ class SkinSelectPanelWidget extends StatelessWidget {
     super.key,
   });
 
+  Widget _buildGrid(BuildContext context, BoxConstraints constraints) {
+    final int columns = (constraints.maxWidth / SkinSelectConfig.minCardWidth).floor().clamp(
+      SkinSelectConfig.minGridColumns,
+      SkinSelectConfig.gridColumns,
+    );
+    return GridView.count(
+      shrinkWrap: true,
+      crossAxisCount: columns,
+      childAspectRatio: SkinSelectConfig.cardAspectRatio,
+      mainAxisSpacing: ThemeSizesConfig.spaceMd,
+      crossAxisSpacing: ThemeSizesConfig.spaceMd,
+      padding: const EdgeInsets.all(ThemeSizesConfig.spaceXs),
+      children: [
+        for (final CharacterSkin skin in skins)
+          SkinSelectCardWidget(
+            skin: skin,
+            selected: skin == selectedSkin,
+            locked: lockedSkins.contains(skin),
+            onTap: () {
+              onSelect(skin);
+            },
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ThemePanelWidget(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: ThemeSizesConfig.spaceLg,
+        spacing: ThemeLayoutConfig.isCompact(context) ? ThemeSizesConfig.spaceMd : ThemeSizesConfig.spaceLg,
         children: [
-          const Text(SkinSelectTextsConfig.title, style: ThemeTypographyConfig.title, textAlign: TextAlign.center),
+          const FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(SkinSelectTextsConfig.title, style: ThemeTypographyConfig.title, maxLines: 1),
+          ),
           Flexible(
-            child: GridView.count(
-              shrinkWrap: true,
-              crossAxisCount: SkinSelectConfig.gridColumns,
-              childAspectRatio: SkinSelectConfig.cardAspectRatio,
-              mainAxisSpacing: ThemeSizesConfig.spaceMd,
-              crossAxisSpacing: ThemeSizesConfig.spaceMd,
-              padding: const EdgeInsets.all(ThemeSizesConfig.spaceXs),
-              children: [
-                for (final CharacterSkin skin in skins)
-                  SkinSelectCardWidget(
-                    skin: skin,
-                    selected: skin == selectedSkin,
-                    locked: lockedSkins.contains(skin),
-                    onTap: () {
-                      onSelect(skin);
-                    },
-                  ),
-              ],
-            ),
+            child: LayoutBuilder(builder: _buildGrid),
           ),
           if (message.isNotEmpty) ...[
             Text(message, style: ThemeTypographyConfig.body, textAlign: TextAlign.center),
@@ -69,6 +81,7 @@ class SkinSelectPanelWidget extends StatelessWidget {
               label: SkinSelectTextsConfig.enter,
               variant: ThemeButtonVariant.primary,
               enabled: !busy,
+              busy: busy,
               onPressed: onEnter,
             ),
           ),

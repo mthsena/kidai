@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "SkooLand (stag)",
+      "name": "Run STAG",
       "type": "dart",
       "request": "launch",
       "program": "lib/main.dart",
@@ -12,7 +12,7 @@
       ]
     },
     {
-      "name": "SkooLand (prod)",
+      "name": "Run PROD",
       "type": "dart",
       "request": "launch",
       "program": "lib/main.dart",

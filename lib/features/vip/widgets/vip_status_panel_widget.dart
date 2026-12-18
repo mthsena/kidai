@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/configs/theme_sizes_config.dart';
+import '../../../core/theme/configs/theme_layout_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
 import '../../../core/theme/widgets/theme_button_widget.dart';
@@ -34,7 +34,7 @@ class VipStatusPanelWidget extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: ThemeSizesConfig.spaceLg,
+        spacing: ThemeLayoutConfig.gap(context),
         children: [
           const Text(VipTextsConfig.statusTitle, style: ThemeTypographyConfig.title, textAlign: TextAlign.center),
           Text(
@@ -58,6 +58,7 @@ class VipStatusPanelWidget extends StatelessWidget {
             label: renews ? VipTextsConfig.cancel : VipTextsConfig.renew,
             variant: renews ? ThemeButtonVariant.neutral : ThemeButtonVariant.primary,
             enabled: !busy,
+            busy: busy,
             onPressed: renews ? onCancel : onRenew,
           ),
           const Text(VipTextsConfig.demoNotice, style: ThemeTypographyConfig.caption, textAlign: TextAlign.center),

@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../configs/theme_sizes_config.dart';
 import '../models/theme_button_variant_model.dart';
+import '../models/theme_press_state_model.dart';
 import 'theme_glossy_widget.dart';
+import 'theme_pressable_widget.dart';
 
 class ThemeIconButtonWidget extends StatelessWidget {
   final IconData icon;
@@ -26,15 +28,18 @@ class ThemeIconButtonWidget extends StatelessWidget {
         button: true,
         label: semanticLabel,
         excludeSemantics: true,
-        child: ThemeGlossyWidget(
-          color: variant.backgroundOf(enabled: true),
+        onTap: onPressed,
+        child: ThemePressableWidget(
+          enabled: true,
           radius: ThemeSizesConfig.touchTarget,
-          depth: ThemeSizesConfig.buttonDepth,
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: onPressed,
+          onPressed: onPressed,
+          builder: (BuildContext context, ThemePressStateModel state) {
+            return ThemeGlossyWidget(
+              color: variant.backgroundOf(enabled: true),
+              radius: ThemeSizesConfig.touchTarget,
+              depth: ThemeSizesConfig.buttonDepth,
+              pressed: state.pressed,
+              hovered: state.hovered,
               child: SizedBox.square(
                 dimension: ThemeSizesConfig.touchTarget,
                 child: Icon(
@@ -43,8 +48,8 @@ class ThemeIconButtonWidget extends StatelessWidget {
                   color: variant.foregroundOf(enabled: true),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

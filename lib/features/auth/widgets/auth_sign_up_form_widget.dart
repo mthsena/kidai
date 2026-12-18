@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/configs/theme_colors_config.dart';
+import '../../../core/theme/configs/theme_icons_config.dart';
+import '../../../core/theme/configs/theme_layout_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
@@ -27,6 +29,7 @@ class AuthSignUpFormWidget extends StatelessWidget {
   final ValueChanged<CharacterSex> onSexChanged;
   final Set<AuthDocument> accepted;
   final ValueChanged<AuthDocument> onRead;
+  final ValueChanged<AuthDocument> onCheck;
   final ValueChanged<AuthDocument> onUncheck;
   final VoidCallback onSubmit;
 
@@ -46,6 +49,7 @@ class AuthSignUpFormWidget extends StatelessWidget {
     required this.onSexChanged,
     required this.accepted,
     required this.onRead,
+    required this.onCheck,
     required this.onUncheck,
     required this.onSubmit,
     super.key,
@@ -61,12 +65,12 @@ class AuthSignUpFormWidget extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: ThemeSizesConfig.spaceLg,
+      spacing: ThemeLayoutConfig.gap(context),
       children: [
         ThemeTextFieldWidget(
           controller: nicknameController,
           label: AuthTextsConfig.nickname,
-          icon: Icons.badge_rounded,
+          icon: ThemeIconsConfig.idCard,
           obscure: false,
           keyboardType: TextInputType.text,
           valid: _valid(nicknameController, nicknameError),
@@ -80,7 +84,7 @@ class AuthSignUpFormWidget extends StatelessWidget {
         ThemeTextFieldWidget(
           controller: emailController,
           label: AuthTextsConfig.email,
-          icon: Icons.mail_rounded,
+          icon: ThemeIconsConfig.mail,
           obscure: false,
           keyboardType: TextInputType.emailAddress,
           valid: _valid(emailController, emailError),
@@ -94,7 +98,7 @@ class AuthSignUpFormWidget extends StatelessWidget {
         ThemeTextFieldWidget(
           controller: passwordController,
           label: AuthTextsConfig.password,
-          icon: Icons.lock_rounded,
+          icon: ThemeIconsConfig.lock,
           obscure: true,
           keyboardType: TextInputType.visiblePassword,
           valid: _valid(passwordController, passwordError),
@@ -114,6 +118,7 @@ class AuthSignUpFormWidget extends StatelessWidget {
                   label: option.label,
                   variant: option == sex ? ThemeButtonVariant.secondary : ThemeButtonVariant.neutral,
                   enabled: true,
+                  busy: false,
                   onPressed: () {
                     onSexChanged(option);
                   },
@@ -131,12 +136,17 @@ class AuthSignUpFormWidget extends StatelessWidget {
                   Checkbox(
                     semanticLabel: document.title,
                     value: accepted.contains(document),
-                    activeColor: ThemeColorsConfig.secondary,
+                    fillColor: const WidgetStatePropertyAll<Color>(ThemeColorsConfig.white),
+                    checkColor: ThemeColorsConfig.grass,
+                    side: BorderSide(
+                      color: accepted.contains(document) ? ThemeColorsConfig.grass : ThemeColorsConfig.outline,
+                      width: ThemeSizesConfig.borderWidth,
+                    ),
                     onChanged: busy
                         ? null
                         : (bool? checked) {
                             if (checked == true) {
-                              onRead(document);
+                              onCheck(document);
                             } else {
                               onUncheck(document);
                             }
@@ -157,13 +167,11 @@ class AuthSignUpFormWidget extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 document.title,
-                                style: ThemeTypographyConfig.label.copyWith(
-                                  decoration: TextDecoration.underline,
-                                ),
+                                style: ThemeTypographyConfig.label,
                               ),
                             ),
                             const Icon(
-                              Icons.chevron_right_rounded,
+                              ThemeIconsConfig.chevronRight,
                               color: ThemeColorsConfig.ink,
                               size: ThemeSizesConfig.iconSize,
                             ),
@@ -183,6 +191,7 @@ class AuthSignUpFormWidget extends StatelessWidget {
           label: AuthTextsConfig.signUp,
           variant: ThemeButtonVariant.primary,
           enabled: !busy && agreed,
+          busy: busy,
           onPressed: onSubmit,
         ),
       ],

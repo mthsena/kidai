@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/configs/theme_icons_config.dart';
+import '../../../core/theme/configs/theme_layout_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
@@ -39,7 +41,7 @@ class AuthConfirmFormWidget extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: ThemeSizesConfig.spaceLg,
+      spacing: ThemeLayoutConfig.gap(context),
       children: [
         const Text(AuthTextsConfig.confirmTitle, style: ThemeTypographyConfig.subtitle, textAlign: TextAlign.center),
         Text(
@@ -55,7 +57,7 @@ class AuthConfirmFormWidget extends StatelessWidget {
         ThemeTextFieldWidget(
           controller: codeController,
           label: AuthTextsConfig.code,
-          icon: Icons.pin_rounded,
+          icon: ThemeIconsConfig.hash,
           obscure: false,
           keyboardType: TextInputType.number,
           valid: codeController.text.isNotEmpty && codeError.isEmpty,
@@ -73,6 +75,7 @@ class AuthConfirmFormWidget extends StatelessWidget {
           label: AuthTextsConfig.confirm,
           variant: ThemeButtonVariant.primary,
           enabled: !busy,
+          busy: busy,
           onPressed: onConfirm,
         ),
         Row(
@@ -83,6 +86,7 @@ class AuthConfirmFormWidget extends StatelessWidget {
                 label: AuthTextsConfig.back,
                 variant: ThemeButtonVariant.neutral,
                 enabled: !busy,
+                busy: false,
                 onPressed: onBack,
               ),
             ),
@@ -91,6 +95,7 @@ class AuthConfirmFormWidget extends StatelessWidget {
                 label: AuthTextsConfig.resend,
                 variant: ThemeButtonVariant.neutral,
                 enabled: !busy,
+                busy: false,
                 onPressed: onResend,
               ),
             ),

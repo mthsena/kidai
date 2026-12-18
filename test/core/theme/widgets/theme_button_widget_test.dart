@@ -17,6 +17,7 @@ void main() {
               label: 'Jogar',
               variant: ThemeButtonVariant.primary,
               enabled: enabled,
+              busy: false,
               onPressed: onPressed,
             ),
           ),

@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:three_js/three_js.dart' as three;
 
 import '../../../core/log/services/log_service.dart';
@@ -22,43 +21,18 @@ import '../configs/world_palette_config.dart';
 import '../configs/world_performance_config.dart';
 import '../configs/world_scene_config.dart';
 import '../configs/world_texts_config.dart';
+import '../models/world_minimap_model.dart';
 import '../models/world_nameplate_model.dart';
 import '../models/world_performance_model.dart';
 import '../models/world_prop_model.dart';
 import 'world_avatar_action_service.dart';
 import 'world_avatar_motion_service.dart';
+import 'world_input_service.dart';
 import 'world_layout_service.dart';
 import 'world_performance_service.dart';
 import 'world_prop_builder_service.dart';
 
 class WorldSceneService {
-  static const List<LogicalKeyboardKey> _forwardKeys = [
-    LogicalKeyboardKey.arrowUp,
-    LogicalKeyboardKey.keyW,
-  ];
-  static const List<LogicalKeyboardKey> _backKeys = [
-    LogicalKeyboardKey.arrowDown,
-    LogicalKeyboardKey.keyS,
-  ];
-  static const List<LogicalKeyboardKey> _leftKeys = [
-    LogicalKeyboardKey.arrowLeft,
-    LogicalKeyboardKey.keyA,
-  ];
-  static const List<LogicalKeyboardKey> _rightKeys = [
-    LogicalKeyboardKey.arrowRight,
-    LogicalKeyboardKey.keyD,
-  ];
-  static const List<LogicalKeyboardKey> _emoteKeys = [
-    LogicalKeyboardKey.digit1,
-    LogicalKeyboardKey.digit2,
-    LogicalKeyboardKey.digit3,
-    LogicalKeyboardKey.digit4,
-    LogicalKeyboardKey.digit5,
-    LogicalKeyboardKey.digit6,
-    LogicalKeyboardKey.digit7,
-    LogicalKeyboardKey.digit8,
-    LogicalKeyboardKey.digit9,
-  ];
   final LogService logService;
   final WorldLayoutService layoutService;
   final RenderMaterialService materialService;
@@ -71,6 +45,7 @@ class WorldSceneService {
   final WorldAvatarActionService actionService;
   final PreloadAssetService preloadService;
   final WorldPerformanceService performanceService;
+  final WorldInputService inputService;
   final ValueNotifier<WorldPerformanceModel> performance = ValueNotifier<WorldPerformanceModel>(
     WorldPerformanceModel.empty,
   );
@@ -86,13 +61,11 @@ class WorldSceneService {
   late final three.Object3D _avatar;
   late final CharacterAnimatorModel _animator;
   int _playedVersion = -1;
-  int _previousActionKeys = 0;
   bool _manualInput = false;
   bool _cameraHeld = false;
   bool _reducedMotion = false;
-  double _stickX = 0;
-  double _stickY = 0;
-  final ValueNotifier<bool> running = ValueNotifier<bool>(true);
+  final ValueNotifier<WorldMinimapModel> minimap = ValueNotifier<WorldMinimapModel>(WorldMinimapModel.origin);
+  List<WorldPropModel> minimapProps = const [];
   final ValueNotifier<WorldNameplateModel> nameplate = ValueNotifier<WorldNameplateModel>(
     WorldNameplateModel.hidden(),
   );
@@ -115,6 +88,7 @@ class WorldSceneService {
     required this.actionService,
     required this.preloadService,
     required this.performanceService,
+    required this.inputService,
   });
 
   bool get isReady {
@@ -152,12 +126,14 @@ class WorldSceneService {
       lightingService.addLights(scene: scene, shadowExtent: WorldSceneConfig.shadowExtent);
       scene.add(propBuilderService.buildGround());
       final List<WorldPropModel> props = layoutService.buildProps();
+      minimapProps = props;
       for (final WorldPropModel prop in props) {
         scene.add(propBuilderService.buildProp(prop: prop));
       }
       await _report(value: 0.4, step: WorldTextsConfig.loadingAvatar);
       final CharacterLoadedModel loaded = await modelService.load(skin: _skin);
       _avatar = loaded.scene;
+      _avatar.rotation.order = three.RotationOrders.yxz;
       scene.add(_avatar);
       _avatarLoaded = true;
       _nameplateAnchor = _findNameplateAnchor();
@@ -178,6 +154,7 @@ class WorldSceneService {
           for (final CharacterAnimation animation in CharacterAnimation.values)
             animation: animationService.durationOf(animator: _animator, animation: animation),
         },
+        jump: _skin.jump,
       );
       _playCurrent();
       cameraService.attachControls(
@@ -203,14 +180,6 @@ class WorldSceneService {
     }
   }
 
-  void setStick({
-    required double x,
-    required double y,
-  }) {
-    _stickX = x;
-    _stickY = y;
-  }
-
   void setCameraHeld({
     required bool held,
   }) {
@@ -227,14 +196,6 @@ class WorldSceneService {
     return _performanceVisible;
   }
 
-  void toggleRunning() {
-    if (!_ready) {
-      return;
-    }
-    running.value = !running.value;
-    logService.send('world_avatar_pace_changed running=${running.value}');
-  }
-
   void requestAction({
     required CharacterAnimation action,
   }) {
@@ -242,37 +203,26 @@ class WorldSceneService {
       return;
     }
     final bool accepted = actionService.request(action: action, moving: _manualInput || motionService.isMoving);
-    if (accepted && action == CharacterAnimation.jump) {
-      motionService.jumpBoost();
-    }
     logService.send('world_avatar_action action=${action.clipName} accepted=$accepted');
   }
 
   void _update(double delta) {
     _warmUp();
     _measure(delta: delta);
-    final Set<LogicalKeyboardKey> keys = HardwareKeyboard.instance.logicalKeysPressed;
-    final double manualThrottle = (_stickY + _axis(keys: keys, positive: _forwardKeys, negative: _backKeys)).clamp(
-      -1,
-      1,
-    );
-    final double manualTurn = (_stickX + _axis(keys: keys, positive: _rightKeys, negative: _leftKeys)).clamp(-1, 1);
-    _manualInput =
-        manualThrottle.abs() > WorldAvatarConfig.inputDeadZone || manualTurn.abs() > WorldAvatarConfig.inputDeadZone;
-    final double throttle = manualThrottle;
-    final double turn = manualTurn;
-    final bool running =
-        this.running.value ||
-        keys.contains(LogicalKeyboardKey.shiftLeft) ||
-        keys.contains(LogicalKeyboardKey.shiftRight);
-    _readActionKeys(keys: keys);
+    final double throttle = inputService.throttle;
+    final double turn = inputService.turn;
+    _manualInput = throttle.abs() > WorldAvatarConfig.inputDeadZone || turn.abs() > WorldAvatarConfig.inputDeadZone;
+    final bool running = inputService.running.value;
+    for (final CharacterAnimation action in inputService.drainActions()) {
+      requestAction(action: action);
+    }
     motionService.beginFrame();
     motionService.step(
       delta: delta,
       throttle: throttle,
       turn: turn,
       running: running,
-      airborne: actionService.isJumping,
+      airborne: actionService.isAirborne,
     );
     actionService.update(
       delta: delta,
@@ -280,6 +230,9 @@ class WorldSceneService {
       steering: _manualInput,
       running: running && !motionService.isBackward,
     );
+    if (actionService.consumeTakeoff()) {
+      motionService.jumpBoost();
+    }
     _placeAvatar();
     _playCurrent();
     _syncFeet();
@@ -295,6 +248,7 @@ class WorldSceneService {
     cameraService.update(delta: delta);
     _animator.mixer.update(delta);
     _publishNameplate();
+    _publishMinimap();
   }
 
   three.Object3D _findNameplateAnchor() {
@@ -308,6 +262,19 @@ class WorldSceneService {
       throw NotifierFailure('world_nameplate_bone_missing skin=${_skin.skinId}');
     }
     return anchors.first;
+  }
+
+  void _publishMinimap() {
+    final WorldMinimapModel current = minimap.value;
+    final double x = motionService.x;
+    final double z = motionService.z;
+    final double heading = motionService.heading;
+    if ((current.x - x).abs() < WorldSceneConfig.minimapMinMove &&
+        (current.z - z).abs() < WorldSceneConfig.minimapMinMove &&
+        (current.heading - heading).abs() < WorldSceneConfig.minimapMinTurn) {
+      return;
+    }
+    minimap.value = WorldMinimapModel(x: x, z: z, heading: heading);
   }
 
   void _publishNameplate() {
@@ -377,7 +344,7 @@ class WorldSceneService {
   void _restoreCamera({
     required double delta,
   }) {
-    if (_cameraHeld) {
+    if (_cameraHeld || !(_manualInput || motionService.isMoving)) {
       return;
     }
     cameraService.restore(
@@ -409,32 +376,14 @@ class WorldSceneService {
   void _placeAvatar() {
     _avatar.position.x = motionService.x;
     _avatar.position.z = motionService.z;
+    _avatar.position.y = actionService.jumpHeight;
     _avatar.rotation.y = motionService.heading;
+    _avatar.rotation.x = _reducedMotion ? 0 : _jumpLean();
   }
 
-  void _readActionKeys({
-    required Set<LogicalKeyboardKey> keys,
-  }) {
-    int pressed = 0;
-    if (keys.contains(LogicalKeyboardKey.space)) {
-      pressed |= 1;
-      if (_previousActionKeys & 1 == 0) {
-        requestAction(action: CharacterAnimation.jump);
-      }
-    }
-    final int emoteCount = CharacterAnimation.emotes.length < _emoteKeys.length
-        ? CharacterAnimation.emotes.length
-        : _emoteKeys.length;
-    for (int index = 0; index < emoteCount; index++) {
-      final int bit = 2 << index;
-      if (keys.contains(_emoteKeys[index])) {
-        pressed |= bit;
-        if (_previousActionKeys & bit == 0) {
-          requestAction(action: CharacterAnimation.emotes[index]);
-        }
-      }
-    }
-    _previousActionKeys = pressed;
+  double _jumpLean() {
+    final double pace = math.min(motionService.speed / WorldAvatarConfig.runSpeed, 1);
+    return WorldAvatarConfig.jumpLean * pace * math.sin(math.pi * actionService.airProgress);
   }
 
   void _playCurrent() {
@@ -457,6 +406,10 @@ class WorldSceneService {
 
   void _syncFeet() {
     final CharacterAnimation animation = actionService.animation;
+    if (animation == CharacterAnimation.jump) {
+      animationService.setTimeScale(animator: _animator, timeScale: actionService.jumpTimeScale);
+      return;
+    }
     if (animation != CharacterAnimation.walk && animation != CharacterAnimation.run) {
       return;
     }
@@ -487,7 +440,7 @@ class WorldSceneService {
       case CharacterAnimation.run:
         return speed * duration / _skin.runCycleMeters;
       case CharacterAnimation.jump:
-        return WorldAvatarConfig.jumpTimeScale;
+        return actionService.jumpTimeScale;
       case CharacterAnimation.idle:
       case CharacterAnimation.wave:
       case CharacterAnimation.dance:
@@ -495,16 +448,6 @@ class WorldSceneService {
       case CharacterAnimation.no:
         return _reducedMotion ? 0 : 1;
     }
-  }
-
-  double _axis({
-    required Set<LogicalKeyboardKey> keys,
-    required List<LogicalKeyboardKey> positive,
-    required List<LogicalKeyboardKey> negative,
-  }) {
-    final double positiveValue = positive.any(keys.contains) ? 1 : 0;
-    final double negativeValue = negative.any(keys.contains) ? 1 : 0;
-    return positiveValue - negativeValue;
   }
 
   void dispose() {
@@ -515,7 +458,7 @@ class WorldSceneService {
       _avatar.removeFromParent();
     }
     _ready = false;
-    running.value = true;
+    inputService.reset();
     cameraService.dispose();
     propBuilderService.dispose();
     materialService.dispose();
