@@ -59,6 +59,9 @@ void main() {
             onToggleTransparent: () {
               events.add('transparent');
             },
+            onOpenSound: () {
+              events.add('sound');
+            },
             isEmoteMenuOpen: isEmoteMenuOpen,
             isSystemMenuOpen: isSystemMenuOpen,
             onToggleSystemMenu: () {

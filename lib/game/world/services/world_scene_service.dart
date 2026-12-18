@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:three_js/three_js.dart' as three;
 
+import '../../../core/audio/models/audio_effect_model.dart';
+import '../../../core/audio/services/audio_service.dart';
 import '../../../core/log/services/log_service.dart';
 import '../../../core/notifier/failures/notifier_failure.dart';
 import '../../../core/preload/configs/preload_config.dart';
@@ -30,12 +32,15 @@ import '../models/world_prop_model.dart';
 import 'world_avatar_action_service.dart';
 import 'world_avatar_motion_service.dart';
 import 'world_crowd_service.dart';
+import 'world_footstep_service.dart';
 import 'world_input_service.dart';
 import 'world_layout_service.dart';
 import 'world_performance_service.dart';
 import 'world_prop_builder_service.dart';
 
 class WorldSceneService {
+  final AudioService audioService;
+  final WorldFootstepService footstepService;
   final LogService logService;
   final WorldLayoutService layoutService;
   final RenderMaterialService materialService;
@@ -78,6 +83,9 @@ class WorldSceneService {
   final three.Vector3 _nameplatePoint = three.Vector3();
   late final three.PerspectiveCamera _camera;
   late three.Object3D _nameplateAnchor;
+  late List<three.Object3D> _feet;
+  final three.Vector3 _footPoint = three.Vector3();
+  bool _wasAirborne = false;
   bool _avatarLoaded = false;
   bool _ready = false;
 
@@ -96,6 +104,8 @@ class WorldSceneService {
     required this.performanceService,
     required this.crowdService,
     required this.inputService,
+    required this.audioService,
+    required this.footstepService,
   });
 
   bool get isReady {
@@ -145,7 +155,10 @@ class WorldSceneService {
       _avatar.rotation.order = three.RotationOrders.yxz;
       scene.add(_avatar);
       _avatarLoaded = true;
-      _nameplateAnchor = _findNameplateAnchor();
+      _nameplateAnchor = _findBone(name: WorldSceneConfig.nameplateBone);
+      _feet = [
+        for (final String bone in WorldSceneConfig.footBones) _findBone(name: bone),
+      ];
       await _report(value: 0.65, step: WorldTextsConfig.loadingAnimations);
       _animator = animationService.prepare(loaded: loaded);
       if (!_animator.hasAnimations) {
@@ -258,6 +271,7 @@ class WorldSceneService {
     );
     if (actionService.consumeTakeoff()) {
       motionService.jumpBoost();
+      audioService.effect(effect: AudioEffect.jump);
     }
     _placeAvatar();
     _playCurrent();
@@ -273,22 +287,44 @@ class WorldSceneService {
     _restoreCamera(delta: delta);
     cameraService.update(delta: delta);
     _animator.mixer.update(delta);
+    _playFeet();
     crowdService.update(delta);
     _publishNameplate();
     _publishMinimap();
   }
 
-  three.Object3D _findNameplateAnchor() {
-    final List<three.Object3D> anchors = [];
+  three.Object3D _findBone({
+    required String name,
+  }) {
+    final List<three.Object3D> bones = [];
     _avatar.traverse((three.Object3D node) {
-      if (node.name == WorldSceneConfig.nameplateBone) {
-        anchors.add(node);
+      if (node.name == name) {
+        bones.add(node);
       }
     });
-    if (anchors.isEmpty) {
-      throw NotifierFailure('world_nameplate_bone_missing skin=${_skin.skinId}');
+    if (bones.isEmpty) {
+      throw NotifierFailure('world_bone_missing bone=$name skin=${_skin.skinId}');
     }
-    return anchors.first;
+    return bones.first;
+  }
+
+  void _playFeet() {
+    final bool airborne = actionService.isAirborne;
+    if (_wasAirborne && !airborne) {
+      audioService.effect(effect: AudioEffect.land);
+    }
+    _wasAirborne = airborne;
+    final CharacterAnimation animation = actionService.animation;
+    final bool walking = animation == CharacterAnimation.walk || animation == CharacterAnimation.run;
+    final int steps = footstepService.update(
+      heights: [
+        for (final three.Object3D foot in _feet) foot.getWorldPosition(_footPoint).y,
+      ],
+      active: walking && !airborne,
+    );
+    if (steps > 0) {
+      audioService.effect(effect: AudioEffect.step);
+    }
   }
 
   void _publishMinimap() {

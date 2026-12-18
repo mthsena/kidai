@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../configs/theme_colors_config.dart';
+import '../configs/theme_feedback_config.dart';
 import '../configs/theme_sizes_config.dart';
 import '../models/theme_press_state_model.dart';
 
@@ -56,6 +57,7 @@ class _ThemePressableWidgetState extends State<ThemePressableWidget> {
 
   void _up(TapUpDetails details) {
     _setPressed(false);
+    ThemeFeedbackConfig.onTap();
     widget.onPressed();
   }
 
@@ -64,6 +66,7 @@ class _ThemePressableWidgetState extends State<ThemePressableWidget> {
   }
 
   Object? _activate(ActivateIntent intent) {
+    ThemeFeedbackConfig.onTap();
     widget.onPressed();
     return null;
   }

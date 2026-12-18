@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:three_js/three_js.dart' as three;
 
+import '../../../core/audio/models/audio_track_model.dart';
+import '../../../core/audio/services/audio_service.dart';
 import '../../../core/clock/services/clock_service.dart';
 import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
@@ -57,6 +59,7 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
   static const int renderOrder = 1;
   final CharacterPreviewService _previewService = injection.get<CharacterPreviewService>();
   final LogService _logService = injection.get<LogService>();
+  final AudioService _audioService = injection.get<AudioService>();
   final RenderViewerService _viewerService = injection.get<RenderViewerService>();
   final SkinSelectSaveCubit _saveCubit = injection.get<SkinSelectSaveCubit>();
   final AuthVipService _vipService = injection.get<AuthVipService>();
@@ -109,6 +112,7 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
       _previewReady = true;
     });
     _refreshPreview();
+    _audioService.music(track: AudioTrack.character);
     widget.onReady();
   }
 
@@ -237,6 +241,7 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
     if (!mounted) {
       return;
     }
+    await _audioService.music(track: AudioTrack.character);
     _viewerService.resume(threeJs: _threeJs);
     _refreshPreview();
   }

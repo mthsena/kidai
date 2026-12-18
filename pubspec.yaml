@@ -50,6 +50,9 @@ flutter:
     - assets/documents/
     - assets/characters/boy/
     - assets/characters/girl/
+    - assets/audio/music/
+    - assets/audio/ambience/
+    - assets/audio/effects/
   fonts:
     - family: Nunito
       fonts:

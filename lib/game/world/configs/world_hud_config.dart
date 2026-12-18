@@ -14,5 +14,7 @@ abstract final class WorldHudConfig {
   static const double levelDotSize = 8;
   static const double nameplateGap = 6;
   static const double dialogMaxWidth = 320;
+  static const double soundLabelWidth = 64;
+  static const double soundValueWidth = 44;
   static const Duration clockTick = Duration(seconds: 1);
 }

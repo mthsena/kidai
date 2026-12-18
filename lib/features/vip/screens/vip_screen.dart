@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/audio/models/audio_effect_model.dart';
+import '../../../core/audio/services/audio_service.dart';
 import '../../../core/clock/services/clock_service.dart';
 import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
@@ -30,6 +32,7 @@ class VipScreen extends StatefulWidget {
 
 class _VipScreenState extends State<VipScreen> {
   final LogService _logService = injection.get<LogService>();
+  final AudioService _audioService = injection.get<AudioService>();
   final ClockService _clockService = injection.get<ClockService>();
   final AuthVipService _vipService = injection.get<AuthVipService>();
   final VipDateService _dateService = injection.get<VipDateService>();
@@ -97,6 +100,7 @@ class _VipScreenState extends State<VipScreen> {
       _guardianStep = false;
       _message = state.status.isFailure ? state.message : '';
       if (state.status.isSuccess) {
+        _audioService.effect(effect: AudioEffect.success);
         _account = state.value;
       }
     });

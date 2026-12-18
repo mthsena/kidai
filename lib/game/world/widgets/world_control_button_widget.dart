@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/configs/theme_colors_config.dart';
+import '../../../core/theme/configs/theme_feedback_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/widgets/theme_glossy_widget.dart';
 
@@ -27,6 +28,7 @@ class WorldControlButtonWidget extends StatelessWidget {
   });
 
   void _down(PointerDownEvent event) {
+    ThemeFeedbackConfig.onTap();
     onPressStart();
   }
 
@@ -39,6 +41,7 @@ class WorldControlButtonWidget extends StatelessWidget {
   }
 
   void _tap() {
+    ThemeFeedbackConfig.onTap();
     onPressStart();
     onPressEnd();
   }

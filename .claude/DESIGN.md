@@ -143,7 +143,9 @@ Movimento explica o que mudou; não é enfeite. Use opacidade e deslocamentos cu
 | Carregamento | Barra dourada sempre cheia com um reflexo claro percorrendo em 1,4 s. A largura permanece fixa. A conclusão real inicia a saída sem espera artificial. |
 | Sucesso | Siga para o próximo passo. Um ✓ ou brilho curto confirma; nada de confete permanente. |
 
-**Sons e vibração:** quando a identidade sonora (business, seção 6.1) entrar, cada toque em peça com volume tem um som curto e suave, e o sucesso tem um som próprio. Sempre com alternativa visual.
+**Sons e vibração:** cada toque em peça com volume (`ThemePressableWidget`) tem um som curto e suave, e o sucesso tem um som próprio (business, seção 6.1). Sempre com alternativa visual.
+
+**Painel de som:** no menu do mapa, o botão `volume2` abre um painel de vidro compacto (mesmo estilo do diálogo de saída, largura máxima 320, padding 16) com o título "Som", duas linhas "Música" e "Efeitos", cada uma com um controle deslizante verde-azulado e a porcentagem à direita, e o X de fechar. Tocar fora fecha. A mudança vale na hora.
 
 ## 08 • Componentes
 
@@ -254,4 +256,4 @@ O documento já descreve estes pontos; o código ainda não:
 
 1. Véu `ink` translúcido atrás do diálogo de saída, como camada 4.
 2. Cartões de skin com o `ThemePressableWidget` (afundar, clarear e anel de foco).
-3. Sons curtos de toque e de sucesso, quando a identidade sonora entrar.
+3. Sons curtos de toque e de sucesso.

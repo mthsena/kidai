@@ -24,4 +24,6 @@ abstract final class WorldAvatarConfig {
   static const double jumpTimeScale = 1.25;
   static const double jumpExitRatio = 0.8;
   static const double reducedMotionGestureRatio = 0.5;
+  static const double footContact = 0.03;
+  static const double footLift = 0.07;
 }

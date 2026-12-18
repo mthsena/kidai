@@ -33,6 +33,7 @@ abstract final class ThemeIconsConfig {
   static const IconData thumbsDown = IconData(0xe189, fontFamily: fontFamily);
   static const IconData thumbsUp = IconData(0xe18a, fontFamily: fontFamily);
   static const IconData userPlus = IconData(0xe1a2, fontFamily: fontFamily);
+  static const IconData volume2 = IconData(0xe1ab, fontFamily: fontFamily);
   static const IconData users = IconData(0xe1a4, fontFamily: fontFamily);
   static const IconData x = IconData(0xe1b2, fontFamily: fontFamily);
 }

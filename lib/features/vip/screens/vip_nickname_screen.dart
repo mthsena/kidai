@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/audio/models/audio_effect_model.dart';
+import '../../../core/audio/services/audio_service.dart';
 import '../../../core/clock/services/clock_service.dart';
 import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
@@ -30,6 +32,7 @@ class VipNicknameScreen extends StatefulWidget {
 
 class _VipNicknameScreenState extends State<VipNicknameScreen> {
   final LogService _logService = injection.get<LogService>();
+  final AudioService _audioService = injection.get<AudioService>();
   final ClockService _clockService = injection.get<ClockService>();
   final AuthVipService _vipService = injection.get<AuthVipService>();
   final AuthFieldService _fieldService = injection.get<AuthFieldService>();
@@ -80,6 +83,7 @@ class _VipNicknameScreenState extends State<VipNicknameScreen> {
       _busy = false;
       _message = state.status.isFailure ? state.message : VipTextsConfig.nicknameChanged;
       if (state.status.isSuccess) {
+        _audioService.effect(effect: AudioEffect.success);
         _account = state.value;
         _controller.clear();
         _error = '';

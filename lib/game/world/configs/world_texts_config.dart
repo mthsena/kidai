@@ -41,6 +41,16 @@ abstract final class WorldTextsConfig {
   static const String appMemory = 'Memória do app';
   static const String crowd = 'Personagens extras';
   static const String crowdButton = 'Personagens de teste';
+  static const String sound = 'Som';
+  static const String soundMusic = 'Música';
+  static const String soundEffects = 'Efeitos';
+  static const String closeSound = 'Fechar som';
+
+  static String percent({
+    required double value,
+  }) {
+    return '${(value * 100).round()}%';
+  }
 
   static String exiting({required int seconds}) {
     return 'Saindo em ${seconds.toString().padLeft(2, '0')}...';

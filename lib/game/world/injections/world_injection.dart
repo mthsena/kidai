@@ -1,3 +1,4 @@
+import '../../../core/audio/services/audio_service.dart';
 import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
 import '../../../core/preload/services/preload_asset_service.dart';
@@ -11,6 +12,7 @@ import '../../character/services/character_model_service.dart';
 import '../services/world_avatar_action_service.dart';
 import '../services/world_avatar_motion_service.dart';
 import '../services/world_crowd_service.dart';
+import '../services/world_footstep_service.dart';
 import '../services/world_input_service.dart';
 import '../services/world_layout_service.dart';
 import '../services/world_performance_service.dart';
@@ -42,6 +44,8 @@ void loadWorldInjections() {
       actionService: WorldAvatarActionService(),
       preloadService: injection.get<PreloadAssetService>(),
       performanceService: WorldPerformanceService(),
+      audioService: injection.get<AudioService>(),
+      footstepService: WorldFootstepService(),
       crowdService: WorldCrowdService(modelService: modelService, animationService: animationService),
       inputService: WorldInputService(),
     );

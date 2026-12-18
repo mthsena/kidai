@@ -97,6 +97,8 @@ class FlutterAngle {
   bool _useSurface = false;
   bool _isRBO = true;
   bool _disposed = false;
+  bool _counted = false;
+  static int _alive = 0;
 
   LibOpenGLES get _rawOpenGl {
     if (_libOpenGLES == null) {
@@ -144,6 +146,10 @@ class FlutterAngle {
     }
 
     _libEGL = EGL(useAngle: _useAngle);
+    if (!_counted) {
+      _counted = true;
+      _alive++;
+    }
     angleConsole.info(result);
 
     if (result == null) {
@@ -564,7 +570,7 @@ class FlutterAngle {
 
   Future<void> updateTexture(FlutterAngleTexture texture, [WebGLTexture? sourceTexture]) async {
     if(_disposed) return;
-    _makeCurrentLinux();
+    _makeCurrent(texture);
     updateSource(texture,sourceTexture);
     
 
@@ -660,23 +666,29 @@ class FlutterAngle {
     _worker = null;
     //_libOpenGLES?.close();
     _libOpenGLES = null;
-    _libEGL!.dispose();
+    if (_counted) {
+      _counted = false;
+      _alive--;
+    }
+    if (_alive <= 0) {
+      _alive = 0;
+      _libEGL?.dispose();
+    }
     _disposed = true;
   }
 
   void activateTexture(FlutterAngleTexture texture) {
     if(_disposed) return;
 
-    // Linux: GTK and Flutter use their own GL contexts on the same thread
-    // between our frames, so our context has to be made current every frame.
-    _makeCurrentLinux();
+    // Several viewers can live at the same time (each with its own context),
+    // so this viewer's context has to be made current before any GL work of
+    // the frame, on every platform.
+    _makeCurrent(texture);
 
     _rawOpenGl.glViewport(0, 0, (texture.options.width*texture.options.dpr).toInt(),( texture.options.height*texture.options.dpr).toInt());
     _rawOpenGl.glBindFramebuffer(GL_FRAMEBUFFER, texture.fboId);
 
-    // If we have an iOS EGL surface created from IOSurface, use it
     if (_useSurface && texture.surfaceId != nullptr) {
-      _libEGL!.eglMakeCurrent(_display, texture.surfaceId!, texture.surfaceId!, _baseAppContext);
       return;
     }
 
@@ -687,6 +699,21 @@ class FlutterAngle {
       _rawOpenGl.glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, texture.rboId);
     }
     _activeFramebuffer = texture.fboId;
+  }
+
+  void _makeCurrent(FlutterAngleTexture texture) {
+    if (_disposed || _baseAppContext == nullptr) {
+      return;
+    }
+    if (_useSurface && texture.surfaceId != nullptr) {
+      _libEGL!.eglMakeCurrent(_display, texture.surfaceId!, texture.surfaceId!, _baseAppContext);
+      return;
+    }
+    if (Platform.isLinux) {
+      _makeCurrentLinux();
+      return;
+    }
+    _libEGL!.eglMakeCurrent(_display, _dummySurface, _dummySurface, _baseAppContext);
   }
 
   /// Linux: GTK/Flutter use their own GL contexts on the Dart thread, so our

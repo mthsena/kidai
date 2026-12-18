@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:three_js/three_js.dart' as three;
 
+import '../../../core/audio/models/audio_ambience_model.dart';
+import '../../../core/audio/models/audio_settings_model.dart';
+import '../../../core/audio/models/audio_track_model.dart';
+import '../../../core/audio/services/audio_service.dart';
 import '../../../core/env/configs/env_config.dart';
 import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
@@ -22,6 +26,7 @@ import '../widgets/world_exit_widget.dart';
 import '../widgets/world_hud_widget.dart';
 import '../widgets/world_nameplate_widget.dart';
 import '../widgets/world_performance_panel_widget.dart';
+import '../widgets/world_sound_panel_widget.dart';
 
 class WorldSceneScreen extends StatefulWidget {
   final CharacterSkin skin;
@@ -58,6 +63,8 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   bool _isTransparent = false;
   bool _isEmoteMenuOpen = false;
   bool _isMoodOpen = false;
+  bool _isSoundOpen = false;
+  final AudioService _audioService = injection.get<AudioService>();
   final MoodSelectionService _moodSelection = MoodSelectionService();
   late List<String> _moods = _moodSelection.limited(moods: widget.moods, limit: widget.moodLimit);
   late int _moodTone = widget.moodTone;
@@ -101,6 +108,8 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
       return;
     }
     _sceneService.progress.removeListener(_onProgress);
+    _audioService.music(track: AudioTrack.map);
+    _audioService.ambienceTo(ambience: AudioAmbience.forest);
     widget.onReady();
   }
 
@@ -113,6 +122,7 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     _input.moodPressed.removeListener(_onMoodKey);
     _input.running.removeListener(_onRunningChanged);
     _sceneService.progress.removeListener(_onProgress);
+    _audioService.ambienceTo(ambience: AudioAmbience.none);
     _exitService.dispose();
     _sceneService.dispose();
     _viewerService.dispose(threeJs: _threeJs);
@@ -250,6 +260,7 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
       onActionLongPress: _actionLongPress,
       onActionRelease: _actionRelease,
       onToggleTransparent: _toggleTransparent,
+      onOpenSound: _openSound,
       isEmoteMenuOpen: _isEmoteMenuOpen,
       isSystemMenuOpen: _isSystemMenuOpen,
       onToggleSystemMenu: _toggleSystemMenu,
@@ -297,6 +308,37 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   void _toggleCrowd() {
     setState(_closeSystemMenu);
     _sceneService.cycleCrowd();
+  }
+
+  void _openSound() {
+    setState(() {
+      _closeSystemMenu();
+      _isSoundOpen = true;
+    });
+  }
+
+  void _closeSound() {
+    setState(() {
+      _isSoundOpen = false;
+    });
+  }
+
+  void _changeMusic(double value) {
+    _audioService.change(music: value, effects: _audioService.settings.value.effects);
+  }
+
+  void _changeEffects(double value) {
+    _audioService.change(music: _audioService.settings.value.music, effects: value);
+  }
+
+  Widget _buildSound(BuildContext context, AudioSettingsModel settings, Widget? child) {
+    return WorldSoundPanelWidget(
+      music: settings.music,
+      effects: settings.effects,
+      onMusicChanged: _changeMusic,
+      onEffectsChanged: _changeEffects,
+      onClose: _closeSound,
+    );
   }
 
   void _toggleTransparent() {
@@ -397,6 +439,14 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
                 onSelect: _selectMood,
                 onClear: _clearMood,
                 onClose: _closeMood,
+              ),
+            ),
+          ],
+          if (_isSoundOpen) ...[
+            Positioned.fill(
+              child: ValueListenableBuilder<AudioSettingsModel>(
+                valueListenable: _audioService.settings,
+                builder: _buildSound,
               ),
             ),
           ],

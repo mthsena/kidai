@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/audio/models/audio_effect_model.dart';
+import '../../../core/audio/models/audio_track_model.dart';
+import '../../../core/audio/services/audio_service.dart';
 import '../../../core/env/configs/env_config.dart';
 import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
@@ -43,6 +46,7 @@ class AuthLoginScreen extends StatefulWidget {
 
 class _AuthLoginScreenState extends State<AuthLoginScreen> {
   final LogService _logService = injection.get<LogService>();
+  final AudioService _audioService = injection.get<AudioService>();
   final PreloadVersionService _versionService = injection.get<PreloadVersionService>();
   final AuthFieldService _fieldService = injection.get<AuthFieldService>();
   final AuthSignInCubit _signInCubit = injection.get<AuthSignInCubit>();
@@ -68,6 +72,7 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
   void initState() {
     super.initState();
     _logService.send('auth_login_opened');
+    _audioService.music(track: AudioTrack.login);
     if (EnvConfig.appEnv == EnvMode.stag) {
       _emailController.text = AuthConfig.testBoyEmail;
       _passwordController.text = AuthConfig.testBoyPassword;
@@ -234,6 +239,7 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
       return;
     }
     if (state.status.isSuccess) {
+      _audioService.effect(effect: AudioEffect.success);
       _openSkinSelect(account: state.value);
       return;
     }

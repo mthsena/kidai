@@ -41,6 +41,7 @@ class WorldHudWidget extends StatelessWidget {
   final VoidCallback onActionLongPress;
   final VoidCallback onActionRelease;
   final VoidCallback onToggleTransparent;
+  final VoidCallback onOpenSound;
   final bool isEmoteMenuOpen;
   final bool isSystemMenuOpen;
   final VoidCallback onToggleSystemMenu;
@@ -74,6 +75,7 @@ class WorldHudWidget extends StatelessWidget {
     required this.onActionLongPress,
     required this.onActionRelease,
     required this.onToggleTransparent,
+    required this.onOpenSound,
     required this.isEmoteMenuOpen,
     required this.isSystemMenuOpen,
     required this.onToggleSystemMenu,
@@ -169,6 +171,12 @@ class WorldHudWidget extends StatelessWidget {
                                     : WorldTextsConfig.makeControlsTransparent,
                                 active: isTransparent,
                                 onPressed: onToggleTransparent,
+                              ),
+                              _menuButton(
+                                icon: ThemeIconsConfig.volume2,
+                                semanticLabel: WorldTextsConfig.sound,
+                                active: false,
+                                onPressed: onOpenSound,
                               ),
                               if (showDevelopmentButtons) ...[
                                 _menuButton(
