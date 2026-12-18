@@ -34,12 +34,28 @@ void main() {
     expect(service.heading, closeTo(math.pi / 2, 0.001));
   });
 
-  test('para trás anda de costas, mais devagar, sem virar', () {
-    drive(frames: 120, throttle: -1);
+  test('para trás dá meia-volta rápida e anda na nova direção', () {
+    drive(frames: 6, throttle: -1);
+    expect(service.isTurningAround, isTrue);
+    expect(service.turned, 0);
+    drive(frames: 6, throttle: -1);
+    expect(service.isTurningAround, isFalse);
+    expect(service.heading.abs(), closeTo(math.pi, 0.001));
+    drive(frames: 60, throttle: -1);
     expect(service.z, lessThan(8));
-    expect(service.isBackpedaling, isTrue);
-    expect(service.heading, 0);
-    expect(service.speed, closeTo(WorldAvatarConfig.walkSpeed * WorldAvatarConfig.backpedalRatio, 0.001));
+    expect(service.speed, closeTo(WorldAvatarConfig.walkSpeed, 0.001));
+  });
+
+  test('segurar para trás não fica girando sem parar', () {
+    drive(frames: 120, throttle: -1);
+    expect(service.heading.abs(), closeTo(math.pi, 0.001));
+  });
+
+  test('soltar e apertar para trás de novo dá outra meia-volta', () {
+    drive(frames: 30, throttle: -1);
+    drive(frames: 1);
+    drive(frames: 30, throttle: -1);
+    expect(service.heading, closeTo(0, 0.001));
   });
 
   test('os lados giram o personagem e informam o giro para a câmera', () {
@@ -56,7 +72,6 @@ void main() {
     drive(frames: 20, throttle: 1, turn: 1, running: true);
     final double velocityHeading = service.heading;
     expect(service.speed, closeTo(WorldAvatarConfig.runSpeed, 0.001));
-    expect(service.isBackpedaling, isFalse);
     expect(velocityHeading, lessThan(0));
   });
 

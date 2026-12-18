@@ -12,7 +12,10 @@ class WorldAvatarMotionService {
   double _targetX = 0;
   double _targetZ = 0;
   double _turned = 0;
+  double _flipTarget = 0;
   bool _hasTarget = false;
+  bool _reversing = false;
+  bool _flipping = false;
 
   double get x {
     return _x;
@@ -50,8 +53,8 @@ class WorldAvatarMotionService {
     return speed > WorldAvatarConfig.movingSpeed;
   }
 
-  bool get isBackpedaling {
-    return _velocityX * math.sin(_heading) + _velocityZ * math.cos(_heading) < -WorldAvatarConfig.movingSpeed;
+  bool get isTurningAround {
+    return _flipping;
   }
 
   void reset({
@@ -67,6 +70,8 @@ class WorldAvatarMotionService {
     _velocityZ = 0;
     _turned = 0;
     _hasTarget = false;
+    _reversing = false;
+    _flipping = false;
   }
 
   void setTarget({
@@ -105,7 +110,8 @@ class WorldAvatarMotionService {
     required bool airborne,
   }) {
     final double topSpeed = running ? WorldAvatarConfig.runSpeed : WorldAvatarConfig.walkSpeed;
-    if (turn.abs() > WorldAvatarConfig.inputDeadZone) {
+    _turnAround(back: throttle < -WorldAvatarConfig.inputDeadZone, delta: delta);
+    if (!_flipping && turn.abs() > WorldAvatarConfig.inputDeadZone) {
       _hasTarget = false;
       final double change = -turn * WorldAvatarConfig.keyboardTurnSpeed * delta;
       _heading = _wrap(_heading + change);
@@ -113,7 +119,7 @@ class WorldAvatarMotionService {
     }
     if (throttle.abs() > WorldAvatarConfig.inputDeadZone) {
       _hasTarget = false;
-      final double desired = throttle > 0 ? topSpeed : -topSpeed * WorldAvatarConfig.backpedalRatio;
+      final double desired = _flipping ? 0 : topSpeed;
       if (airborne) {
         _accelerate(
           desiredX: math.sin(_heading) * desired,
@@ -150,6 +156,31 @@ class WorldAvatarMotionService {
         to: math.atan2(_velocityX, _velocityZ),
         maxStep: WorldAvatarConfig.turnSpeed * delta,
       );
+    }
+  }
+
+  void _turnAround({
+    required bool back,
+    required double delta,
+  }) {
+    if (!back) {
+      _reversing = false;
+      _flipping = false;
+      return;
+    }
+    if (!_reversing) {
+      _reversing = true;
+      _flipping = true;
+      _hasTarget = false;
+      _flipTarget = _wrap(_heading + math.pi);
+    }
+    if (!_flipping) {
+      return;
+    }
+    _heading = _wrap(_turn(from: _heading, to: _flipTarget, maxStep: WorldAvatarConfig.quickTurnSpeed * delta));
+    if (_wrap(_heading - _flipTarget).abs() <= WorldAvatarConfig.turnTolerance) {
+      _heading = _flipTarget;
+      _flipping = false;
     }
   }
 

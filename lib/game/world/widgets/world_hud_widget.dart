@@ -18,6 +18,10 @@ class WorldHudWidget extends StatelessWidget {
   final VoidCallback onToggleTransparent;
   final bool isEmoteMenuOpen;
   final VoidCallback onToggleEmotes;
+  final bool isTouring;
+  final bool isPerformanceVisible;
+  final VoidCallback onToggleTour;
+  final VoidCallback onTogglePerformance;
   final void Function(double x, double y) onStickChanged;
   final void Function(CharacterAnimation action) onAction;
   final VoidCallback onOpenStyleGuide;
@@ -31,6 +35,10 @@ class WorldHudWidget extends StatelessWidget {
     required this.onToggleTransparent,
     required this.isEmoteMenuOpen,
     required this.onToggleEmotes,
+    required this.isTouring,
+    required this.isPerformanceVisible,
+    required this.onToggleTour,
+    required this.onTogglePerformance,
     required this.onStickChanged,
     required this.onAction,
     required this.onOpenStyleGuide,
@@ -52,6 +60,20 @@ class WorldHudWidget extends StatelessWidget {
                 spacing: ThemeSizesConfig.spaceMd,
                 children: [
                   if (showDevelopmentButtons) ...[
+                    ThemeIconButtonWidget(
+                      icon: isTouring ? Icons.stop_rounded : Icons.route_rounded,
+                      semanticLabel: isTouring ? WorldTextsConfig.stopTour : WorldTextsConfig.startTour,
+                      variant: isTouring ? ThemeButtonVariant.primary : ThemeButtonVariant.neutral,
+                      onPressed: onToggleTour,
+                    ),
+                    ThemeIconButtonWidget(
+                      icon: Icons.speed_rounded,
+                      semanticLabel: isPerformanceVisible
+                          ? WorldTextsConfig.hidePerformance
+                          : WorldTextsConfig.showPerformance,
+                      variant: isPerformanceVisible ? ThemeButtonVariant.primary : ThemeButtonVariant.neutral,
+                      onPressed: onTogglePerformance,
+                    ),
                     ThemeIconButtonWidget(
                       icon: Icons.accessibility_new_rounded,
                       semanticLabel: CharacterTextsConfig.openPreview,

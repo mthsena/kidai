@@ -9,7 +9,9 @@ import '../../character/services/character_animation_service.dart';
 import '../../character/services/character_model_service.dart';
 import '../services/world_avatar_action_service.dart';
 import '../services/world_avatar_motion_service.dart';
+import '../services/world_avatar_tour_service.dart';
 import '../services/world_layout_service.dart';
+import '../services/world_performance_service.dart';
 import '../services/world_prop_builder_service.dart';
 import '../services/world_scene_service.dart';
 
@@ -35,6 +37,8 @@ void loadWorldInjections() {
       motionService: WorldAvatarMotionService(),
       actionService: WorldAvatarActionService(),
       preloadService: injection.get<PreloadAssetService>(),
+      tourService: WorldAvatarTourService(),
+      performanceService: WorldPerformanceService(),
     );
   });
 }

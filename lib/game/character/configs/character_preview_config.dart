@@ -29,6 +29,7 @@ abstract final class CharacterPreviewConfig {
     maxPolarAngle: math.pi / 2,
     rotateSpeed: 0.7,
     zoomSpeed: 0.8,
+    damping: true,
     dampingFactor: 0.08,
     zoomSmoothing: 12,
   );

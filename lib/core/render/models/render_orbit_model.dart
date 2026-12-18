@@ -13,6 +13,7 @@ final class RenderOrbitModel {
   final double maxPolarAngle;
   final double rotateSpeed;
   final double zoomSpeed;
+  final bool damping;
   final double dampingFactor;
   final double zoomSmoothing;
 
@@ -31,6 +32,7 @@ final class RenderOrbitModel {
     required this.maxPolarAngle,
     required this.rotateSpeed,
     required this.zoomSpeed,
+    required this.damping,
     required this.dampingFactor,
     required this.zoomSmoothing,
   });

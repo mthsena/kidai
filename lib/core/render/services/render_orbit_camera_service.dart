@@ -19,6 +19,7 @@ class RenderOrbitCameraService {
   double _maxDistance = 0;
   double _desiredDistance = 0;
   double _currentDistance = 0;
+  double _defaultPolar = 0;
 
   three.PerspectiveCamera buildCamera({
     required RenderOrbitModel orbit,
@@ -53,9 +54,10 @@ class RenderOrbitCameraService {
     _controls.maxPolarAngle = orbit.maxPolarAngle;
     _controls.rotateSpeed = orbit.rotateSpeed;
     _controls.zoomSpeed = orbit.zoomSpeed;
-    _controls.enableDamping = !reducedMotion;
+    _controls.enableDamping = orbit.damping && !reducedMotion;
     _controls.dampingFactor = orbit.dampingFactor;
     _controls.update();
+    _defaultPolar = math.atan2(orbit.offsetZ, orbit.offsetY);
     _smoothZoom = !reducedMotion;
     _zoomSmoothing = orbit.zoomSmoothing;
     _minDistance = orbit.minDistance;
@@ -113,6 +115,33 @@ class RenderOrbitCameraService {
 
   double get yaw {
     return math.atan2(_camera.position.x - _controls.target.x, _camera.position.z - _controls.target.z);
+  }
+
+  void restore({
+    required double yaw,
+    required double blend,
+  }) {
+    if (!_attached) {
+      return;
+    }
+    final three.Vector3 target = _controls.target;
+    final double offsetX = _camera.position.x - target.x;
+    final double offsetY = _camera.position.y - target.y;
+    final double offsetZ = _camera.position.z - target.z;
+    final double radius = math.sqrt(offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ);
+    if (radius == 0) {
+      return;
+    }
+    final double currentYaw = math.atan2(offsetX, offsetZ);
+    final double currentPolar = math.acos((offsetY / radius).clamp(-1, 1));
+    final double yawChange = math.atan2(math.sin(yaw - currentYaw), math.cos(yaw - currentYaw));
+    final double nextYaw = currentYaw + yawChange * blend;
+    final double nextPolar = currentPolar + (_defaultPolar - currentPolar) * blend;
+    _camera.position.setValues(
+      target.x + radius * math.sin(nextPolar) * math.sin(nextYaw),
+      target.y + radius * math.cos(nextPolar),
+      target.z + radius * math.sin(nextPolar) * math.cos(nextYaw),
+    );
   }
 
   void rotateYaw({

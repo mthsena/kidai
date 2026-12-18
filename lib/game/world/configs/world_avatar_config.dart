@@ -7,11 +7,12 @@ abstract final class WorldAvatarConfig {
   static const double runSpeed = 3.4;
   static const double turnSpeed = 10;
   static const double keyboardTurnSpeed = 3;
-  static const double backpedalRatio = 0.6;
-  static const double cameraFollowRate = 2;
+  static const double quickTurnSpeed = 18.5;
+  static const double turnTolerance = 0.001;
+  static const double cameraReturnRate = 5;
   static const int warmupFrames = 3;
-  static const double groundAcceleration = 9;
-  static const double groundDeceleration = 7;
+  static const double groundAcceleration = 30;
+  static const double groundDeceleration = 24;
   static const double airAcceleration = 1.5;
   static const double jumpBoost = 1.2;
   static const double movingSpeed = 0.25;

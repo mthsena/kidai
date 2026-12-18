@@ -13,8 +13,10 @@ import '../../character/models/character_animation_model.dart';
 import '../../character/screens/character_preview_screen.dart';
 import '../configs/world_avatar_config.dart';
 import '../configs/world_texts_config.dart';
+import '../models/world_performance_model.dart';
 import '../services/world_scene_service.dart';
 import '../widgets/world_hud_widget.dart';
+import '../widgets/world_performance_panel_widget.dart';
 import '../widgets/world_scene_loading_widget.dart';
 
 class WorldSceneScreen extends StatefulWidget {
@@ -107,18 +109,48 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   }
 
   Widget _buildHud(BuildContext context, bool isRunning, Widget? child) {
-    return WorldHudWidget(
-      isRunning: isRunning,
-      isTransparent: _isTransparent,
-      showDevelopmentButtons: EnvConfig.appEnv == EnvMode.stag,
-      onToggleRun: _toggleRun,
-      onToggleTransparent: _toggleTransparent,
-      isEmoteMenuOpen: _isEmoteMenuOpen,
-      onToggleEmotes: _toggleEmotes,
-      onStickChanged: _changeStick,
-      onAction: _requestAction,
-      onOpenStyleGuide: _openStyleGuide,
-      onOpenCharacterPreview: _openCharacterPreview,
+    return ValueListenableBuilder<bool>(
+      valueListenable: _sceneService.touring,
+      builder: (BuildContext context, bool isTouring, Widget? child) {
+        return WorldHudWidget(
+          isRunning: isRunning,
+          isTransparent: _isTransparent,
+          showDevelopmentButtons: EnvConfig.appEnv == EnvMode.stag,
+          onToggleRun: _toggleRun,
+          onToggleTransparent: _toggleTransparent,
+          isEmoteMenuOpen: _isEmoteMenuOpen,
+          onToggleEmotes: _toggleEmotes,
+          isTouring: isTouring,
+          isPerformanceVisible: _sceneService.performanceVisible,
+          onToggleTour: _sceneService.toggleTour,
+          onTogglePerformance: _togglePerformance,
+          onStickChanged: _changeStick,
+          onAction: _requestAction,
+          onOpenStyleGuide: _openStyleGuide,
+          onOpenCharacterPreview: _openCharacterPreview,
+        );
+      },
+    );
+  }
+
+  void _togglePerformance() {
+    setState(_sceneService.togglePerformance);
+  }
+
+  Widget _buildPerformance(BuildContext context, WorldPerformanceModel performance, Widget? child) {
+    if (!_sceneService.performanceVisible) {
+      return const SizedBox.shrink();
+    }
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(ThemeSizesConfig.spaceXl),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: IgnorePointer(
+            child: WorldPerformancePanelWidget(performance: performance),
+          ),
+        ),
+      ),
     );
   }
 
@@ -251,6 +283,10 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
                     ),
                   )
                 : const SizedBox.shrink(),
+          ),
+          ValueListenableBuilder<WorldPerformanceModel>(
+            valueListenable: _sceneService.performance,
+            builder: _buildPerformance,
           ),
           ValueListenableBuilder<PreloadProgressModel>(
             valueListenable: _sceneService.progress,

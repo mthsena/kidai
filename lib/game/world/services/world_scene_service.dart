@@ -18,12 +18,17 @@ import '../../character/services/character_animation_service.dart';
 import '../../character/services/character_model_service.dart';
 import '../configs/world_avatar_config.dart';
 import '../configs/world_palette_config.dart';
+import '../configs/world_performance_config.dart';
 import '../configs/world_scene_config.dart';
 import '../configs/world_texts_config.dart';
+import '../configs/world_tour_config.dart';
+import '../models/world_performance_model.dart';
 import '../models/world_prop_model.dart';
 import 'world_avatar_action_service.dart';
 import 'world_avatar_motion_service.dart';
+import 'world_avatar_tour_service.dart';
 import 'world_layout_service.dart';
+import 'world_performance_service.dart';
 import 'world_prop_builder_service.dart';
 
 class WorldSceneService {
@@ -65,6 +70,16 @@ class WorldSceneService {
   final WorldAvatarMotionService motionService;
   final WorldAvatarActionService actionService;
   final PreloadAssetService preloadService;
+  final WorldAvatarTourService tourService;
+  final WorldPerformanceService performanceService;
+  final ValueNotifier<WorldPerformanceModel> performance = ValueNotifier<WorldPerformanceModel>(
+    WorldPerformanceModel.empty,
+  );
+  final ValueNotifier<bool> touring = ValueNotifier<bool>(false);
+  late final three.ThreeJS _threeJs;
+  bool _performanceVisible = false;
+  double _publishTimer = 0;
+  double _logTimer = 0;
   final ValueNotifier<PreloadProgressModel> progress = ValueNotifier<PreloadProgressModel>(
     const PreloadProgressModel(value: 0, step: WorldTextsConfig.loadingWorld),
   );
@@ -94,6 +109,8 @@ class WorldSceneService {
     required this.motionService,
     required this.actionService,
     required this.preloadService,
+    required this.tourService,
+    required this.performanceService,
   });
 
   bool get isReady {
@@ -116,6 +133,7 @@ class WorldSceneService {
     );
     threeJs.scene = scene;
     threeJs.camera = camera;
+    _threeJs = threeJs;
     try {
       await _report(value: 0.1, step: WorldTextsConfig.loadingWorld);
       lightingService.addSky(
@@ -192,6 +210,47 @@ class WorldSceneService {
     _cameraHeld = held;
   }
 
+  void togglePerformance() {
+    _performanceVisible = !_performanceVisible;
+    _publishPerformance();
+    logService.send('world_performance_panel visible=$_performanceVisible');
+  }
+
+  bool get performanceVisible {
+    return _performanceVisible;
+  }
+
+  void toggleTour() {
+    if (!_ready) {
+      return;
+    }
+    if (tourService.isActive) {
+      _stopTour(reason: 'button');
+      return;
+    }
+    motionService.reset(x: WorldTourConfig.startX, z: WorldTourConfig.startZ, heading: WorldTourConfig.startHeading);
+    _marker.visible = false;
+    cameraService.follow(x: motionService.x, y: WorldSceneConfig.cameraTargetHeight, z: motionService.z);
+    cameraService.rotateYaw(angle: _behindDifference());
+    performanceService.reset();
+    tourService.start();
+    touring.value = true;
+    logService.send('world_tour_started');
+  }
+
+  void _stopTour({
+    required String reason,
+  }) {
+    tourService.stop();
+    touring.value = false;
+    logService.send('world_tour_stopped reason=$reason');
+  }
+
+  double _behindDifference() {
+    final double behind = motionService.heading + math.pi;
+    return math.atan2(math.sin(behind - cameraService.yaw), math.cos(behind - cameraService.yaw));
+  }
+
   void toggleRunning() {
     if (!_ready) {
       return;
@@ -246,21 +305,38 @@ class WorldSceneService {
 
   void _update(double delta) {
     _warmUp();
+    _measure(delta: delta);
     final Set<LogicalKeyboardKey> keys = HardwareKeyboard.instance.logicalKeysPressed;
-    final double throttle = (_stickY + _axis(keys: keys, positive: _forwardKeys, negative: _backKeys)).clamp(-1, 1);
-    final double turn = (_stickX + _axis(keys: keys, positive: _rightKeys, negative: _leftKeys)).clamp(-1, 1);
-    final bool running =
-        this.running.value ||
-        keys.contains(LogicalKeyboardKey.shiftLeft) ||
-        keys.contains(LogicalKeyboardKey.shiftRight);
-    _manualInput = throttle.abs() > WorldAvatarConfig.inputDeadZone || turn.abs() > WorldAvatarConfig.inputDeadZone;
+    final double manualThrottle = (_stickY + _axis(keys: keys, positive: _forwardKeys, negative: _backKeys)).clamp(
+      -1,
+      1,
+    );
+    final double manualTurn = (_stickX + _axis(keys: keys, positive: _rightKeys, negative: _leftKeys)).clamp(-1, 1);
+    _manualInput =
+        manualThrottle.abs() > WorldAvatarConfig.inputDeadZone || manualTurn.abs() > WorldAvatarConfig.inputDeadZone;
+    if (tourService.isActive && (_manualInput || motionService.hasTarget)) {
+      _stopTour(reason: 'player_input');
+    }
+    tourService.update(delta: delta, heading: motionService.heading);
+    if (touring.value && !tourService.isActive) {
+      touring.value = false;
+      logService.send('world_tour_finished ${_performanceSummary(snapshot: _snapshot())}');
+    }
+    final bool touringNow = tourService.isActive;
+    final double throttle = touringNow ? tourService.throttle : manualThrottle;
+    final double turn = touringNow ? tourService.turn : manualTurn;
+    final bool running = touringNow
+        ? tourService.running
+        : this.running.value ||
+              keys.contains(LogicalKeyboardKey.shiftLeft) ||
+              keys.contains(LogicalKeyboardKey.shiftRight);
     _readActionKeys(keys: keys);
     motionService.beginFrame();
     motionService.step(
       delta: delta,
       throttle: throttle,
       turn: turn,
-      running: running && throttle >= 0,
+      running: running,
       airborne: actionService.isJumping,
     );
     _marker.visible = motionService.hasTarget;
@@ -268,7 +344,7 @@ class WorldSceneService {
       delta: delta,
       moving: motionService.isMoving,
       steering: _manualInput || motionService.hasTarget,
-      running: running && !motionService.isBackpedaling,
+      running: running,
     );
     _placeAvatar();
     _playCurrent();
@@ -278,25 +354,71 @@ class WorldSceneService {
       y: WorldSceneConfig.cameraTargetHeight,
       z: motionService.z,
     );
-    cameraService.rotateYaw(angle: motionService.turned);
-    _followBehind(delta: delta, throttle: throttle);
+    if (!_cameraHeld) {
+      cameraService.rotateYaw(angle: motionService.turned);
+    }
+    _restoreCamera(delta: delta);
     cameraService.update(delta: delta);
     _animator.mixer.update(delta);
   }
 
-  void _followBehind({
+  void _measure({
     required double delta,
-    required double throttle,
   }) {
-    if (_cameraHeld || throttle <= WorldAvatarConfig.inputDeadZone || !motionService.isMoving) {
+    if (!progress.value.isComplete) {
       return;
     }
-    final double behind = motionService.heading + math.pi;
-    final double difference = math.atan2(
-      math.sin(behind - cameraService.yaw),
-      math.cos(behind - cameraService.yaw),
+    performanceService.record(deltaSeconds: delta);
+    _publishTimer += delta;
+    _logTimer += delta;
+    if (_publishTimer >= WorldPerformanceConfig.publishSeconds) {
+      _publishTimer = 0;
+      _publishPerformance();
+    }
+    if (_logTimer >= WorldPerformanceConfig.logSeconds) {
+      _logTimer = 0;
+      logService.send(
+        'world_performance ${_performanceSummary(snapshot: _snapshot())} touring=${tourService.isActive}',
+      );
+    }
+  }
+
+  void _publishPerformance() {
+    if (!_performanceVisible) {
+      return;
+    }
+    performance.value = _snapshot();
+  }
+
+  WorldPerformanceModel _snapshot() {
+    final three.Info? info = _threeJs.renderer?.info;
+    return performanceService.snapshot(
+      drawCalls: (info?.render['calls'] ?? 0).round(),
+      triangles: (info?.render['triangles'] ?? 0).round(),
+      geometries: info?.memory['geometries'] ?? 0,
+      textures: info?.memory['textures'] ?? 0,
     );
-    cameraService.rotateYaw(angle: difference * (1 - math.exp(-WorldAvatarConfig.cameraFollowRate * delta)));
+  }
+
+  String _performanceSummary({
+    required WorldPerformanceModel snapshot,
+  }) {
+    return 'fps=${snapshot.fps.toStringAsFixed(1)} avg_ms=${snapshot.averageMs.toStringAsFixed(2)} '
+        'p95_ms=${snapshot.p95Ms.toStringAsFixed(2)} worst_ms=${snapshot.worstMs.toStringAsFixed(2)} '
+        'calls=${snapshot.drawCalls} triangles=${snapshot.triangles} '
+        'geometries=${snapshot.geometries} textures=${snapshot.textures}';
+  }
+
+  void _restoreCamera({
+    required double delta,
+  }) {
+    if (_cameraHeld) {
+      return;
+    }
+    cameraService.restore(
+      yaw: motionService.heading + math.pi,
+      blend: _reducedMotion ? 1 : 1 - math.exp(-WorldAvatarConfig.cameraReturnRate * delta),
+    );
   }
 
   Future<void> _report({
@@ -386,7 +508,7 @@ class WorldSceneService {
       _timeScaleOf(animation: animation, speed: motionService.speed),
       WorldAvatarConfig.minLocomotionTimeScale,
     );
-    return motionService.isBackpedaling ? -scale : scale;
+    return scale;
   }
 
   double _timeScaleOf({

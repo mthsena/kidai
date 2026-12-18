@@ -15,4 +15,16 @@ abstract final class WorldTextsConfig {
   static const String loadingGraphics = 'Preparando os gráficos';
   static const String loadingFrames = 'Quase lá';
   static const String loadingDone = 'Pronto!';
+  static const String startTour = 'Iniciar passeio automático';
+  static const String stopTour = 'Parar passeio automático';
+  static const String showPerformance = 'Mostrar desempenho';
+  static const String hidePerformance = 'Esconder desempenho';
+  static const String performanceTitle = 'Desempenho';
+  static const String fps = 'FPS';
+  static const String frameAverage = 'Quadro médio';
+  static const String frameP95 = 'Quadro 95%';
+  static const String frameWorst = 'Pior quadro';
+  static const String drawCalls = 'Chamadas de desenho';
+  static const String triangles = 'Triângulos';
+  static const String memory = 'Geometrias / texturas';
 }
