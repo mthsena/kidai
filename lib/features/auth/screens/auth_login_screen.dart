@@ -6,13 +6,15 @@ import '../../../core/audio/services/audio_service.dart';
 import '../../../core/env/configs/env_config.dart';
 import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
+import '../../../core/message/configs/message_config.dart';
+import '../../../core/message/services/message_service.dart';
 import '../../../core/notifier/models/notifier_state.dart';
 import '../../../core/notifier/widgets/notifier_listener.dart';
-import '../../../core/preload/routes/fade_route.dart';
 import '../../../core/preload/routes/ready_route.dart';
 import '../../../core/preload/services/preload_version_service.dart';
 import '../../../core/theme/configs/theme_background_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
+import '../../../core/theme/routes/theme_window_route.dart';
 import '../../../core/theme/widgets/theme_background_widget.dart';
 import '../../../game/character/models/character_sex_model.dart';
 import '../../skin_select/screens/skin_select_screen.dart';
@@ -28,10 +30,10 @@ import '../models/auth_mode_model.dart';
 import '../models/auth_pending_model.dart';
 import '../services/auth_field_service.dart';
 import '../widgets/auth_confirm_form_widget.dart';
+import '../widgets/auth_document_window_widget.dart';
 import '../widgets/auth_form_widget.dart';
 import '../widgets/auth_sign_in_form_widget.dart';
 import '../widgets/auth_sign_up_form_widget.dart';
-import 'auth_document_screen.dart';
 
 class AuthLoginScreen extends StatefulWidget {
   const AuthLoginScreen({
@@ -49,6 +51,7 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
   final AudioService _audioService = injection.get<AudioService>();
   final PreloadVersionService _versionService = injection.get<PreloadVersionService>();
   final AuthFieldService _fieldService = injection.get<AuthFieldService>();
+  final MessageService _messageService = injection.get<MessageService>();
   final AuthSignInCubit _signInCubit = injection.get<AuthSignInCubit>();
   final AuthSignUpCubit _signUpCubit = injection.get<AuthSignUpCubit>();
   final AuthResendCodeCubit _resendCubit = injection.get<AuthResendCodeCubit>();
@@ -64,7 +67,7 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
   String _emailError = '';
   String _passwordError = '';
   String _codeError = '';
-  String _message = '';
+  int _errorMessage = MessageConfig.noMessage;
   bool _busy = false;
   final Set<AuthDocument> _accepted = {};
 
@@ -102,7 +105,6 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
         _accepted.clear();
       }
       _mode = mode;
-      _message = '';
       _nicknameError = '';
       _emailError = '';
       _passwordError = '';
@@ -116,7 +118,7 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
     }
     FocusScope.of(context).unfocus();
     final bool? agreed = await Navigator.of(context).push<bool>(
-      FadeRoute<bool>(screen: AuthDocumentScreen(document: document)),
+      ThemeWindowRoute<bool>(window: AuthDocumentWindowWidget(document: document)),
     );
     if (!mounted) {
       return;
@@ -147,47 +149,41 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
     });
   }
 
-  void _clearMessage(String value) {
-    if (_message.isEmpty) {
-      return;
-    }
-    setState(() {
-      _message = '';
-    });
+  void _clearError(String value) {
+    _messageService.dismiss(id: _errorMessage);
+  }
+
+  void _showError(String text) {
+    _errorMessage = _messageService.error(text: text);
   }
 
   void _changeNickname(String value) {
     setState(() {
       _nicknameError = value.isEmpty ? '' : _fieldService.nicknameError(nickname: value);
-      _message = '';
     });
   }
 
   void _changeEmail(String value) {
     setState(() {
       _emailError = value.isEmpty ? '' : _fieldService.emailError(email: value);
-      _message = '';
     });
   }
 
   void _changePassword(String value) {
     setState(() {
       _passwordError = value.isEmpty ? '' : _fieldService.passwordError(password: value);
-      _message = '';
     });
   }
 
   void _changeCode(String value) {
     setState(() {
       _codeError = value.isEmpty ? '' : _fieldService.codeError(code: value);
-      _message = '';
     });
   }
 
   void _startBusy() {
     setState(() {
       _busy = true;
-      _message = '';
     });
   }
 
@@ -245,8 +241,8 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
     }
     setState(() {
       _busy = false;
-      _message = state.message;
     });
+    _showError(state.message);
   }
 
   void _onCodeSent(BuildContext context, NotifierState<AuthPendingModel> state) {
@@ -256,9 +252,9 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
     final bool resent = _mode == AuthMode.confirm;
     setState(() {
       _busy = false;
-      _message = state.status.isFailure ? state.message : '';
     });
     if (!state.status.isSuccess) {
+      _showError(state.message);
       return;
     }
     _codeController.clear();
@@ -266,8 +262,10 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
       _pending = state.value;
       _mode = AuthMode.confirm;
       _codeError = '';
-      _message = resent ? AuthTextsConfig.codeResent : '';
     });
+    if (resent) {
+      _messageService.info(text: AuthTextsConfig.codeResent);
+    }
   }
 
   Future<void> _openSkinSelect({
@@ -290,9 +288,8 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
         return AuthSignInFormWidget(
           emailController: _emailController,
           passwordController: _passwordController,
-          message: _message,
           busy: _busy,
-          onChanged: _clearMessage,
+          onChanged: _clearError,
           onSubmit: _signIn,
         );
       case AuthMode.signUp:
@@ -308,7 +305,6 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
           emailError: _emailError,
           passwordError: _passwordError,
           sex: _sex,
-          message: _message,
           busy: _busy,
           onNicknameChanged: _changeNickname,
           onEmailChanged: _changeEmail,
@@ -322,7 +318,6 @@ class _AuthLoginScreenState extends State<AuthLoginScreen> {
           demoCode: _pending.code,
           codeController: _codeController,
           codeError: _codeError,
-          message: _message,
           busy: _busy,
           onCodeChanged: _changeCode,
           onConfirm: _confirm,

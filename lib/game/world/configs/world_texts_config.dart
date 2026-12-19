@@ -5,15 +5,13 @@ abstract final class WorldTextsConfig {
   static const String exitYes = 'Sim';
   static const String cancelExit = 'Cancelar saída';
   static const String joystick = 'Direcional: arraste para mover o personagem';
-  static const String makeControlsTransparent = 'Deixar controles transparentes';
-  static const String makeControlsVisible = 'Deixar controles visíveis';
   static const String emotes = 'Emotes';
   static const String closeEmotes = 'Fechar emotes';
   static const String menu = 'Menu';
   static const String actionButton = 'Pular';
   static const String actionHintRunning = 'Toque para pular. Segure para andar devagar.';
   static const String actionHintWalking = 'Toque para pular. Segure para correr.';
-  static const String runningBuff = 'Corrida ativa';
+  static const String runningStatus = 'Corrida ativa';
   static const String levelBeginner = 'Iniciante';
   static const String levelIntermediate = 'Intermediário';
   static const String levelAdvanced = 'Avançado';
@@ -28,8 +26,6 @@ abstract final class WorldTextsConfig {
   static const String loadingGraphics = 'Preparando os gráficos';
   static const String loadingFrames = 'Quase lá';
   static const String loadingDone = 'Pronto!';
-  static const String showPerformance = 'Mostrar desempenho';
-  static const String hidePerformance = 'Esconder desempenho';
   static const String performanceTitle = 'Desempenho';
   static const String fps = 'FPS';
   static const String frameAverage = 'Quadro médio';
@@ -40,11 +36,6 @@ abstract final class WorldTextsConfig {
   static const String memory = 'Geometrias / texturas';
   static const String appMemory = 'Memória do app';
   static const String crowd = 'Personagens extras';
-  static const String crowdButton = 'Personagens de teste';
-  static const String sound = 'Som';
-  static const String soundMusic = 'Música';
-  static const String soundEffects = 'Efeitos';
-  static const String closeSound = 'Fechar som';
 
   static String percent({
     required double value,

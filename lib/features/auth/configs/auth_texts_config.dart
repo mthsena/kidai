@@ -23,6 +23,7 @@ abstract final class AuthTextsConfig {
   static const String signUp = 'Cadastrar';
   static const String confirm = 'Confirmar';
   static const String resend = 'Reenviar código';
+  static const String closeDocument = 'Fechar documento';
   static const String back = 'Voltar';
   static const String confirmTitle = 'Confirme seu e-mail';
   static const String confirmSent = 'Enviamos um código de 6 dígitos para';

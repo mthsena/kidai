@@ -1,0 +1,4 @@
+enum WorldStatus {
+  running,
+  mood,
+}

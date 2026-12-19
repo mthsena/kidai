@@ -56,7 +56,7 @@ void main() {
     expect(events, ['👋🏽:3']);
   });
 
-  testWidgets('o X limpa o humor e tocar fora fecha', (WidgetTester tester) async {
+  testWidgets('Limpar humor limpa e tocar fora fecha', (WidgetTester tester) async {
     final List<String> events = await pump(tester, moods: ['😎']);
     expect(find.text('😎'), findsWidgets);
     await tester.tap(find.bySemanticsLabel(MoodTextsConfig.clear));

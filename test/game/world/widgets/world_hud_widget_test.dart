@@ -1,19 +1,26 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skooland/core/settings/configs/settings_config.dart';
+import 'package:skooland/core/settings/models/settings_hud_anchor_model.dart';
+import 'package:skooland/core/settings/models/settings_hud_axis_model.dart';
+import 'package:skooland/core/settings/models/settings_hud_side_model.dart';
+import 'package:skooland/core/settings/models/settings_model.dart';
+import 'package:skooland/core/settings/models/settings_quality_model.dart';
+import 'package:skooland/features/settings/configs/settings_texts_config.dart';
 import 'package:skooland/game/character/models/character_animation_model.dart';
 import 'package:skooland/game/character/models/character_skin_model.dart';
 import 'package:skooland/game/mood/configs/mood_texts_config.dart';
 import 'package:skooland/game/world/configs/world_hud_config.dart';
 import 'package:skooland/game/world/configs/world_texts_config.dart';
-import 'package:skooland/game/world/models/world_buff_model.dart';
 import 'package:skooland/game/world/models/world_minimap_model.dart';
+import 'package:skooland/game/world/models/world_status_model.dart';
 import 'package:skooland/game/world/models/world_stick_model.dart';
 import 'package:skooland/game/world/widgets/world_action_button_widget.dart';
-import 'package:skooland/game/world/widgets/world_buff_widget.dart';
 import 'package:skooland/game/world/widgets/world_control_button_widget.dart';
 import 'package:skooland/game/world/widgets/world_hud_widget.dart';
 import 'package:skooland/game/world/widgets/world_joystick_widget.dart';
 import 'package:skooland/game/world/widgets/world_player_card_widget.dart';
+import 'package:skooland/game/world/widgets/world_status_widget.dart';
 
 void main() {
   Future<List<String>> pumpHud({
@@ -24,7 +31,8 @@ void main() {
     bool isActionPressed = false,
     bool isRunning = false,
     List<String> moods = const [],
-    List<WorldBuff> buffs = const [],
+    List<WorldStatus> statuses = const [],
+    Map<String, Object> layout = const {},
   }) async {
     final List<String> events = [];
     await tester.pumpWidget(
@@ -38,12 +46,12 @@ void main() {
             minimap: ValueNotifier<WorldMinimapModel>(WorldMinimapModel.origin),
             minimapProps: const [],
             isRunning: isRunning,
-            buffs: buffs,
+            statuses: statuses,
             isActionPressed: isActionPressed,
             pressedActions: pressedActions,
             stick: ValueNotifier<WorldStickModel>(const WorldStickModel(x: 0, y: 1, touching: false)),
-            isTransparent: false,
-            showDevelopmentButtons: false,
+            settings: SettingsModel.defaults(startLevel: SettingsQuality.maximum).withValues(values: layout),
+            fps: ValueNotifier<int>(60),
             onActionHold: () {
               events.add('hold');
             },
@@ -56,11 +64,8 @@ void main() {
             onActionRelease: () {
               events.add('release');
             },
-            onToggleTransparent: () {
-              events.add('transparent');
-            },
-            onOpenSound: () {
-              events.add('sound');
+            onOpenSettings: () {
+              events.add('settings');
             },
             isEmoteMenuOpen: isEmoteMenuOpen,
             isSystemMenuOpen: isSystemMenuOpen,
@@ -73,10 +78,6 @@ void main() {
             onOpenMood: () {
               events.add('mood');
             },
-            isPerformanceVisible: false,
-            onTogglePerformance: () {},
-            isCrowdActive: false,
-            onToggleCrowd: () {},
             onStickChanged: (double x, double y) {},
             onActionPressStart: (CharacterAnimation action) {
               events.add(action.clipName);
@@ -175,38 +176,38 @@ void main() {
     final WorldJoystickWidget joystick = tester.widget<WorldJoystickWidget>(find.byType(WorldJoystickWidget));
     expect(joystick.stick.y, 1);
   });
-  testWidgets('o buff de corrida aparece embaixo do card só com a corrida ligada', (WidgetTester tester) async {
-    await pumpHud(tester: tester, isEmoteMenuOpen: false, isRunning: true, buffs: [WorldBuff.running]);
+  testWidgets('o status de corrida aparece embaixo do card só com a corrida ligada', (WidgetTester tester) async {
+    await pumpHud(tester: tester, isEmoteMenuOpen: false, isRunning: true, statuses: [WorldStatus.running]);
     await tester.pumpAndSettle();
-    final Finder buff = find.byType(WorldBuffWidget);
-    expect(buff, findsOneWidget);
-    expect(tester.getCenter(buff).dy, greaterThan(tester.getCenter(find.byType(WorldPlayerCardWidget)).dy));
+    final Finder status = find.byType(WorldStatusWidget);
+    expect(status, findsOneWidget);
+    expect(tester.getCenter(status).dy, greaterThan(tester.getCenter(find.byType(WorldPlayerCardWidget)).dy));
     await pumpHud(tester: tester, isEmoteMenuOpen: false);
     await tester.pumpAndSettle();
-    expect(buff, findsNothing);
+    expect(status, findsNothing);
   });
 
-  testWidgets('os buffs seguem a ordem de ativação, o mais antigo à esquerda', (WidgetTester tester) async {
+  testWidgets('os status seguem a ordem de ativação, o mais antigo à esquerda', (WidgetTester tester) async {
     await pumpHud(
       tester: tester,
       isEmoteMenuOpen: false,
       moods: ['😎', '🐶'],
-      buffs: [WorldBuff.mood, WorldBuff.running],
+      statuses: [WorldStatus.mood, WorldStatus.running],
     );
     await tester.pumpAndSettle();
     final Finder mood = find.bySemanticsLabel('${MoodTextsConfig.current}: 😎');
-    final Finder running = find.bySemanticsLabel(WorldTextsConfig.runningBuff);
+    final Finder running = find.bySemanticsLabel(WorldTextsConfig.runningStatus);
     final Finder dog = find.bySemanticsLabel('${MoodTextsConfig.current}: 🐶');
     expect(tester.getCenter(mood).dx, lessThan(tester.getCenter(dog).dx));
     expect(tester.getCenter(dog).dx, lessThan(tester.getCenter(running).dx));
   });
 
-  testWidgets('o humor é a primeira opção dos emotes e aparece como buff', (WidgetTester tester) async {
+  testWidgets('o humor é a primeira opção dos emotes e aparece como status', (WidgetTester tester) async {
     final List<String> events = await pumpHud(
       tester: tester,
       isEmoteMenuOpen: true,
       moods: ['😎'],
-      buffs: [WorldBuff.mood],
+      statuses: [WorldStatus.mood],
     );
     await tester.pumpAndSettle();
     final Finder mood = find.bySemanticsLabel('${MoodTextsConfig.open} (1)');
@@ -217,5 +218,71 @@ void main() {
     expect(find.text('😎'), findsOneWidget);
     await tester.tap(mood);
     expect(events, ['mood']);
+  });
+
+  testWidgets('o menu traz só escolher personagem e Configurações', (WidgetTester tester) async {
+    final List<String> events = await pumpHud(tester: tester, isEmoteMenuOpen: false);
+    await tester.tap(find.bySemanticsLabel(SettingsTextsConfig.open));
+    expect(events, ['settings']);
+    expect(find.bySemanticsLabel(WorldTextsConfig.backToSelection), findsOneWidget);
+  });
+
+  testWidgets('com o card à direita, o minimapa e os menus vão para a esquerda', (WidgetTester tester) async {
+    await pumpHud(
+      tester: tester,
+      isEmoteMenuOpen: false,
+      layout: {SettingsConfig.cardSideKey: SettingsHudSide.right.name},
+    );
+    final double width = tester.getSize(find.byType(Scaffold)).width;
+    expect(tester.getCenter(find.byType(WorldPlayerCardWidget)).dx, greaterThan(width / 2));
+    expect(tester.getCenter(find.bySemanticsLabel(WorldTextsConfig.minimap)).dx, lessThan(width / 2));
+    final Finder menu = find.bySemanticsLabel(WorldTextsConfig.closeMenu);
+    final Finder back = find.bySemanticsLabel(WorldTextsConfig.backToSelection);
+    expect(tester.getCenter(back).dx, greaterThan(tester.getCenter(menu).dx));
+  });
+
+  testWidgets('menus na horizontal ficam lado a lado e abrem para baixo', (WidgetTester tester) async {
+    await pumpHud(
+      tester: tester,
+      isEmoteMenuOpen: true,
+      layout: {SettingsConfig.menusAxisKey: SettingsHudAxis.horizontal.name},
+    );
+    final Finder menu = find.bySemanticsLabel(WorldTextsConfig.closeMenu);
+    final Finder emotes = find.bySemanticsLabel(WorldTextsConfig.closeEmotes);
+    final Finder wave = find.bySemanticsLabel('${CharacterAnimation.wave.label} (2)');
+    final Finder back = find.bySemanticsLabel(WorldTextsConfig.backToSelection);
+    expect(tester.getCenter(menu).dy, tester.getCenter(emotes).dy);
+    expect(tester.getCenter(emotes).dx, lessThan(tester.getCenter(menu).dx));
+    expect(tester.getCenter(back).dy, greaterThan(tester.getCenter(menu).dy));
+    expect(tester.getCenter(back).dx, tester.getCenter(menu).dx);
+    expect(tester.getCenter(wave).dy, greaterThan(tester.getCenter(emotes).dy));
+  });
+
+  testWidgets('status abaixo do minimapa na vertical e minimapa oculto', (WidgetTester tester) async {
+    await pumpHud(
+      tester: tester,
+      isEmoteMenuOpen: false,
+      isSystemMenuOpen: false,
+      moods: ['😎'],
+      statuses: [WorldStatus.mood, WorldStatus.running],
+      layout: {
+        SettingsConfig.statusAnchorKey: SettingsHudAnchor.minimap.name,
+        SettingsConfig.statusAxisKey: SettingsHudAxis.vertical.name,
+        SettingsConfig.showMinimapKey: false,
+      },
+    );
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(WorldTextsConfig.minimap), findsNothing);
+    final Finder mood = find.bySemanticsLabel('${MoodTextsConfig.current}: 😎');
+    final Finder running = find.bySemanticsLabel(WorldTextsConfig.runningStatus);
+    final double width = tester.getSize(find.byType(Scaffold)).width;
+    expect(tester.getCenter(mood).dx, greaterThan(width / 2));
+    expect(tester.getCenter(mood).dx, tester.getCenter(running).dx);
+    expect(tester.getCenter(running).dy, greaterThan(tester.getCenter(mood).dy));
+  });
+
+  testWidgets('mostra o contador de FPS quando ligado', (WidgetTester tester) async {
+    await pumpHud(tester: tester, isEmoteMenuOpen: false, layout: {SettingsConfig.showFpsKey: true});
+    expect(find.text(SettingsTextsConfig.fpsCounter(60)), findsOneWidget);
   });
 }

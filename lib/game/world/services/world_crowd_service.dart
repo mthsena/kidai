@@ -37,11 +37,6 @@ class WorldCrowdService {
     return _resizing;
   }
 
-  int nextCount() {
-    final int index = WorldCrowdConfig.counts.indexOf(count);
-    return WorldCrowdConfig.counts[(index + 1) % WorldCrowdConfig.counts.length];
-  }
-
   Future<void> resize({
     required three.Scene scene,
     required double centerX,

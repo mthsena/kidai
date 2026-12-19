@@ -287,7 +287,7 @@ class LibOpenGLES {
 
   // The @Native annotation automatically resolves the 'Pointer' vs 'TypedData' 
   // mismatch when isLeaf is true.
-  @ffi.Native<ffi.Void Function(ffi.Uint32, ffi.Int64, ffi.Pointer<ffi.Void>, ffi.Uint32)>(isLeaf: true,symbol: 'glBufferData')
+  @ffi.Native<ffi.Void Function(ffi.Uint32, ffi.IntPtr, ffi.Pointer<ffi.Void>, ffi.Uint32)>(isLeaf: true,symbol: 'glBufferData')
   external static void _glTypedBufferData(int target, int size, ffi.Pointer<ffi.Void> data, int usage);
 
   void glBufferData(int target, int size, TypedData data, int usage) {
@@ -329,7 +329,7 @@ class LibOpenGLES {
 
   // The @Native annotation automatically resolves the 'Pointer' vs 'TypedData' 
   // mismatch when isLeaf is true.
-  @ffi.Native<ffi.Void Function(ffi.Uint32 target, ffi.Int64 offset, ffi.Int64 size, ffi.Pointer<ffi.Void>)>(isLeaf: true, symbol: 'glBufferSubData')
+  @ffi.Native<ffi.Void Function(ffi.Uint32 target, ffi.IntPtr offset, ffi.IntPtr size, ffi.Pointer<ffi.Void>)>(isLeaf: true, symbol: 'glBufferSubData')
   external static void _glTypedBufferSubData(int target, int offset, int size, ffi.Pointer<ffi.Void> data);
 
   void glBufferSubData(int target, int offset, int size, TypedData data) {
@@ -12350,7 +12350,7 @@ typedef _dart_glBlendFuncSeparate = void Function(
 
 typedef _c_glBufferData = ffi.Void Function(
   ffi.Uint32 target,
-  ffi.Int64 size,
+  ffi.IntPtr size,
   ffi.Pointer<ffi.Void> data,
   ffi.Uint32 usage,
 );
@@ -12364,8 +12364,8 @@ typedef _dart_glBufferData = void Function(
 
 typedef _c_glBufferSubData = ffi.Void Function(
   ffi.Uint32 target,
-  ffi.Int64 offset,
-  ffi.Int64 size,
+  ffi.IntPtr offset,
+  ffi.IntPtr size,
   ffi.Pointer<ffi.Void> data,
 );
 
@@ -14258,8 +14258,8 @@ typedef _dart_glFramebufferTextureLayer = void Function(
 
 typedef _c_glMapBufferRange = ffi.Pointer<ffi.Void> Function(
   ffi.Uint32 target,
-  ffi.Int64 offset,
-  ffi.Int64 length,
+  ffi.IntPtr offset,
+  ffi.IntPtr length,
   ffi.Uint32 access,
 );
 
@@ -14272,8 +14272,8 @@ typedef _dart_glMapBufferRange = ffi.Pointer<ffi.Void> Function(
 
 typedef _c_glFlushMappedBufferRange = ffi.Void Function(
   ffi.Uint32 target,
-  ffi.Int64 offset,
-  ffi.Int64 length,
+  ffi.IntPtr offset,
+  ffi.IntPtr length,
 );
 
 typedef _dart_glFlushMappedBufferRange = void Function(
@@ -14346,8 +14346,8 @@ typedef _c_glBindBufferRange = ffi.Void Function(
   ffi.Uint32 target,
   ffi.Uint32 index,
   ffi.Uint32 buffer,
-  ffi.Int64 offset,
-  ffi.Int64 size,
+  ffi.IntPtr offset,
+  ffi.IntPtr size,
 );
 
 typedef _dart_glBindBufferRange = void Function(
@@ -14681,9 +14681,9 @@ typedef _dart_glGetStringi = ffi.Pointer<ffi.Uint8> Function(
 typedef _c_glCopyBufferSubData = ffi.Void Function(
   ffi.Uint32 readTarget,
   ffi.Uint32 writeTarget,
-  ffi.Int64 readOffset,
-  ffi.Int64 writeOffset,
-  ffi.Int64 size,
+  ffi.IntPtr readOffset,
+  ffi.IntPtr writeOffset,
+  ffi.IntPtr size,
 );
 
 typedef _dart_glCopyBufferSubData = void Function(
@@ -15209,7 +15209,7 @@ typedef _dart_glDispatchCompute = void Function(
 );
 
 typedef _c_glDispatchComputeIndirect = ffi.Void Function(
-  ffi.Int64 indirect,
+  ffi.IntPtr indirect,
 );
 
 typedef _dart_glDispatchComputeIndirect = void Function(
@@ -16055,7 +16055,7 @@ typedef _dart_glGetTexLevelParameterfv = void Function(
 typedef _c_glBindVertexBuffer = ffi.Void Function(
   ffi.Uint32 bindingindex,
   ffi.Uint32 buffer,
-  ffi.Int64 offset,
+  ffi.IntPtr offset,
   ffi.Int32 stride,
 );
 
@@ -16702,8 +16702,8 @@ typedef _c_glTexBufferRange = ffi.Void Function(
   ffi.Uint32 target,
   ffi.Uint32 internalformat,
   ffi.Uint32 buffer,
-  ffi.Int64 offset,
-  ffi.Int64 size,
+  ffi.IntPtr offset,
+  ffi.IntPtr size,
 );
 
 typedef _dart_glTexBufferRange = void Function(

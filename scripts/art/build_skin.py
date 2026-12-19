@@ -18,6 +18,7 @@ MIXAMO_DIR = os.path.join(RESOURCES_DIR, "mixamo", "characters")
 
 MAX_TRIANGLES = 40000
 TEXTURE_SIZE = 2048
+GAME_TEXTURE_SIZE = 1024
 VOXEL_SIZE = 0.0035
 MAX_INFLUENCES = 4
 RUN_FLIGHT_FACTOR = 1.3
@@ -425,10 +426,18 @@ def output_dir(skin_id):
     return SKIN_DIR
 
 
+def shrink_game_textures():
+    for image in bpy.data.images:
+        width, height = image.size
+        if max(width, height) > GAME_TEXTURE_SIZE:
+            image.scale(GAME_TEXTURE_SIZE, GAME_TEXTURE_SIZE)
+
+
 def export(skin_id):
     os.makedirs(output_dir(skin_id), exist_ok=True)
     os.makedirs(BLEND_DIR, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=skin_path(BLEND_DIR, skin_id, ".blend"), compress=True)
+    shrink_game_textures()
     bpy.ops.export_scene.gltf(
         filepath=skin_path(output_dir(skin_id), skin_id, ".glb"),
         export_format="GLB",
@@ -629,6 +638,7 @@ def build_animated(skin_id):
     bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
     os.makedirs(output_dir(output), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=skin_path(BLEND_DIR, output, ".blend"), compress=True)
+    shrink_game_textures()
     bpy.ops.export_scene.gltf(
         filepath=skin_path(output_dir(output), output, ".glb"),
         export_format="GLB",

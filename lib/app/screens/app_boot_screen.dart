@@ -10,6 +10,7 @@ import '../../core/preload/configs/preload_config.dart';
 import '../../core/preload/models/preload_progress_model.dart';
 import '../../core/preload/screens/preload_screen.dart';
 import '../../core/preload/services/preload_version_service.dart';
+import '../../core/settings/services/settings_service.dart';
 import '../../core/theme/configs/theme_feedback_config.dart';
 import '../../features/animation_review/screens/animation_review_screen.dart';
 import '../../features/auth/screens/auth_login_screen.dart';
@@ -31,6 +32,7 @@ class _AppBootScreenState extends State<AppBootScreen> {
   final CharacterLoadService _loadService = injection.get<CharacterLoadService>();
   final PreloadVersionService _versionService = injection.get<PreloadVersionService>();
   final AudioService _audioService = injection.get<AudioService>();
+  final SettingsService _settingsService = injection.get<SettingsService>();
   late final AppLifecycleListener _lifecycle;
   bool _opened = false;
 
@@ -57,6 +59,7 @@ class _AppBootScreenState extends State<AppBootScreen> {
     await Future.wait([
       for (final String path in PreloadConfig.backgrounds) precacheImage(AssetImage(path), context),
       _audioService.load(),
+      _settingsService.load(),
     ]);
     if (!mounted) {
       return;

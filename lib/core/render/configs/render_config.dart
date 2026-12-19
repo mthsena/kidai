@@ -12,7 +12,8 @@ abstract final class RenderConfig {
   static const double sunX = 8;
   static const double sunY = 14;
   static const double sunZ = 6;
-  static const double shadowMapSize = 2048;
+  static const double simpleShadowMapSize = 1024;
+  static const double softShadowMapSize = 2048;
   static const double shadowNear = 1;
   static const double shadowFar = 60;
   static const double shadowBias = -0.0008;

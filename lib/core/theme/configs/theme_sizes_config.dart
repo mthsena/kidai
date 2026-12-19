@@ -27,6 +27,13 @@ abstract final class ThemeSizesConfig {
   static const double hoverLighten = 0.05;
   static const double focusRing = 3;
   static const double panelRise = 16;
+  static const double settingsControlWidth = 220;
+  static const double settingsValueWidth = 48;
+  static const double windowWidth = 680;
+  static const double windowBodyHeight = 170;
+  static const double windowTallBodyHeight = 240;
+  static const double messageMaxWidth = 420;
+  static const double messageCloseIconSize = 16;
   static const Duration motionPress = Duration(milliseconds: 90);
   static const Duration motionShort = Duration(milliseconds: 160);
   static const Duration motionMedium = Duration(milliseconds: 240);

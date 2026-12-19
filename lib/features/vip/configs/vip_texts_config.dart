@@ -1,5 +1,7 @@
 abstract final class VipTextsConfig {
-  static const String back = 'Voltar à escolha de personagem';
+  static const String close = 'Fechar';
+  static const String closeWindow = 'Fechar VIP';
+  static const String closeNickname = 'Fechar troca de apelido';
   static const String offerTitle = 'Seja VIP';
   static const String offerSubtitle = 'Mais estilo e mais liberdade em SkooLand.';
   static const List<String> benefits = [
@@ -8,7 +10,7 @@ abstract final class VipTextsConfig {
     'Use as skins VIP quando elas chegarem.',
     'Apoie novos personagens e lugares em SkooLand.',
   ];
-  static const String price = 'R\$ 17,90 por mês';
+  static const String price = 'R\$ 24,90 por mês';
   static const String priceNote = 'Renova sozinho todo mês. Cancele quando quiser.';
   static const String subscribe = 'Assinar VIP';
   static const String demoNotice = 'VIP de teste: nenhuma cobrança é feita.';
@@ -33,4 +35,7 @@ abstract final class VipTextsConfig {
   static const String nicknameNext = 'Próxima troca liberada em';
   static const String nicknameRule = 'Você pode trocar o apelido uma vez a cada 3 meses.';
   static const String nicknameChanged = 'Apelido trocado.';
+  static const String activated = 'Agora você é VIP!';
+  static const String renewed = 'A assinatura voltou a renovar.';
+  static const String canceled = 'Assinatura cancelada.';
 }

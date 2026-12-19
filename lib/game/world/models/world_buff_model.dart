@@ -1,4 +1,0 @@
-enum WorldBuff {
-  running,
-  mood,
-}

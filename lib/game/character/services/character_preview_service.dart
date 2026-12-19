@@ -8,6 +8,7 @@ import '../../../core/preload/configs/preload_config.dart';
 import '../../../core/render/services/render_lighting_service.dart';
 import '../../../core/render/services/render_material_service.dart';
 import '../../../core/render/services/render_orbit_camera_service.dart';
+import '../../../core/settings/services/settings_service.dart';
 import '../../../core/theme/configs/theme_background_config.dart';
 import '../configs/character_preview_config.dart';
 import '../models/character_animation_model.dart';
@@ -24,6 +25,7 @@ class CharacterPreviewService {
   final RenderOrbitCameraService cameraService;
   final CharacterModelService modelService;
   final CharacterAnimationService animationService;
+  final SettingsService settingsService;
   final Map<CharacterSkin, three.Object3D> _models = {};
   final Map<CharacterSkin, CharacterAnimatorModel> _animators = {};
   CharacterSkin _visibleSkin = CharacterSkin.values.first;
@@ -38,10 +40,11 @@ class CharacterPreviewService {
     required this.cameraService,
     required this.modelService,
     required this.animationService,
+    required this.settingsService,
   });
 
   three.Settings settings() {
-    return lightingService.settings()
+    return lightingService.settings(quality: settingsService.settings.value)
       ..alpha = true
       ..clearColor = 0
       ..clearAlpha = 0;
@@ -62,7 +65,11 @@ class CharacterPreviewService {
     threeJs.scene = scene;
     threeJs.camera = camera;
     try {
-      lightingService.addLights(scene: scene, shadowExtent: CharacterPreviewConfig.shadowExtent);
+      lightingService.addLights(
+        scene: scene,
+        shadowExtent: CharacterPreviewConfig.shadowExtent,
+        quality: settingsService.settings.value,
+      );
       for (final CharacterSkin skin in skins) {
         final CharacterLoadedModel loaded = await modelService.load(skin: skin);
         final three.Object3D model = loaded.scene;
@@ -151,6 +158,7 @@ class CharacterPreviewService {
   }
 
   void dispose() {
+    lightingService.dispose();
     cameraService.dispose();
     for (final three.Object3D model in _models.values) {
       model.removeFromParent();

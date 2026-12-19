@@ -9,24 +9,32 @@ import '../../../core/env/configs/env_config.dart';
 import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
 import '../../../core/render/services/render_viewer_service.dart';
+import '../../../core/settings/models/settings_fps_limit_model.dart';
+import '../../../core/settings/models/settings_quality_model.dart';
+import '../../../core/settings/models/settings_resolution_model.dart';
+import '../../../core/settings/models/settings_shadow_model.dart';
+import '../../../core/settings/services/settings_service.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
+import '../../../core/theme/routes/theme_window_route.dart';
+import '../../../features/settings/models/settings_actions_model.dart';
+import '../../../features/settings/widgets/settings_panel_widget.dart';
 import '../../character/models/character_animation_model.dart';
 import '../../character/models/character_skin_model.dart';
 import '../../mood/services/mood_selection_service.dart';
 import '../../mood/widgets/mood_picker_widget.dart';
-import '../models/world_buff_model.dart';
+import '../configs/world_crowd_config.dart';
 import '../models/world_nameplate_model.dart';
 import '../models/world_performance_model.dart';
-import '../services/world_buff_order_service.dart';
+import '../models/world_status_model.dart';
 import '../services/world_exit_service.dart';
 import '../services/world_input_service.dart';
 import '../services/world_scene_service.dart';
+import '../services/world_status_order_service.dart';
 import '../widgets/world_exit_confirmation_widget.dart';
 import '../widgets/world_exit_widget.dart';
 import '../widgets/world_hud_widget.dart';
 import '../widgets/world_nameplate_widget.dart';
 import '../widgets/world_performance_panel_widget.dart';
-import '../widgets/world_sound_panel_widget.dart';
 
 class WorldSceneScreen extends StatefulWidget {
   final CharacterSkin skin;
@@ -60,17 +68,29 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
   final LogService _logService = injection.get<LogService>();
   final RenderViewerService _viewerService = injection.get<RenderViewerService>();
   late final three.ThreeJS _threeJs;
-  bool _isTransparent = false;
   bool _isEmoteMenuOpen = false;
   bool _isMoodOpen = false;
-  bool _isSoundOpen = false;
+  bool _isSettingsOpen = false;
+  final SettingsService _settingsService = injection.get<SettingsService>();
+  late final SettingsActionsModel _settingsActions = SettingsActionsModel(
+    onQuality: _chooseQuality,
+    onResolution: _chooseResolution,
+    onShadow: _chooseShadow,
+    onFpsLimit: _chooseFpsLimit,
+    onGlassBlur: _chooseGlassBlur,
+    onValue: _changeSetting,
+    onAudio: _changeAudio,
+    onCrowd: _changeCrowd,
+    onReset: _resetSettings,
+    onClose: _closeSettings,
+  );
   final AudioService _audioService = injection.get<AudioService>();
   final MoodSelectionService _moodSelection = MoodSelectionService();
   late List<String> _moods = _moodSelection.limited(moods: widget.moods, limit: widget.moodLimit);
   late int _moodTone = widget.moodTone;
   bool _isSystemMenuOpen = false;
-  final WorldBuffOrderService _buffOrder = WorldBuffOrderService();
-  List<WorldBuff> _buffs = [];
+  final WorldStatusOrderService _statusOrder = WorldStatusOrderService();
+  List<WorldStatus> _statuses = [];
   final Set<int> _pointers = {};
 
   @override
@@ -86,21 +106,21 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     _input.moodPressed.addListener(_onMoodKey);
     _input.running.addListener(_onRunningChanged);
     _sceneService.progress.addListener(_onProgress);
-    _syncBuffs();
+    _syncStatuses();
   }
 
-  void _syncBuffs() {
-    _buffs = _buffOrder.sync(
-      current: _buffs,
+  void _syncStatuses() {
+    _statuses = _statusOrder.sync(
+      current: _statuses,
       active: {
-        if (_input.running.value) WorldBuff.running,
-        if (_moods.isNotEmpty) WorldBuff.mood,
+        if (_input.running.value) WorldStatus.running,
+        if (_moods.isNotEmpty) WorldStatus.mood,
       },
     );
   }
 
   void _onRunningChanged() {
-    setState(_syncBuffs);
+    setState(_syncStatuses);
   }
 
   void _onProgress() {
@@ -224,7 +244,7 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
       _moods = moods;
       _moodTone = tone;
       _isMoodOpen = false;
-      _syncBuffs();
+      _syncStatuses();
     });
     _logService.send('world_mood_changed moods=${moods.length} tone=$tone');
     widget.onMoodChanged(moods, tone);
@@ -249,27 +269,22 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
       minimap: _sceneService.minimap,
       minimapProps: _sceneService.minimapProps,
       isRunning: _input.running.value,
-      buffs: _buffs,
+      statuses: _statuses,
       isActionPressed: _input.actionHeld.value || _input.runPressed.value,
       pressedActions: _input.pressedActions.value,
       stick: _input.stick,
-      isTransparent: _isTransparent,
-      showDevelopmentButtons: EnvConfig.appEnv == EnvMode.stag,
+      settings: _settingsService.settings.value,
+      fps: _sceneService.fps,
       onActionHold: _actionHold,
       onActionTap: _actionTap,
       onActionLongPress: _actionLongPress,
       onActionRelease: _actionRelease,
-      onToggleTransparent: _toggleTransparent,
-      onOpenSound: _openSound,
+      onOpenSettings: _openSettings,
       isEmoteMenuOpen: _isEmoteMenuOpen,
       isSystemMenuOpen: _isSystemMenuOpen,
       onToggleSystemMenu: _toggleSystemMenu,
       onToggleEmotes: _toggleEmotes,
       onOpenMood: _openMood,
-      isPerformanceVisible: _sceneService.performanceVisible,
-      onTogglePerformance: _togglePerformance,
-      isCrowdActive: _sceneService.crowdCount.value > 0,
-      onToggleCrowd: _toggleCrowd,
       onStickChanged: _changeStick,
       onActionPressStart: _actionPressStart,
       onActionPressEnd: _actionPressEnd,
@@ -279,13 +294,6 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
 
   Widget _buildNameplate(BuildContext context, WorldNameplateModel nameplate, Widget? child) {
     return WorldNameplateWidget(nickname: widget.nickname, moods: _moods, nameplate: nameplate);
-  }
-
-  void _togglePerformance() {
-    setState(() {
-      _closeSystemMenu();
-      _sceneService.togglePerformance();
-    });
   }
 
   Widget _buildPerformance(BuildContext context, WorldPerformanceModel performance, Widget? child) {
@@ -305,48 +313,67 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     );
   }
 
-  void _toggleCrowd() {
-    setState(_closeSystemMenu);
-    _sceneService.cycleCrowd();
-  }
-
-  void _openSound() {
+  void _openSettings() {
     setState(() {
       _closeSystemMenu();
-      _isSoundOpen = true;
+      _isSettingsOpen = true;
     });
+    _logService.send('world_settings_opened');
   }
 
-  void _closeSound() {
+  void _closeSettings() {
     setState(() {
-      _isSoundOpen = false;
+      _isSettingsOpen = false;
     });
   }
 
-  void _changeMusic(double value) {
-    _audioService.change(music: value, effects: _audioService.settings.value.effects);
+  void _chooseQuality(SettingsQuality quality) {
+    _settingsService.chooseQuality(quality: quality);
+    _logService.send('settings_quality_changed quality=${quality.name}');
   }
 
-  void _changeEffects(double value) {
-    _audioService.change(music: _audioService.settings.value.music, effects: value);
+  void _chooseResolution(SettingsResolution resolution) {
+    _settingsService.setResolution(resolution: resolution);
   }
 
-  Widget _buildSound(BuildContext context, AudioSettingsModel settings, Widget? child) {
-    return WorldSoundPanelWidget(
-      music: settings.music,
-      effects: settings.effects,
-      onMusicChanged: _changeMusic,
-      onEffectsChanged: _changeEffects,
-      onClose: _closeSound,
+  void _chooseShadow(SettingsShadow shadow) {
+    _settingsService.setShadow(shadow: shadow);
+  }
+
+  void _chooseFpsLimit(SettingsFpsLimit limit) {
+    _settingsService.setFpsLimit(limit: limit);
+  }
+
+  void _chooseGlassBlur(bool enabled) {
+    _settingsService.setGlassBlur(enabled: enabled);
+  }
+
+  void _changeSetting(String key, Object value) {
+    _settingsService.setValue(key: key, value: value);
+  }
+
+  void _changeAudio(AudioSettingsModel next) {
+    _audioService.change(next: next);
+  }
+
+  void _changeCrowd(int count) {
+    _sceneService.setCrowd(target: count);
+  }
+
+  void _resetSettings() {
+    _settingsService.reset();
+    _audioService.change(next: AudioSettingsModel.defaults);
+  }
+
+  Widget _buildSettings(BuildContext context, Widget? child) {
+    return SettingsPanelWidget(
+      settings: _settingsService.settings.value,
+      audio: _audioService.settings.value,
+      crowd: _sceneService.crowdCount.value,
+      crowdOptions: WorldCrowdConfig.counts,
+      showTest: EnvConfig.appEnv == EnvMode.stag,
+      actions: _settingsActions,
     );
-  }
-
-  void _toggleTransparent() {
-    setState(() {
-      _closeSystemMenu();
-      _isTransparent = !_isTransparent;
-    });
-    _logService.send('world_hud_transparency_changed transparent=$_isTransparent');
   }
 
   void _changeStick(double x, double y) {
@@ -382,12 +409,9 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
     if (_exitService.remaining.value > 0 || ModalRoute.of(context)?.isCurrent != true) {
       return;
     }
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext context) {
-        return const WorldExitConfirmationWidget();
-      },
-    );
+    final bool? confirmed = await Navigator.of(
+      context,
+    ).push<bool>(ThemeWindowRoute<bool>(window: const WorldExitConfirmationWidget()));
     if (mounted && confirmed == true) {
       _exitService.start(onComplete: _returnToSelection);
     }
@@ -428,6 +452,7 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
               _input.moodPressed,
               _input.pressedActions,
               _sceneService.crowdCount,
+              _settingsService.settings,
             ]),
             builder: _buildHud,
           ),
@@ -442,11 +467,15 @@ class _WorldSceneScreenState extends State<WorldSceneScreen> {
               ),
             ),
           ],
-          if (_isSoundOpen) ...[
+          if (_isSettingsOpen) ...[
             Positioned.fill(
-              child: ValueListenableBuilder<AudioSettingsModel>(
-                valueListenable: _audioService.settings,
-                builder: _buildSound,
+              child: ListenableBuilder(
+                listenable: Listenable.merge([
+                  _settingsService.settings,
+                  _audioService.settings,
+                  _sceneService.crowdCount,
+                ]),
+                builder: _buildSettings,
               ),
             ),
           ],

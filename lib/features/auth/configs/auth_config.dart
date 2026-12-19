@@ -1,5 +1,4 @@
 abstract final class AuthConfig {
-  static const double documentMaxWidth = 720;
   static const int passwordMinLength = 6;
   static const int passwordMaxLength = 64;
   static const int nicknameMinLength = 3;

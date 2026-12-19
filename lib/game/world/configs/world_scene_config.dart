@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../../core/render/models/render_orbit_model.dart';
+import '../../../core/theme/configs/theme_palette_config.dart';
 
 abstract final class WorldSceneConfig {
   static const double cameraFieldOfView = 45;
@@ -27,6 +28,16 @@ abstract final class WorldSceneConfig {
   static const double outlineMaxRatio = 0.35;
   static const double fogNear = 30;
   static const double fogFar = 75;
+  static const double contactShadowRadius = 0.42;
+  static const int contactShadowSegments = 24;
+  static const double contactShadowHeight = 0.02;
+  static const double contactShadowOpacity = 0.4;
+  static const double contactShadowMinScale = 0.55;
+  static const double contactShadowLiftShrink = 0.6;
+  static const int contactShadowTextureSize = 64;
+  static const int contactShadowColor = ThemePaletteConfig.ink;
+  static const double frameLimitTolerance = 0.9;
+  static const double fpsPublishSeconds = 0.5;
   static const double groundRadius = 22;
   static const double groundThickness = 0.8;
   static const int groundSegments = 96;

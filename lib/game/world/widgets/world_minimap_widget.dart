@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/configs/theme_colors_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
+import '../../../core/theme/widgets/theme_glass_scope_widget.dart';
 import '../configs/world_hud_config.dart';
 import '../configs/world_palette_config.dart';
 import '../configs/world_scene_config.dart';
@@ -42,13 +43,14 @@ class WorldMinimapWidget extends StatelessWidget {
         ),
         child: ClipOval(
           child: BackdropFilter(
+            enabled: ThemeGlassScopeWidget.blurredOf(context),
             filter: ImageFilter.blur(sigmaX: ThemeSizesConfig.glassBlur, sigmaY: ThemeSizesConfig.glassBlur),
             child: Container(
               width: size,
               height: size,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: ThemeColorsConfig.glass,
+                color: ThemeGlassScopeWidget.glassOf(context),
                 border: Border.all(color: ThemeColorsConfig.glassBorder, width: ThemeSizesConfig.borderWidth),
               ),
               child: CustomPaint(

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/configs/theme_colors_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
 import '../../../core/theme/configs/theme_typography_config.dart';
+import '../../../core/theme/widgets/theme_glass_scope_widget.dart';
 import '../../character/models/character_skin_model.dart';
 import '../configs/world_hud_config.dart';
 import '../configs/world_texts_config.dart';
@@ -48,12 +49,13 @@ class WorldPlayerCardWidget extends StatelessWidget {
         child: ClipRRect(
           borderRadius: radius,
           child: BackdropFilter(
+            enabled: ThemeGlassScopeWidget.blurredOf(context),
             filter: ImageFilter.blur(sigmaX: ThemeSizesConfig.glassBlur, sigmaY: ThemeSizesConfig.glassBlur),
             child: Container(
               width: WorldHudConfig.cardWidth,
               padding: const EdgeInsets.all(ThemeSizesConfig.spaceMd),
               decoration: BoxDecoration(
-                color: ThemeColorsConfig.glass,
+                color: ThemeGlassScopeWidget.glassOf(context),
                 borderRadius: radius,
                 border: Border.all(color: ThemeColorsConfig.glassBorder, width: ThemeSizesConfig.panelRim),
               ),

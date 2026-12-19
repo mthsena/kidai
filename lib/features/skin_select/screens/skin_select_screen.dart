@@ -6,6 +6,8 @@ import '../../../core/audio/services/audio_service.dart';
 import '../../../core/clock/services/clock_service.dart';
 import '../../../core/injection/configs/injection_config.dart';
 import '../../../core/log/services/log_service.dart';
+import '../../../core/message/configs/message_config.dart';
+import '../../../core/message/services/message_service.dart';
 import '../../../core/notifier/failures/notifier_failure.dart';
 import '../../../core/notifier/models/notifier_state.dart';
 import '../../../core/notifier/widgets/notifier_listener.dart';
@@ -14,8 +16,8 @@ import '../../../core/preload/routes/ready_route.dart';
 import '../../../core/render/services/render_viewer_service.dart';
 import '../../../core/theme/configs/theme_icons_config.dart';
 import '../../../core/theme/configs/theme_sizes_config.dart';
-import '../../../core/theme/configs/theme_typography_config.dart';
 import '../../../core/theme/models/theme_button_variant_model.dart';
+import '../../../core/theme/routes/theme_window_route.dart';
 import '../../../core/theme/widgets/theme_button_widget.dart';
 import '../../../core/theme/widgets/theme_icon_button_widget.dart';
 import '../../../core/theme/widgets/theme_stage_background_widget.dart';
@@ -30,8 +32,8 @@ import '../../auth/models/auth_account_model.dart';
 import '../../auth/repositories/auth_account_repository.dart';
 import '../../auth/screens/auth_login_screen.dart';
 import '../../auth/services/auth_vip_service.dart';
-import '../../vip/screens/vip_nickname_screen.dart';
-import '../../vip/screens/vip_screen.dart';
+import '../../vip/widgets/vip_nickname_window_widget.dart';
+import '../../vip/widgets/vip_window_widget.dart';
 import '../configs/skin_select_config.dart';
 import '../configs/skin_select_texts_config.dart';
 import '../cubits/skin_select_save_cubit.dart';
@@ -58,6 +60,7 @@ class SkinSelectScreen extends StatefulWidget {
 class _SkinSelectScreenState extends State<SkinSelectScreen> {
   static const int renderOrder = 1;
   final CharacterPreviewService _previewService = injection.get<CharacterPreviewService>();
+  final MessageService _messageService = injection.get<MessageService>();
   final LogService _logService = injection.get<LogService>();
   final AudioService _audioService = injection.get<AudioService>();
   final RenderViewerService _viewerService = injection.get<RenderViewerService>();
@@ -69,7 +72,7 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
   late final List<CharacterSkin> _skins = CharacterSkin.ofSex(sex: widget.account.sex);
   late AuthAccountModel _account = widget.account;
   late CharacterSkin _selectedSkin = _skins.contains(widget.account.skin) ? widget.account.skin : _skins.first;
-  String _message = '';
+  int _lockedMessage = MessageConfig.noMessage;
   bool _busy = false;
   bool _previewReady = false;
   bool _isListOpen = false;
@@ -134,9 +137,17 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
   void _select(CharacterSkin skin) {
     setState(() {
       _selectedSkin = skin;
-      _message = _lockedSkins().contains(skin) ? AuthTextsConfig.skinVipRequired : '';
     });
+    _showLocked();
     _refreshPreview();
+  }
+
+  void _showLocked() {
+    _messageService.dismiss(id: _lockedMessage);
+    if (!_lockedSkins().contains(_selectedSkin)) {
+      return;
+    }
+    _lockedMessage = _messageService.info(text: AuthTextsConfig.skinVipRequired);
   }
 
   int get _index {
@@ -190,7 +201,6 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
     }
     setState(() {
       _busy = true;
-      _message = '';
     });
     _saveCubit.save(email: _account.email, skin: _selectedSkin);
   }
@@ -202,8 +212,8 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
     if (!state.status.isSuccess) {
       setState(() {
         _busy = false;
-        _message = state.message;
       });
+      _messageService.error(text: state.message);
       return;
     }
     _account = state.value;
@@ -255,7 +265,7 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
   }
 
   Future<void> _openVip() async {
-    await _openAccountScreen(screen: VipScreen(account: _account));
+    await _openAccountWindow(window: VipWindowWidget(account: _account));
   }
 
   Future<void> _editNickname() async {
@@ -263,14 +273,14 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
       await _openVip();
       return;
     }
-    await _openAccountScreen(screen: VipNicknameScreen(account: _account));
+    await _openAccountWindow(window: VipNicknameWindowWidget(account: _account));
   }
 
-  Future<void> _openAccountScreen({
-    required Widget screen,
+  Future<void> _openAccountWindow({
+    required Widget window,
   }) async {
     final AuthAccountModel? result = await Navigator.of(context).push<AuthAccountModel>(
-      FadeRoute<AuthAccountModel>(screen: screen),
+      ThemeWindowRoute<AuthAccountModel>(window: window),
     );
     if (!mounted) {
       return;
@@ -280,7 +290,6 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
         return;
       }
       _account = result;
-      _message = '';
       if (_lockedSkins().contains(_selectedSkin)) {
         _selectedSkin = result.skin;
       }
@@ -292,12 +301,9 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
     if (_busy || _isListOpen) {
       return;
     }
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext context) {
-        return const WorldExitConfirmationWidget();
-      },
-    );
+    final bool? confirmed = await Navigator.of(
+      context,
+    ).push<bool>(ThemeWindowRoute<bool>(window: const WorldExitConfirmationWidget()));
     if (!mounted || confirmed != true) {
       return;
     }
@@ -384,9 +390,6 @@ class _SkinSelectScreenState extends State<SkinSelectScreen> {
                           mainAxisSize: MainAxisSize.min,
                           spacing: ThemeSizesConfig.spaceSm,
                           children: [
-                            if (_message.isNotEmpty) ...[
-                              Text(_message, style: ThemeTypographyConfig.caption, textAlign: TextAlign.center),
-                            ],
                             SizedBox(
                               width: SkinSelectConfig.enterWidth,
                               child: ThemeButtonWidget(

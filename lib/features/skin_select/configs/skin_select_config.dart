@@ -1,5 +1,4 @@
 abstract final class SkinSelectConfig {
-  static const double listMaxWidth = 560;
   static const double enterWidth = 286;
   static const double arrowSpread = 0.42;
   static const double arrowHeight = 0;

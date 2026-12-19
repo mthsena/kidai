@@ -20,7 +20,6 @@ class AuthSignUpFormWidget extends StatelessWidget {
   final String emailError;
   final String passwordError;
   final CharacterSex sex;
-  final String message;
   final bool busy;
   final ValueChanged<String> onNicknameChanged;
   final ValueChanged<String> onEmailChanged;
@@ -40,7 +39,6 @@ class AuthSignUpFormWidget extends StatelessWidget {
     required this.emailError,
     required this.passwordError,
     required this.sex,
-    required this.message,
     required this.busy,
     required this.onNicknameChanged,
     required this.onEmailChanged,
@@ -185,9 +183,6 @@ class AuthSignUpFormWidget extends StatelessWidget {
             ),
           ],
         ),
-        if (message.isNotEmpty) ...[
-          Text(message, style: ThemeTypographyConfig.body, textAlign: TextAlign.center),
-        ],
         ThemeButtonWidget(
           label: AuthTextsConfig.signUp,
           variant: ThemeButtonVariant.primary,

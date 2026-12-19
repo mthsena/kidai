@@ -1,24 +1,49 @@
+import 'dart:io';
+
 import 'package:flame_audio/flame_audio.dart';
 
 import '../../log/services/log_service.dart';
 import '../configs/audio_config.dart';
 import 'audio_channel_service.dart';
+import 'audio_effect_voices_service.dart';
 import 'audio_engine_service.dart';
 
 class AudioPlayersEngineService implements AudioEngineService {
   final LogService logService;
   final AudioCache _cache = AudioCache(prefix: AudioConfig.prefix);
-  final Map<String, AudioPool> _pools = {};
-  late final AudioChannelService _music = _channel();
-  late final AudioChannelService _ambience = _channel();
+  final Map<String, AudioEffectVoicesService> _effects = {};
+  late final AudioChannelService _music = _channel(focus: AndroidAudioFocus.gain);
+  late final AudioChannelService _ambience = _channel(focus: AndroidAudioFocus.none);
 
   AudioPlayersEngineService({
     required this.logService,
   });
 
-  AudioChannelService _channel() {
+  bool get _isAndroid {
+    return Platform.isAndroid;
+  }
+
+  AudioContext _context({
+    required AndroidAudioFocus focus,
+    required AndroidContentType content,
+  }) {
+    return AudioContext(
+      android: AudioContextAndroid(
+        contentType: content,
+        usageType: AndroidUsageType.game,
+        audioFocus: focus,
+      ),
+    );
+  }
+
+  AudioChannelService _channel({
+    required AndroidAudioFocus focus,
+  }) {
     final AudioPlayer player = AudioPlayer();
     player.audioCache = _cache;
+    if (_isAndroid) {
+      player.setAudioContext(_context(focus: focus, content: AndroidContentType.music));
+    }
     return AudioChannelService(player: player);
   }
 
@@ -27,14 +52,17 @@ class AudioPlayersEngineService implements AudioEngineService {
     required List<String> paths,
   }) async {
     for (final String path in paths) {
-      if (_pools.containsKey(path)) {
+      if (_effects.containsKey(path)) {
         continue;
       }
       try {
-        _pools[path] = await AudioPool.create(
-          source: AssetSource(path),
-          maxPlayers: AudioConfig.poolSize,
-          audioCache: _cache,
+        _effects[path] = await AudioEffectVoicesService.create(
+          path: path,
+          voices: AudioConfig.effectVoices,
+          cache: _cache,
+          mode: _isAndroid ? PlayerMode.lowLatency : PlayerMode.mediaPlayer,
+          context: _context(focus: AndroidAudioFocus.none, content: AndroidContentType.sonification),
+          applyContext: _isAndroid,
         );
       } on Exception catch (error) {
         logService.send('audio_preload_failed path=$path error=$error');
@@ -85,10 +113,10 @@ class AudioPlayersEngineService implements AudioEngineService {
     required String path,
     required double volume,
   }) {
-    if (volume <= 0 || !_pools.containsKey(path)) {
+    if (volume <= 0 || !_effects.containsKey(path)) {
       return;
     }
-    _pools[path]!.start(volume: volume);
+    _effects[path]!.play(volume: volume);
   }
 
   @override

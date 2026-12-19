@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skooland/core/theme/configs/theme_icons_config.dart';
+import 'package:skooland/core/theme/routes/theme_window_route.dart';
 import 'package:skooland/game/world/services/world_exit_service.dart';
 import 'package:skooland/game/world/widgets/world_exit_confirmation_widget.dart';
 import 'package:skooland/game/world/widgets/world_exit_widget.dart';
@@ -68,11 +69,8 @@ void main() {
       ),
     );
     for (final String answer in ['Não', 'Sim']) {
-      final Future<bool?> result = showDialog<bool>(
-        context: navigator.currentState!.overlay!.context,
-        builder: (BuildContext context) {
-          return const WorldExitConfirmationWidget();
-        },
+      final Future<bool?> result = navigator.currentState!.push<bool>(
+        ThemeWindowRoute<bool>(window: const WorldExitConfirmationWidget()),
       );
       await tester.pumpAndSettle();
       expect(find.text('Deseja mesmo sair?'), findsOneWidget);

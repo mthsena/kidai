@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:skooland/core/audio/configs/audio_config.dart';
 import 'package:skooland/core/audio/models/audio_ambience_model.dart';
 import 'package:skooland/core/audio/models/audio_effect_model.dart';
+import 'package:skooland/core/audio/models/audio_settings_model.dart';
 import 'package:skooland/core/audio/models/audio_track_model.dart';
 import 'package:skooland/core/audio/services/audio_engine_service.dart';
 import 'package:skooland/core/audio/services/audio_service.dart';
@@ -92,11 +93,13 @@ void main() {
     }
   });
 
-  test('os volumes mudam na hora, ficam guardados e o ambiente segue os efeitos', () async {
+  test('os volumes mudam na hora, ficam guardados e cada tipo é multiplicado pelo geral', () async {
     await service.ambienceTo(ambience: AudioAmbience.forest);
-    await service.change(music: 0.2, effects: 0.4);
+    await service.change(
+      next: const AudioSettingsModel(master: 0.5, music: 0.4, effects: 0.4, ambience: 0.8),
+    );
     expect(engine.calls, contains('musicVolume 0.2'));
-    expect(engine.calls, contains('ambienceVolume ${0.4 * AudioConfig.ambienceGain}'));
+    expect(engine.calls, contains('ambienceVolume ${0.5 * 0.8 * AudioConfig.ambienceGain}'));
     final AudioService reopened = AudioService(
       engine: _FakeEngine(),
       storageService: AudioSettingsStorageService(storage: const FlutterSecureStorage(), logService: LogService()),
@@ -104,12 +107,15 @@ void main() {
       random: math.Random(1),
     );
     await reopened.load();
-    expect(reopened.settings.value.music, 0.2);
-    expect(reopened.settings.value.effects, 0.4);
+    expect(reopened.settings.value.master, 0.5);
+    expect(reopened.settings.value.music, 0.4);
+    expect(reopened.settings.value.ambience, 0.8);
   });
 
   test('efeitos com volume zerado não tocam nada audível', () async {
-    await service.change(music: 0.5, effects: 0);
+    await service.change(
+      next: const AudioSettingsModel(master: 1, music: 0.5, effects: 0, ambience: 0.5),
+    );
     service.effect(effect: AudioEffect.tap);
     expect(engine.calls.last, 'effect ${AudioEffect.tap.paths.first} 0.0');
   });

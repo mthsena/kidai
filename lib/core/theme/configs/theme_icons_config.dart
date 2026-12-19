@@ -5,6 +5,7 @@ abstract final class ThemeIconsConfig {
   static const IconData arrowLeft = IconData(0xe048, fontFamily: fontFamily);
   static const IconData arrowUp = IconData(0xe04a, fontFamily: fontFamily);
   static const IconData check = IconData(0xe06c, fontFamily: fontFamily);
+  static const IconData chevronDown = IconData(0xe06d, fontFamily: fontFamily);
   static const IconData chevronLeft = IconData(0xe06e, fontFamily: fontFamily);
   static const IconData chevronRight = IconData(0xe06f, fontFamily: fontFamily);
   static const IconData circle = IconData(0xe076, fontFamily: fontFamily);
@@ -18,16 +19,19 @@ abstract final class ThemeIconsConfig {
   static const IconData hand = IconData(0xe1d7, fontFamily: fontFamily);
   static const IconData hash = IconData(0xe0ef, fontFamily: fontFamily);
   static const IconData idCard = IconData(0xe617, fontFamily: fontFamily);
+  static const IconData info = IconData(0xe0f9, fontFamily: fontFamily);
   static const IconData lock = IconData(0xe10b, fontFamily: fontFamily);
   static const IconData logOut = IconData(0xe10e, fontFamily: fontFamily);
   static const IconData mail = IconData(0xe10f, fontFamily: fontFamily);
   static const IconData menu = IconData(0xe115, fontFamily: fontFamily);
   static const IconData music = IconData(0xe122, fontFamily: fontFamily);
+  static const IconData partyPopper = IconData(0xe343, fontFamily: fontFamily);
   static const IconData pause = IconData(0xe12e, fontFamily: fontFamily);
   static const IconData pencil = IconData(0xe1f9, fontFamily: fontFamily);
   static const IconData personRunning = IconData(0xe8bf, fontFamily: fontFamily);
   static const IconData play = IconData(0xe13c, fontFamily: fontFamily);
   static const IconData rotateCcw = IconData(0xe148, fontFamily: fontFamily);
+  static const IconData settings = IconData(0xe154, fontFamily: fontFamily);
   static const IconData smile = IconData(0xe164, fontFamily: fontFamily);
   static const IconData smilePlus = IconData(0xe301, fontFamily: fontFamily);
   static const IconData thumbsDown = IconData(0xe189, fontFamily: fontFamily);

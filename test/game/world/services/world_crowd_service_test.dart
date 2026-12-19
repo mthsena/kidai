@@ -9,7 +9,7 @@ import 'package:skooland/game/world/configs/world_crowd_config.dart';
 import 'package:skooland/game/world/services/world_crowd_service.dart';
 
 void main() {
-  test('começa sem personagens extras e segue o ciclo de quantidades', () {
+  test('começa sem personagens extras', () {
     final WorldCrowdService service = WorldCrowdService(
       modelService: CharacterModelService(
         materialService: RenderMaterialService(gradientService: RenderToonGradientService()),
@@ -19,10 +19,9 @@ void main() {
     );
     expect(service.count, 0);
     expect(service.resizing, false);
-    expect(service.nextCount(), WorldCrowdConfig.counts[1]);
   });
 
-  test('o ciclo de quantidades volta para zero', () {
+  test('as quantidades de teste começam em zero', () {
     expect(WorldCrowdConfig.counts.first, 0);
     expect(WorldCrowdConfig.counts, [0, 5, 10, 20]);
   });

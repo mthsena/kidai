@@ -14,7 +14,6 @@ class AuthConfirmFormWidget extends StatelessWidget {
   final String demoCode;
   final TextEditingController codeController;
   final String codeError;
-  final String message;
   final bool busy;
   final ValueChanged<String> onCodeChanged;
   final VoidCallback onConfirm;
@@ -26,7 +25,6 @@ class AuthConfirmFormWidget extends StatelessWidget {
     required this.demoCode,
     required this.codeController,
     required this.codeError,
-    required this.message,
     required this.busy,
     required this.onCodeChanged,
     required this.onConfirm,
@@ -67,9 +65,6 @@ class AuthConfirmFormWidget extends StatelessWidget {
             onConfirm();
           },
         ),
-        if (message.isNotEmpty) ...[
-          Text(message, style: ThemeTypographyConfig.body, textAlign: TextAlign.center),
-        ],
         ThemeButtonWidget(
           label: AuthTextsConfig.confirm,
           variant: ThemeButtonVariant.primary,

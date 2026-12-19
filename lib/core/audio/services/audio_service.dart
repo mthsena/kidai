@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../../log/services/log_service.dart';
-import '../configs/audio_config.dart';
 import '../models/audio_ambience_model.dart';
 import '../models/audio_effect_model.dart';
 import '../models/audio_settings_model.dart';
@@ -53,7 +52,7 @@ class AudioService {
     }
     _track = track;
     logService.send('audio_music track=${track.name}');
-    await engine.switchMusic(path: track.path, volume: settings.value.music);
+    await engine.switchMusic(path: track.path, volume: settings.value.finalMusic);
   }
 
   Future<void> ambienceTo({
@@ -63,7 +62,7 @@ class AudioService {
       return;
     }
     _ambience = ambience;
-    await engine.switchAmbience(path: ambience.path, volume: _ambienceVolume());
+    await engine.switchAmbience(path: ambience.path, volume: settings.value.finalAmbience);
   }
 
   void effect({
@@ -71,7 +70,7 @@ class AudioService {
   }) {
     engine.playEffect(
       path: effect.paths[_variant(effect: effect)],
-      volume: settings.value.effects * effect.gain,
+      volume: settings.value.finalEffects * effect.gain,
     );
   }
 
@@ -90,18 +89,13 @@ class AudioService {
     return next;
   }
 
-  double _ambienceVolume() {
-    return settings.value.effects * AudioConfig.ambienceGain;
-  }
-
   Future<void> change({
-    required double music,
-    required double effects,
+    required AudioSettingsModel next,
   }) async {
-    settings.value = settings.value.copyWith(music: music, effects: effects);
-    engine.setMusicVolume(volume: settings.value.music);
-    engine.setAmbienceVolume(volume: _ambienceVolume());
-    await storageService.write(settings: settings.value);
+    settings.value = next;
+    engine.setMusicVolume(volume: next.finalMusic);
+    engine.setAmbienceVolume(volume: next.finalAmbience);
+    await storageService.write(settings: next);
   }
 
   Future<void> pause() async {

@@ -5,6 +5,7 @@ import '../../../core/render/services/render_lighting_service.dart';
 import '../../../core/render/services/render_material_service.dart';
 import '../../../core/render/services/render_orbit_camera_service.dart';
 import '../../../core/render/services/render_toon_gradient_service.dart';
+import '../../../core/settings/services/settings_service.dart';
 import '../services/character_animation_service.dart';
 import '../services/character_load_service.dart';
 import '../services/character_model_cache_service.dart';
@@ -36,6 +37,7 @@ void loadCharacterInjections() {
         cacheService: injection.get<CharacterModelCacheService>(),
       ),
       animationService: CharacterAnimationService(),
+      settingsService: injection.get<SettingsService>(),
     );
   });
 }

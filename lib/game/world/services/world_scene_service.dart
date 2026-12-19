@@ -2,10 +2,12 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_angle/flutter_angle.dart';
 import 'package:three_js/three_js.dart' as three;
 
 import '../../../core/audio/models/audio_effect_model.dart';
 import '../../../core/audio/services/audio_service.dart';
+import '../../../core/env/configs/env_config.dart';
 import '../../../core/log/services/log_service.dart';
 import '../../../core/notifier/failures/notifier_failure.dart';
 import '../../../core/preload/configs/preload_config.dart';
@@ -14,6 +16,10 @@ import '../../../core/preload/services/preload_asset_service.dart';
 import '../../../core/render/services/render_lighting_service.dart';
 import '../../../core/render/services/render_material_service.dart';
 import '../../../core/render/services/render_orbit_camera_service.dart';
+import '../../../core/settings/models/settings_model.dart';
+import '../../../core/settings/models/settings_quality_model.dart';
+import '../../../core/settings/models/settings_shadow_model.dart';
+import '../../../core/settings/services/settings_service.dart';
 import '../../character/models/character_animation_model.dart';
 import '../../character/models/character_animator_model.dart';
 import '../../character/models/character_loaded_model.dart';
@@ -31,12 +37,15 @@ import '../models/world_performance_model.dart';
 import '../models/world_prop_model.dart';
 import 'world_avatar_action_service.dart';
 import 'world_avatar_motion_service.dart';
+import 'world_contact_shadow_service.dart';
 import 'world_crowd_service.dart';
 import 'world_footstep_service.dart';
 import 'world_input_service.dart';
 import 'world_layout_service.dart';
 import 'world_performance_service.dart';
 import 'world_prop_builder_service.dart';
+import 'world_quality_service.dart';
+import 'world_static_batch_service.dart';
 
 class WorldSceneService {
   final AudioService audioService;
@@ -46,6 +55,7 @@ class WorldSceneService {
   final RenderMaterialService materialService;
   final RenderLightingService lightingService;
   final WorldPropBuilderService propBuilderService;
+  final WorldStaticBatchService batchService;
   final RenderOrbitCameraService cameraService;
   final CharacterModelService modelService;
   final CharacterAnimationService animationService;
@@ -55,11 +65,21 @@ class WorldSceneService {
   final WorldPerformanceService performanceService;
   final WorldCrowdService crowdService;
   final WorldInputService inputService;
+  final SettingsService settingsService;
+  final WorldContactShadowService contactShadowService;
+  final WorldQualityService qualityService;
+  final ValueNotifier<int> fps = ValueNotifier<int>(0);
+  late three.Group _props;
+  late three.Mesh _contactShadow;
+  late three.FogBase _fog;
+  SettingsQuality _appliedQuality = SettingsQuality.custom;
+  double _renderClock = 0;
+  double _fpsTime = 0;
+  int _fpsFrames = 0;
   final ValueNotifier<WorldPerformanceModel> performance = ValueNotifier<WorldPerformanceModel>(
     WorldPerformanceModel.empty,
   );
   late final three.ThreeJS _threeJs;
-  bool _performanceVisible = false;
   double _publishTimer = 0;
   double _logTimer = 0;
   final ValueNotifier<int> crowdCount = ValueNotifier<int>(0);
@@ -95,6 +115,7 @@ class WorldSceneService {
     required this.materialService,
     required this.lightingService,
     required this.propBuilderService,
+    required this.batchService,
     required this.cameraService,
     required this.modelService,
     required this.animationService,
@@ -106,6 +127,9 @@ class WorldSceneService {
     required this.inputService,
     required this.audioService,
     required this.footstepService,
+    required this.settingsService,
+    required this.contactShadowService,
+    required this.qualityService,
   });
 
   bool get isReady {
@@ -113,7 +137,7 @@ class WorldSceneService {
   }
 
   three.Settings settings() {
-    return lightingService.settings();
+    return lightingService.settings(quality: settingsService.settings.value);
   }
 
   Future<void> setup({
@@ -141,13 +165,23 @@ class WorldSceneService {
         fogNear: WorldSceneConfig.fogNear,
         fogFar: WorldSceneConfig.fogFar,
       );
-      lightingService.addLights(scene: scene, shadowExtent: WorldSceneConfig.shadowExtent);
+      _fog = scene.fog!;
+      lightingService.addLights(
+        scene: scene,
+        shadowExtent: WorldSceneConfig.shadowExtent,
+        quality: settingsService.settings.value,
+      );
       scene.add(propBuilderService.buildGround());
       final List<WorldPropModel> props = layoutService.buildProps();
       minimapProps = props;
+      final three.Group propRoot = three.Group();
       for (final WorldPropModel prop in props) {
-        scene.add(propBuilderService.buildProp(prop: prop));
+        propRoot.add(propBuilderService.buildProp(prop: prop));
       }
+      _props = batchService.merge(root: propRoot);
+      scene.add(_props);
+      _contactShadow = contactShadowService.build();
+      scene.add(_contactShadow);
       await Future<void>.delayed(PreloadConfig.frameGap);
       await _report(value: 0.4, step: WorldTextsConfig.loadingAvatar);
       final CharacterLoadedModel loaded = await modelService.load(skin: _skin);
@@ -185,6 +219,9 @@ class WorldSceneService {
         listenableKey: threeJs.globalKey,
         reducedMotion: reducedMotion,
       );
+      _applySettings();
+      settingsService.settings.addListener(_applySettings);
+      threeJs.customRenderer = _render;
       await _report(value: 0.8, step: WorldTextsConfig.loadingGraphics);
       threeJs.renderer?.compile(scene, camera);
       await _report(value: 0.95, step: WorldTextsConfig.loadingFrames);
@@ -192,6 +229,7 @@ class WorldSceneService {
       threeJs.addAnimationEvent(_update);
       logService.send(
         'world_scene_ready props=${props.length} meshes=${propBuilderService.meshCount + modelService.meshCount} '
+        'batches=${batchService.batchCount} batched_meshes=${batchService.sourceCount} '
         'materials=${materialService.materialCount} skin=${_skin.skinId} '
         'reduced_motion=$reducedMotion viewport=${threeJs.width.round()}x${threeJs.height.round()} '
         'setup_ms=${stopwatch.elapsedMilliseconds}',
@@ -208,17 +246,12 @@ class WorldSceneService {
     _cameraHeld = held;
   }
 
-  void togglePerformance() {
-    _performanceVisible = !_performanceVisible;
-    _publishPerformance();
-    logService.send('world_performance_panel visible=$_performanceVisible');
-  }
-
-  Future<void> cycleCrowd() async {
+  Future<void> setCrowd({
+    required int target,
+  }) async {
     if (!_ready || crowdService.resizing) {
       return;
     }
-    final int target = crowdService.nextCount();
     final Stopwatch stopwatch = Stopwatch()..start();
     await crowdService.resize(
       scene: _scene,
@@ -232,7 +265,76 @@ class WorldSceneService {
   }
 
   bool get performanceVisible {
-    return _performanceVisible;
+    return EnvConfig.appEnv == EnvMode.stag && settingsService.settings.value.showPerformance;
+  }
+
+  void _applySettings() {
+    final SettingsModel settings = settingsService.settings.value;
+    final three.Renderer renderer = _threeJs.renderer!;
+    bool recompile = lightingService.applyShadow(renderer: renderer, shadow: settings.shadow);
+    _contactShadow.visible = settings.shadow == SettingsShadow.off;
+    lightingService.applyBrightness(brightness: settings.brightness);
+    batchService.setVisible(
+      batched: _props,
+      material: materialService.invertedHullOutline(),
+      visible: settings.outlines,
+    );
+    if ((_scene.fog != null) != settings.fog) {
+      _scene.fog = settings.fog ? _fog : null;
+      recompile = true;
+    }
+    if (recompile) {
+      _refreshMaterials();
+    }
+    if (settings.quality != _appliedQuality) {
+      _appliedQuality = settings.quality;
+      qualityService.reset();
+    }
+    _publishPerformance();
+  }
+
+  void _refreshMaterials() {
+    _scene.traverse((three.Object3D node) {
+      if (node is three.Mesh) {
+        (node.material as three.Material).needsUpdate = true;
+      }
+    });
+  }
+
+  Future<void> _render(three.Scene scene, three.Camera camera, FlutterAngleTexture texture, [double? dt]) async {
+    _renderClock += dt ?? 0;
+    final int limit = settingsService.settings.value.fpsLimit.fps;
+    final double interval = limit > 0 ? 1 / limit : 0;
+    if (_renderClock < interval * WorldSceneConfig.frameLimitTolerance) {
+      return;
+    }
+    final double frameSeconds = _renderClock;
+    _renderClock = limit > 0 ? math.min(math.max(_renderClock - interval, 0), interval) : 0;
+    await _threeJs.render(scene, camera, texture, dt);
+    _onFrameRendered(frameSeconds: frameSeconds, limit: limit);
+  }
+
+  void _onFrameRendered({
+    required double frameSeconds,
+    required int limit,
+  }) {
+    _measure(delta: frameSeconds);
+    if (!progress.value.isComplete) {
+      return;
+    }
+    _fpsTime += frameSeconds;
+    _fpsFrames++;
+    if (_fpsTime >= WorldSceneConfig.fpsPublishSeconds) {
+      fps.value = (_fpsFrames / _fpsTime).round();
+      _fpsTime = 0;
+      _fpsFrames = 0;
+    }
+    if (settingsService.settings.value.quality != SettingsQuality.automatic) {
+      return;
+    }
+    if (qualityService.shouldStepDown(frameSeconds: frameSeconds, limitFps: limit)) {
+      settingsService.stepDownAutomatic();
+    }
   }
 
   void requestAction({
@@ -247,7 +349,6 @@ class WorldSceneService {
 
   void _update(double delta) {
     _warmUp();
-    _measure(delta: delta);
     final double throttle = inputService.throttle;
     final double turn = inputService.turn;
     _manualInput = throttle.abs() > WorldAvatarConfig.inputDeadZone || turn.abs() > WorldAvatarConfig.inputDeadZone;
@@ -378,7 +479,7 @@ class WorldSceneService {
   }
 
   void _publishPerformance() {
-    if (!_performanceVisible) {
+    if (!performanceVisible) {
       return;
     }
     performance.value = _snapshot();
@@ -444,6 +545,12 @@ class WorldSceneService {
     _avatar.position.y = actionService.jumpHeight;
     _avatar.rotation.y = motionService.heading;
     _avatar.rotation.x = _reducedMotion ? 0 : _jumpLean();
+    contactShadowService.follow(
+      shadow: _contactShadow,
+      x: motionService.x,
+      z: motionService.z,
+      lift: actionService.jumpHeight,
+    );
   }
 
   double _jumpLean() {
@@ -516,6 +623,9 @@ class WorldSceneService {
   }
 
   void dispose() {
+    settingsService.settings.removeListener(_applySettings);
+    contactShadowService.dispose();
+    lightingService.dispose();
     crowdService.dispose();
     if (_ready) {
       animationService.stop(animator: _animator);
@@ -527,6 +637,7 @@ class WorldSceneService {
     inputService.reset();
     cameraService.dispose();
     propBuilderService.dispose();
+    batchService.dispose();
     materialService.dispose();
   }
 }
